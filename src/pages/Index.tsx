@@ -1,0 +1,89 @@
+import HeroSection from "@/components/HeroSection";
+import QuickNavigation from "@/components/QuickNavigation";
+import ScrapRates from "@/components/ScrapRates";
+import { Button } from "@/components/ui/button";
+import { Phone, Mail, MapPin, Clock, Facebook, Twitter, Instagram } from "lucide-react";
+
+const Index = () => {
+  return (
+    <div className="min-h-screen">
+      {/* Main Content */}
+      <HeroSection />
+      <QuickNavigation />
+      <ScrapRates />
+      
+      {/* Contact Section */}
+      <section className="py-16 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="text-center md:text-left animate-slide-up">
+              <h3 className="text-2xl font-bold mb-4">Get In Touch</h3>
+              <div className="space-y-3">
+                 <div className="flex items-center gap-3">
+                   <Phone className="w-5 h-5" />
+                   <span>+91 9497871067</span>
+                 </div>
+                 <div className="flex items-center gap-3">
+                   <Mail className="w-5 h-5" />
+                   <span>info@kntraders.com</span>
+                 </div>
+                 <div className="flex items-center gap-3">
+                   <MapPin className="w-5 h-5" />
+                   <span>Kerala, Palakkad, Pattambi</span>
+                 </div>
+              </div>
+            </div>
+            
+            <div className="text-center md:text-left animate-slide-up" style={{animationDelay: '0.2s'}}>
+              <h3 className="text-2xl font-bold mb-4">Business Hours</h3>
+              <div className="space-y-2">
+                 <div className="flex items-center gap-3">
+                   <Clock className="w-5 h-5" />
+                   <span>Everyday: 10:00 AM - 10:10 PM</span>
+                 </div>
+                 <div className="mt-4 text-sm opacity-90">
+                   Website: <a href="https://dev-kntraders.pantheonsite.io/" className="underline hover:opacity-80">dev-kntraders.pantheonsite.io</a>
+                 </div>
+                 <div className="text-sm opacity-90">
+                   WhatsApp: +91 9497871067
+                 </div>
+              </div>
+            </div>
+            
+            <div className="text-center md:text-left animate-slide-up" style={{animationDelay: '0.4s'}}>
+              <h3 className="text-2xl font-bold mb-4">Follow Us</h3>
+               <div className="flex justify-center md:justify-start gap-4">
+                 <Button 
+                   variant="ghost" 
+                   size="icon" 
+                   className="text-primary-foreground hover:bg-primary-foreground/20"
+                   onClick={() => window.open('https://www.facebook.com/kn.traders.2025?mibextid=ZbWKwL', '_blank')}
+                 >
+                   <Facebook className="w-5 h-5" />
+                 </Button>
+               </div>
+              <p className="mt-4 text-sm opacity-90">
+                Stay updated with latest rates and offers
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      {/* Footer */}
+      <footer className="bg-primary-foreground text-primary py-8">
+        <div className="container mx-auto px-4">
+          <div className="text-center">
+            <h3 className="text-2xl font-bold mb-2">KN TRADERS</h3>
+            <p className="text-sm opacity-80 mb-4">Making recycling simple and profitable</p>
+            <div className="text-xs opacity-60">
+              © 2024 KN Traders. All rights reserved. | Eco-friendly scrap collection service
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default Index;
