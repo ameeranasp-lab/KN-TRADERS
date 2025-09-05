@@ -10,6 +10,7 @@ import PersonalInfoForm from "@/components/PersonalInfoForm";
 import AddressForm from "@/components/AddressForm";
 import DateTimeSelector from "@/components/DateTimeSelector";
 import ScrapItemsList from "@/components/ScrapItemsList";
+import PickupSummary from "@/components/PickupSummary";
 
 interface ScrapItem {
   id: string;
@@ -123,6 +124,11 @@ export default function BookingPage() {
                   onAddItem={addScrapItem}
                   onUpdateItem={updateScrapItem}
                   onRemoveItem={removeScrapItem}
+                />
+
+                <PickupSummary 
+                  scrapItems={scrapItems}
+                  address={formData.address}
                 />
 
                 <div className="space-y-2">

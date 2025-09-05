@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Package, Plus } from "lucide-react";
+import { calculateItemValue } from "@/utils/pricingCalculator";
 
 interface ScrapItem {
   id: string;
@@ -35,6 +36,24 @@ export default function ScrapItemsList({
 }: ScrapItemsListProps) {
   const totalEstimatedValue = scrapItems.reduce((total, item) => total + item.estimatedValue, 0);
 
+  const handleItemUpdate = (id: string, field: keyof ScrapItem, value: string) => {
+    onUpdateItem(id, field, value);
+    
+    // Recalculate estimated value when category, material, or quantity changes
+    if (field === 'category' || field === 'material' || field === 'quantity') {
+      const item = scrapItems.find(item => item.id === id);
+      if (item) {
+        const updatedItem = { ...item, [field]: value };
+        const estimatedValue = calculateItemValue(
+          field === 'category' ? value : item.category,
+          field === 'material' ? value : item.material,
+          field === 'quantity' ? value : item.quantity
+        );
+        onUpdateItem(id, 'estimatedValue', estimatedValue.toString());
+      }
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -60,10 +79,10 @@ export default function ScrapItemsList({
       ) : (
         <div className="space-y-4">
           {scrapItems.map((item) => (
-            <div key={item.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border rounded-lg bg-card">
+            <div key={item.id} className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 border rounded-lg bg-card">
               <Select
                 value={item.category}
-                onValueChange={(value) => onUpdateItem(item.id, "category", value)}
+                onValueChange={(value) => handleItemUpdate(item.id, "category", value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Category" />
@@ -78,7 +97,7 @@ export default function ScrapItemsList({
               </Select>
               <Select
                 value={item.material}
-                onValueChange={(value) => onUpdateItem(item.id, "material", value)}
+                onValueChange={(value) => handleItemUpdate(item.id, "material", value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Material" />
@@ -96,8 +115,13 @@ export default function ScrapItemsList({
               <Input
                 placeholder="Quantity (kg/pieces)"
                 value={item.quantity}
-                onChange={(e) => onUpdateItem(item.id, "quantity", e.target.value)}
+                onChange={(e) => handleItemUpdate(item.id, "quantity", e.target.value)}
               />
+              <div className="flex items-center">
+                <Badge variant="outline" className="text-sm">
+                  ₹{item.estimatedValue}
+                </Badge>
+              </div>
               <Button
                 variant="destructive"
                 size="sm"
