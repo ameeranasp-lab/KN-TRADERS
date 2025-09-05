@@ -13,6 +13,13 @@ export default function QuickNavigation() {
       case 'rates':
         navigate('/rates');
         break;
+      case 'contact':
+        window.open('tel:+919876543210', '_self');
+        break;
+      case 'history':
+        // For now, show a toast - can be replaced with actual history page later
+        alert('Order history feature coming soon! Contact us for your pickup history.');
+        break;
       default:
         break;
     }
@@ -40,14 +47,16 @@ export default function QuickNavigation() {
       title: "Contact Us",
       description: "Get instant support",
       variant: "card" as const,
-      delay: "0.2s"
+      delay: "0.2s",
+      action: "contact"
     },
     {
       icon: Clock,
       title: "Order History",
       description: "Track your pickups",
       variant: "card" as const,
-      delay: "0.3s"
+      delay: "0.3s",
+      action: "history"
     }
   ];
 
