@@ -120,15 +120,15 @@ export default function BookingPage() {
 
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12 animate-fade-in">
-            <h2 className="text-3xl font-bold mb-4">Schedule Your Pickup</h2>
-            <p className="text-muted-foreground">Easy and convenient scrap collection service</p>
+          <div className="text-center mb-12 animate-fade-in space-y-2">
+            <h2 className="text-3xl font-bold leading-tight">Schedule Your Pickup</h2>
+            <p className="text-muted-foreground leading-normal">Easy and convenient scrap collection service</p>
           </div>
 
           <div className="max-w-4xl mx-auto">
             <Card className="shadow-medium animate-slide-up">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 leading-tight tracking-tight">
                   <Calendar className="w-5 h-5" />
                   Pickup Details
                 </CardTitle>

@@ -14,7 +14,7 @@ export default function QuickNavigation() {
         navigate('/rates');
         break;
       case 'contact':
-        window.open('tel:+919876543210', '_self');
+        window.open('tel:+919497871067', '_self');
         break;
       case 'history':
         // For now, show a toast - can be replaced with actual history page later
