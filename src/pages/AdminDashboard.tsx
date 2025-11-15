@@ -1,0 +1,187 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
+import { LogOut, ArrowLeft } from 'lucide-react';
+import DashboardStats from '@/components/admin/DashboardStats';
+import BookingsTable from '@/components/admin/BookingsTable';
+
+interface Booking {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string | null;
+  phone: string;
+  address: string;
+  pincode: string | null;
+  city: string | null;
+  state: string | null;
+  preferred_date: string;
+  preferred_time: string;
+  scrap_items: any[];
+  notes: string | null;
+  distance: number | null;
+  pickup_fee: number | null;
+  total_estimate: number | null;
+  status: string;
+}
+
+export default function AdminDashboard() {
+  const navigate = useNavigate();
+  const { user, isAdmin, loading, signOut } = useAuth();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [stats, setStats] = useState({
+    totalBookings: 0,
+    pendingBookings: 0,
+    todayPickups: 0,
+    totalRevenue: 0,
+  });
+
+  useEffect(() => {
+    if (!loading && (!user || !isAdmin)) {
+      toast({
+        title: 'Access Denied',
+        description: 'You must be an admin to access this page.',
+        variant: 'destructive',
+      });
+      navigate('/auth');
+    }
+  }, [user, isAdmin, loading, navigate]);
+
+  useEffect(() => {
+    if (user && isAdmin) {
+      fetchBookings();
+      
+      // Set up realtime subscription
+      const channel = supabase
+        .channel('bookings-changes')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'bookings'
+          },
+          () => {
+            fetchBookings();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
+  }, [user, isAdmin]);
+
+  const fetchBookings = async () => {
+    const { data, error } = await supabase
+      .from('bookings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch bookings',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const bookingsData = (data || []).map(booking => ({
+      ...booking,
+      scrap_items: Array.isArray(booking.scrap_items) ? booking.scrap_items : []
+    })) as Booking[];
+
+    setBookings(bookingsData);
+    calculateStats(bookingsData);
+  };
+
+  const calculateStats = (bookingsData: Booking[]) => {
+    const today = new Date().toISOString().split('T')[0];
+    
+    setStats({
+      totalBookings: bookingsData.length,
+      pendingBookings: bookingsData.filter(b => b.status === 'pending').length,
+      todayPickups: bookingsData.filter(b => b.preferred_date === today).length,
+      totalRevenue: bookingsData.reduce((sum, b) => sum + (b.total_estimate || 0), 0),
+    });
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || !isAdmin) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
+      {/* Header */}
+      <header className="bg-primary text-primary-foreground py-4 shadow-lg">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate('/')}
+                className="text-primary-foreground hover:bg-primary-foreground/20"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold">KERALA SCRAP APP</h1>
+                <p className="text-sm opacity-90">Admin Dashboard</p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              onClick={handleLogout}
+              className="text-primary-foreground hover:bg-primary-foreground/20"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="container mx-auto px-4 py-8">
+        <DashboardStats
+          totalBookings={stats.totalBookings}
+          pendingBookings={stats.pendingBookings}
+          todayPickups={stats.todayPickups}
+          totalRevenue={stats.totalRevenue}
+        />
+
+        <Card>
+          <CardHeader>
+            <CardTitle>All Bookings</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <BookingsTable bookings={bookings} onUpdate={fetchBookings} />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

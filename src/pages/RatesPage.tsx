@@ -219,7 +219,7 @@ export default function RatesPage() {
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-orange-800">KN TRADERS</h1>
+                <h1 className="text-2xl font-bold text-orange-800">KERALA SCRAP APP</h1>
                 <p className="text-sm text-orange-600">Live Scrap Rates</p>
               </div>
             </div>
