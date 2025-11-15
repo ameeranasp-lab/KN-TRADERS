@@ -5,6 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { estimateDistance, calculatePickupFee } from "@/utils/pricingCalculator";
 import BookingHeader from "@/components/BookingHeader";
 import PersonalInfoForm from "@/components/PersonalInfoForm";
 import AddressForm from "@/components/AddressForm";
@@ -58,7 +60,7 @@ export default function BookingPage() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!formData.name || !formData.phone || !formData.address || !date || !formData.timeSlot) {
       toast({
         title: "Missing Information",
@@ -68,9 +70,43 @@ export default function BookingPage() {
       return;
     }
     
+    // Calculate totals
+    const distance = estimateDistance(formData.address);
+    const pickupFee = calculatePickupFee(distance);
+    const itemsTotal = scrapItems.reduce((sum, item) => sum + (item.estimatedValue || 0), 0);
+    const totalEstimate = itemsTotal - pickupFee;
+
+    // Submit to Supabase
+    const { data, error } = await supabase
+      .from('bookings')
+      .insert([{
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        preferred_date: date.toISOString().split('T')[0],
+        preferred_time: formData.timeSlot,
+        scrap_items: scrapItems as any,
+        notes: formData.notes,
+        distance,
+        pickup_fee: pickupFee,
+        total_estimate: totalEstimate,
+        status: 'pending'
+      }])
+      .select()
+      .single();
+
+    if (error) {
+      toast({
+        title: "Booking Failed",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     toast({
       title: "Booking Confirmed! 🎉",
-      description: "Your pickup has been scheduled successfully. We'll contact you soon!",
+      description: `Your booking ID is ${data.id.slice(0, 8)}. We'll contact you soon!`,
     });
     
     // Reset form
