@@ -76,22 +76,28 @@ export default function BookingPage() {
     const itemsTotal = scrapItems.reduce((sum, item) => sum + (item.estimatedValue || 0), 0);
     const totalEstimate = itemsTotal - pickupFee;
 
+    const bookingData = {
+      name: formData.name,
+      phone: formData.phone,
+      address: formData.address,
+      preferred_date: date.toISOString().split('T')[0],
+      preferred_time: formData.timeSlot,
+      scrap_items: scrapItems.map(item => ({
+        category: item.category,
+        weight: parseFloat(item.quantity) || 0,
+        rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
+      })),
+      notes: formData.notes,
+      distance,
+      pickup_fee: pickupFee,
+      total_estimate: totalEstimate,
+      status: 'pending'
+    };
+
     // Submit to Supabase
     const { data, error } = await supabase
       .from('bookings')
-      .insert([{
-        name: formData.name,
-        phone: formData.phone,
-        address: formData.address,
-        preferred_date: date.toISOString().split('T')[0],
-        preferred_time: formData.timeSlot,
-        scrap_items: scrapItems as any,
-        notes: formData.notes,
-        distance,
-        pickup_fee: pickupFee,
-        total_estimate: totalEstimate,
-        status: 'pending'
-      }])
+      .insert([bookingData])
       .select()
       .single();
 
@@ -102,6 +108,16 @@ export default function BookingPage() {
         variant: "destructive",
       });
       return;
+    }
+
+    // Send email notification
+    try {
+      await supabase.functions.invoke('send-booking-notification', {
+        body: bookingData
+      });
+    } catch (emailError) {
+      console.error('Failed to send email notification:', emailError);
+      // Don't fail the booking if email fails
     }
     
     toast({
