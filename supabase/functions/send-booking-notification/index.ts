@@ -1,0 +1,116 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { Resend } from "npm:resend@2.0.0";
+
+const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+interface BookingNotification {
+  name: string;
+  email?: string;
+  phone: string;
+  address: string;
+  pincode?: string;
+  city?: string;
+  state?: string;
+  preferred_date: string;
+  preferred_time: string;
+  scrap_items: Array<{ category: string; weight: number; rate: number }>;
+  total_estimate: number;
+  notes?: string;
+}
+
+const handler = async (req: Request): Promise<Response> => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const booking: BookingNotification = await req.json();
+
+    const scrapItemsHtml = booking.scrap_items
+      .map(
+        (item) => `
+        <tr>
+          <td style="padding: 8px; border: 1px solid #ddd;">${item.category}</td>
+          <td style="padding: 8px; border: 1px solid #ddd;">${item.weight} kg</td>
+          <td style="padding: 8px; border: 1px solid #ddd;">₹${item.rate}/kg</td>
+          <td style="padding: 8px; border: 1px solid #ddd;">₹${(item.weight * item.rate).toFixed(2)}</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    const emailHtml = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h1 style="color: #2563eb;">New Scrap Pickup Booking</h1>
+        
+        <h2>Customer Details</h2>
+        <p><strong>Name:</strong> ${booking.name}</p>
+        <p><strong>Phone:</strong> ${booking.phone}</p>
+        ${booking.email ? `<p><strong>Email:</strong> ${booking.email}</p>` : ""}
+        
+        <h2>Pickup Address</h2>
+        <p>${booking.address}</p>
+        ${booking.pincode ? `<p><strong>Pincode:</strong> ${booking.pincode}</p>` : ""}
+        ${booking.city ? `<p><strong>City:</strong> ${booking.city}</p>` : ""}
+        ${booking.state ? `<p><strong>State:</strong> ${booking.state}</p>` : ""}
+        
+        <h2>Pickup Schedule</h2>
+        <p><strong>Date:</strong> ${new Date(booking.preferred_date).toLocaleDateString()}</p>
+        <p><strong>Time:</strong> ${booking.preferred_time}</p>
+        
+        <h2>Scrap Items</h2>
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+          <thead>
+            <tr style="background-color: #f3f4f6;">
+              <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Category</th>
+              <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Weight</th>
+              <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Rate</th>
+              <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${scrapItemsHtml}
+          </tbody>
+        </table>
+        
+        <h2 style="color: #2563eb;">Total Estimate: ₹${booking.total_estimate}</h2>
+        
+        ${booking.notes ? `<h2>Additional Notes</h2><p>${booking.notes}</p>` : ""}
+      </div>
+    `;
+
+    const emailResponse = await resend.emails.send({
+      from: "Kerala Scrap App <onboarding@resend.dev>",
+      to: ["ameeranaz8040@gmail.com"],
+      subject: `New Booking from ${booking.name}`,
+      html: emailHtml,
+    });
+
+    console.log("Email sent successfully:", emailResponse);
+
+    return new Response(JSON.stringify(emailResponse), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        ...corsHeaders,
+      },
+    });
+  } catch (error: any) {
+    console.error("Error sending email:", error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
+  }
+};
+
+serve(handler);
