@@ -102,12 +102,10 @@ export default function BookingPage() {
       status: 'pending'
     };
 
-    // Submit to Supabase
-    const { data, error } = await supabase
+    // Submit to backend
+    const { error } = await supabase
       .from('bookings')
-      .insert([bookingData])
-      .select()
-      .single();
+      .insert([bookingData]);
 
     if (error) {
       toast({
@@ -136,7 +134,7 @@ export default function BookingPage() {
     
     toast({
       title: "Booking Confirmed! 🎉",
-      description: `Your booking ID is ${data.id.slice(0, 8)}. We'll contact you soon!`,
+      description: "Your booking has been submitted. We'll contact you soon!",
     });
     
     // Reset form
