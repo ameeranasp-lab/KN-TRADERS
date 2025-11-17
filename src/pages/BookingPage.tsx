@@ -13,6 +13,7 @@ import AddressForm from "@/components/AddressForm";
 import DateTimeSelector from "@/components/DateTimeSelector";
 import ScrapItemsList from "@/components/ScrapItemsList";
 import PickupSummary from "@/components/PickupSummary";
+import { bookingFormSchema } from "@/lib/validationSchemas";
 
 interface ScrapItem {
   id: string;
@@ -36,6 +37,8 @@ export default function BookingPage() {
     timeSlot: "",
     notes: ""
   });
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const addScrapItem = () => {
     const newItem: ScrapItem = {
@@ -65,14 +68,65 @@ export default function BookingPage() {
   };
 
   const handleSubmit = async () => {
-    if (!formData.name || !formData.phone || !formData.address || !date || !formData.timeSlot) {
+    // Clear previous validation errors
+    setValidationErrors({});
+    
+    // Validate form data using Zod
+    const validationResult = bookingFormSchema.safeParse({
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      address: formData.address,
+      pincode: formData.pincode,
+      city: formData.city,
+      state: formData.state,
+      notes: formData.notes,
+    });
+
+    if (!validationResult.success) {
+      const errors: Record<string, string> = {};
+      validationResult.error.errors.forEach((err) => {
+        if (err.path[0]) {
+          errors[err.path[0].toString()] = err.message;
+        }
+      });
+      setValidationErrors(errors);
       toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
+        title: "Validation Error",
+        description: "Please check the form for errors",
         variant: "destructive",
       });
       return;
     }
+
+    if (!date) {
+      toast({
+        title: "Date Required",
+        description: "Please select a pickup date",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (scrapItems.length === 0) {
+      toast({
+        title: "Items Required",
+        description: "Please add at least one scrap item",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.timeSlot) {
+      toast({
+        title: "Time Slot Required",
+        description: "Please select a preferred time slot",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
     
     // Calculate totals
     const distance = estimateDistance(formData.address);
@@ -102,7 +156,7 @@ export default function BookingPage() {
       status: 'pending'
     };
 
-    // Submit to backend
+    // Submit to backend (trigger will automatically send email)
     const { error } = await supabase
       .from('bookings')
       .insert([bookingData]);
@@ -113,23 +167,9 @@ export default function BookingPage() {
         description: "Something went wrong. Please try again.",
         variant: "destructive",
       });
+      console.error('Booking error:', error);
+      setIsSubmitting(false);
       return;
-    }
-
-    // Send email notification
-    try {
-      console.log('Sending email notification with data:', bookingData);
-      const emailResponse = await supabase.functions.invoke('send-booking-notification', {
-        body: bookingData
-      });
-      console.log('Email notification response:', emailResponse);
-      
-      if (emailResponse.error) {
-        console.error('Email notification error:', emailResponse.error);
-      }
-    } catch (emailError) {
-      console.error('Failed to send email notification:', emailError);
-      // Don't fail the booking if email fails
     }
     
     toast({
@@ -151,6 +191,7 @@ export default function BookingPage() {
     });
     setScrapItems([]);
     setDate(undefined);
+    setIsSubmitting(false);
   };
 
   return (
@@ -182,13 +223,14 @@ export default function BookingPage() {
                 onChange={handleFormChange}
               />
 
-              <AddressForm 
-                address={formData.address}
-                pincode={formData.pincode}
-                city={formData.city}
-                state={formData.state}
-                onChange={handleFormChange}
-              />
+            <AddressForm
+              address={formData.address}
+              pincode={formData.pincode}
+              city={formData.city}
+              state={formData.state}
+              onChange={handleFormChange}
+              errors={validationErrors}
+            />
 
                 <DateTimeSelector
                   date={date}
@@ -224,9 +266,10 @@ export default function BookingPage() {
                   size="xl" 
                   className="w-full"
                   onClick={handleSubmit}
+                  disabled={isSubmitting}
                 >
                   <Calendar className="mr-2" />
-                  Confirm Booking
+                  {isSubmitting ? "Submitting..." : "Confirm Booking"}
                 </Button>
               </CardContent>
             </Card>
