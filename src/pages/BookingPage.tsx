@@ -28,7 +28,11 @@ export default function BookingPage() {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
+    email: "",
     address: "",
+    pincode: "",
+    city: "",
+    state: "",
     timeSlot: "",
     notes: ""
   });
@@ -79,7 +83,11 @@ export default function BookingPage() {
     const bookingData = {
       name: formData.name,
       phone: formData.phone,
+      email: formData.email || null,
       address: formData.address,
+      pincode: formData.pincode || null,
+      city: formData.city || null,
+      state: formData.state || null,
       preferred_date: date.toISOString().split('T')[0],
       preferred_time: formData.timeSlot,
       scrap_items: scrapItems.map(item => ({
@@ -87,7 +95,7 @@ export default function BookingPage() {
         weight: parseFloat(item.quantity) || 0,
         rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
       })),
-      notes: formData.notes,
+      notes: formData.notes || null,
       distance,
       pickup_fee: pickupFee,
       total_estimate: totalEstimate,
@@ -112,9 +120,15 @@ export default function BookingPage() {
 
     // Send email notification
     try {
-      await supabase.functions.invoke('send-booking-notification', {
+      console.log('Sending email notification with data:', bookingData);
+      const emailResponse = await supabase.functions.invoke('send-booking-notification', {
         body: bookingData
       });
+      console.log('Email notification response:', emailResponse);
+      
+      if (emailResponse.error) {
+        console.error('Email notification error:', emailResponse.error);
+      }
     } catch (emailError) {
       console.error('Failed to send email notification:', emailError);
       // Don't fail the booking if email fails
@@ -126,7 +140,17 @@ export default function BookingPage() {
     });
     
     // Reset form
-    setFormData({ name: "", phone: "", address: "", timeSlot: "", notes: "" });
+    setFormData({ 
+      name: "", 
+      phone: "", 
+      email: "",
+      address: "", 
+      pincode: "",
+      city: "",
+      state: "",
+      timeSlot: "", 
+      notes: "" 
+    });
     setScrapItems([]);
     setDate(undefined);
   };
@@ -151,18 +175,22 @@ export default function BookingPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <PersonalInfoForm 
-                  formData={{
-                    name: formData.name,
-                    phone: formData.phone
-                  }}
-                  onChange={handleFormChange}
-                />
+              <PersonalInfoForm 
+                formData={{
+                  name: formData.name,
+                  phone: formData.phone,
+                  email: formData.email
+                }}
+                onChange={handleFormChange}
+              />
 
-                <AddressForm 
-                  address={formData.address}
-                  onChange={(value) => handleFormChange('address', value)}
-                />
+              <AddressForm 
+                address={formData.address}
+                pincode={formData.pincode}
+                city={formData.city}
+                state={formData.state}
+                onChange={handleFormChange}
+              />
 
                 <DateTimeSelector
                   date={date}
