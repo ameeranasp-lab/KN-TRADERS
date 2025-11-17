@@ -1,26 +1,61 @@
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MapPin } from "lucide-react";
 
 interface AddressFormProps {
   address: string;
-  onChange: (value: string) => void;
+  pincode: string;
+  city: string;
+  state: string;
+  onChange: (field: string, value: string) => void;
 }
 
-export default function AddressForm({ address, onChange }: AddressFormProps) {
+export default function AddressForm({ address, pincode, city, state, onChange }: AddressFormProps) {
   return (
-    <div className="space-y-2">
-      <Label htmlFor="address" className="flex items-center gap-2">
-        <MapPin className="w-4 h-4" />
-        Pickup Address *
-      </Label>
-      <Textarea
-        id="address"
-        placeholder="Enter complete address with landmark"
-        value={address}
-        onChange={(e) => onChange(e.target.value)}
-        className="min-h-[100px]"
-      />
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="address" className="flex items-center gap-2">
+          <MapPin className="w-4 h-4" />
+          Pickup Address *
+        </Label>
+        <Textarea
+          id="address"
+          placeholder="Enter complete address with landmark"
+          value={address}
+          onChange={(e) => onChange('address', e.target.value)}
+          className="min-h-[100px]"
+        />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="pincode">Pincode</Label>
+          <Input
+            id="pincode"
+            placeholder="Enter pincode"
+            value={pincode}
+            onChange={(e) => onChange('pincode', e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="city">City</Label>
+          <Input
+            id="city"
+            placeholder="Enter city"
+            value={city}
+            onChange={(e) => onChange('city', e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="state">State</Label>
+          <Input
+            id="state"
+            placeholder="Enter state"
+            value={state}
+            onChange={(e) => onChange('state', e.target.value)}
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { User, Phone } from "lucide-react";
+import { User, Phone, Mail } from "lucide-react";
 
 interface PersonalInfoFormProps {
   formData: {
     name: string;
     phone: string;
+    email: string;
   };
   onChange: (field: string, value: string) => void;
 }
@@ -35,6 +36,19 @@ export default function PersonalInfoForm({ formData, onChange }: PersonalInfoFor
           placeholder="+91 XXXXX XXXXX"
           value={formData.phone}
           onChange={(e) => onChange('phone', e.target.value)}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="email" className="flex items-center gap-2">
+          <Mail className="w-4 h-4" />
+          Email (Optional)
+        </Label>
+        <Input
+          id="email"
+          type="email"
+          placeholder="your@email.com"
+          value={formData.email}
+          onChange={(e) => onChange('email', e.target.value)}
         />
       </div>
     </div>
