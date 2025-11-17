@@ -9,9 +9,10 @@ interface PersonalInfoFormProps {
     email: string;
   };
   onChange: (field: string, value: string) => void;
+  errors?: Record<string, string>;
 }
 
-export default function PersonalInfoForm({ formData, onChange }: PersonalInfoFormProps) {
+export default function PersonalInfoForm({ formData, onChange, errors = {} }: PersonalInfoFormProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
@@ -24,7 +25,9 @@ export default function PersonalInfoForm({ formData, onChange }: PersonalInfoFor
           placeholder="Enter your name"
           value={formData.name}
           onChange={(e) => onChange('name', e.target.value)}
+          className={errors.name ? "border-destructive" : ""}
         />
+        {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="phone" className="flex items-center gap-2">
@@ -33,10 +36,12 @@ export default function PersonalInfoForm({ formData, onChange }: PersonalInfoFor
         </Label>
         <Input
           id="phone"
-          placeholder="+91 XXXXX XXXXX"
+          placeholder="10-digit mobile number"
           value={formData.phone}
           onChange={(e) => onChange('phone', e.target.value)}
+          className={errors.phone ? "border-destructive" : ""}
         />
+        {errors.phone && <p className="text-sm text-destructive">{errors.phone}</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="email" className="flex items-center gap-2">
@@ -49,7 +54,9 @@ export default function PersonalInfoForm({ formData, onChange }: PersonalInfoFor
           placeholder="your@email.com"
           value={formData.email}
           onChange={(e) => onChange('email', e.target.value)}
+          className={errors.email ? "border-destructive" : ""}
         />
+        {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
       </div>
     </div>
   );

@@ -24,13 +24,52 @@ interface BookingNotification {
   notes?: string;
 }
 
+// Sanitize HTML to prevent XSS attacks
+function escapeHtml(text: string): string {
+  const map: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return text.replace(/[&<>"']/g, (m) => map[m]);
+}
+
+// Validate and sanitize booking data
+function sanitizeBooking(booking: BookingNotification): BookingNotification {
+  return {
+    name: escapeHtml(booking.name.trim().slice(0, 100)),
+    email: booking.email ? escapeHtml(booking.email.trim().slice(0, 255)) : undefined,
+    phone: escapeHtml(booking.phone.trim().slice(0, 15)),
+    address: escapeHtml(booking.address.trim().slice(0, 500)),
+    pincode: booking.pincode ? escapeHtml(booking.pincode.trim().slice(0, 10)) : undefined,
+    city: booking.city ? escapeHtml(booking.city.trim().slice(0, 100)) : undefined,
+    state: booking.state ? escapeHtml(booking.state.trim().slice(0, 100)) : undefined,
+    preferred_date: escapeHtml(booking.preferred_date),
+    preferred_time: escapeHtml(booking.preferred_time),
+    scrap_items: booking.scrap_items.slice(0, 50).map(item => ({
+      category: escapeHtml(String(item.category).slice(0, 100)),
+      weight: Number(item.weight) || 0,
+      rate: Number(item.rate) || 0
+    })),
+    total_estimate: booking.total_estimate,
+    notes: booking.notes ? escapeHtml(booking.notes.trim().slice(0, 1000)) : undefined
+  };
+}
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const booking: BookingNotification = await req.json();
+    const rawBooking: BookingNotification = await req.json();
+    
+    // Sanitize all input data
+    const booking = sanitizeBooking(rawBooking);
+    
+    console.log('Processing booking notification (sanitized)');
 
     const scrapItemsHtml = booking.scrap_items
       .map(
