@@ -22,6 +22,7 @@ interface BookingNotification {
   scrap_items: Array<{ category: string; weight: number; rate: number }>;
   total_estimate: number;
   notes?: string;
+  photo_urls?: string[];
 }
 
 // Sanitize HTML to prevent XSS attacks
@@ -54,7 +55,8 @@ function sanitizeBooking(booking: BookingNotification): BookingNotification {
       rate: Number(item.rate) || 0
     })),
     total_estimate: booking.total_estimate,
-    notes: booking.notes ? escapeHtml(booking.notes.trim().slice(0, 1000)) : undefined
+    notes: booking.notes ? escapeHtml(booking.notes.trim().slice(0, 1000)) : undefined,
+    photo_urls: booking.photo_urls ? booking.photo_urls.slice(0, 10) : undefined
   };
 }
 
@@ -117,6 +119,15 @@ const handler = async (req: Request): Promise<Response> => {
             ${scrapItemsHtml}
           </tbody>
         </table>
+        
+        ${booking.photo_urls && booking.photo_urls.length > 0 ? `
+          <h2>Scrap Item Photos</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0;">
+            ${booking.photo_urls.map(url => `
+              <img src="${url}" alt="Scrap item" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd;" />
+            `).join('')}
+          </div>
+        ` : ''}
         
         <h2 style="color: #2563eb;">Total Estimate: ₹${booking.total_estimate}</h2>
         

@@ -13,6 +13,7 @@ import AddressForm from "@/components/AddressForm";
 import DateTimeSelector from "@/components/DateTimeSelector";
 import ScrapItemsList from "@/components/ScrapItemsList";
 import PickupSummary from "@/components/PickupSummary";
+import PhotoUpload from "@/components/PhotoUpload";
 import { bookingFormSchema } from "@/lib/validationSchemas";
 
 interface ScrapItem {
@@ -26,6 +27,7 @@ interface ScrapItem {
 export default function BookingPage() {
   const [date, setDate] = useState<Date>();
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -153,7 +155,8 @@ export default function BookingPage() {
       distance,
       pickup_fee: pickupFee,
       total_estimate: totalEstimate,
-      status: 'pending'
+      status: 'pending',
+      photo_urls: photos
     };
 
     // Submit to backend (trigger will automatically send email)
@@ -190,6 +193,7 @@ export default function BookingPage() {
       notes: "" 
     });
     setScrapItems([]);
+    setPhotos([]);
     setDate(undefined);
     setIsSubmitting(false);
   };
@@ -249,6 +253,11 @@ export default function BookingPage() {
                 <PickupSummary 
                   scrapItems={scrapItems}
                   address={formData.address}
+                />
+
+                <PhotoUpload 
+                  photos={photos}
+                  onPhotosChange={setPhotos}
                 />
 
                 <div className="space-y-2">
