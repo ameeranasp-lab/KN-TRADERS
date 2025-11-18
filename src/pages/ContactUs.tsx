@@ -113,26 +113,39 @@ export default function ContactUs() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-primary mt-1" />
+                  <Mail className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                   <div>
                     <p className="font-medium">Email</p>
-                    <p className="text-muted-foreground">ameeranaz8040@gmail.com</p>
+                    <a href="mailto:info@kntraders.com" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      info@kntraders.com
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-primary mt-1" />
+                  <Phone className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                   <div>
                     <p className="font-medium">Phone</p>
-                    <p className="text-muted-foreground">+91 XXXXXXXXXX</p>
+                    <a href="tel:+919497871067" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      +91 9497871067
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-primary mt-1" />
+                  <MapPin className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                   <div>
                     <p className="font-medium">Location</p>
-                    <p className="text-muted-foreground">Kerala, India</p>
+                    <p className="text-sm text-muted-foreground">
+                      Kerala, Palakkad, Pattambi
+                    </p>
                   </div>
                 </div>
+                <Button 
+                  className="w-full mt-4" 
+                  onClick={() => window.location.href = 'tel:+919497871067'}
+                >
+                  <Phone className="w-4 h-4 mr-2" />
+                  Call Now
+                </Button>
               </CardContent>
             </Card>
 
