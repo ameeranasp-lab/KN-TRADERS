@@ -13,40 +13,40 @@ const Index = () => {
       <ScrapRates />
       
       {/* Contact Section */}
-      <section className="py-16 bg-primary text-primary-foreground">
+      <section className="py-8 md:py-16 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             <div className="text-center md:text-left animate-slide-up">
-              <h3 className="text-2xl font-bold mb-4">Get In Touch</h3>
+              <h3 className="text-xl md:text-2xl font-bold mb-4">Get In Touch</h3>
               <div className="space-y-3">
-                 <div className="flex items-center gap-3">
+                 <a href="tel:+919497871067" className="flex items-center justify-center md:justify-start gap-3 hover:opacity-80 transition-opacity">
                    <Phone className="w-5 h-5" />
                    <span>+91 9497871067</span>
-                 </div>
-                 <div className="flex items-center gap-3">
+                 </a>
+                 <div className="flex items-center justify-center md:justify-start gap-3">
                    <Mail className="w-5 h-5" />
-                   <span>info@kntraders.com</span>
+                   <span className="text-sm md:text-base">info@kntraders.com</span>
                  </div>
-                 <div className="flex items-center gap-3">
+                 <div className="flex items-center justify-center md:justify-start gap-3">
                    <MapPin className="w-5 h-5" />
-                   <span>Kerala, Palakkad, Pattambi</span>
+                   <span className="text-sm md:text-base">Kerala, Palakkad, Pattambi</span>
                  </div>
               </div>
             </div>
             
             <div className="text-center md:text-left animate-slide-up" style={{animationDelay: '0.2s'}}>
-              <h3 className="text-2xl font-bold mb-4">Business Hours</h3>
+              <h3 className="text-xl md:text-2xl font-bold mb-4">Business Hours</h3>
               <div className="space-y-2">
-                 <div className="flex items-center gap-3">
+                 <div className="flex items-center justify-center md:justify-start gap-3">
                    <Clock className="w-5 h-5" />
-                   <span>Everyday: 10:00 AM - 10:10 PM</span>
+                   <span className="text-sm md:text-base">Everyday: 10:00 AM - 10:10 PM</span>
                  </div>
                  <div className="mt-4 text-sm opacity-90">
                    Website: <a href="https://dev-kntraders.pantheonsite.io/" className="underline hover:opacity-80">dev-kntraders.pantheonsite.io</a>
                  </div>
-                 <div className="text-sm opacity-90">
+                 <a href="https://wa.me/919497871067" target="_blank" rel="noopener noreferrer" className="text-sm opacity-90 hover:opacity-100 transition-opacity inline-block">
                    WhatsApp: +91 9497871067
-                 </div>
+                 </a>
               </div>
             </div>
             

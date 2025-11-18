@@ -27,8 +27,8 @@ export default function QuickNavigation() {
   const navigationItems = [
     {
       icon: Calendar,
-      title: "Book Pickup",
-      description: "Schedule your scrap collection",
+      title: "Sell Scrap",
+      description: "Sell your scrap for cash",
       variant: "hero" as const,
       delay: "0s",
       action: "booking"
@@ -60,14 +60,14 @@ export default function QuickNavigation() {
   ];
 
   return (
-    <section className="py-16 bg-accent/30">
+    <section className="py-12 md:py-16 bg-accent/30">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12 animate-fade-in">
-          <h2 className="text-3xl font-bold mb-4 text-foreground">Quick Actions</h2>
-          <p className="text-muted-foreground">Everything you need, just one tap away</p>
+        <div className="text-center mb-8 md:mb-12 animate-fade-in">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4 text-foreground">Quick Actions</h2>
+          <p className="text-sm md:text-base text-muted-foreground">Everything you need, just one tap away</p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {navigationItems.map((item, index) => {
             const Icon = item.icon;
             return (
@@ -78,14 +78,14 @@ export default function QuickNavigation() {
               >
                  <Button 
                    variant={item.variant}
-                   className="w-full h-auto p-6 flex-col gap-3 group hover:scale-105 transition-spring"
+                   className="w-full h-auto p-4 md:p-6 flex-col gap-2 md:gap-3 group hover:scale-105 transition-spring"
                    onClick={() => item.action && handleNavigation(item.action)}
                  >
-                  <div className="p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <Icon className="w-6 h-6" />
+                  <div className="p-2 md:p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                    <Icon className="w-5 h-5 md:w-6 md:h-6" />
                   </div>
                   <div className="text-center">
-                    <div className="font-semibold mb-1">{item.title}</div>
+                    <div className="text-sm md:text-base font-semibold mb-1">{item.title}</div>
                     <div className="text-xs opacity-80">{item.description}</div>
                   </div>
                 </Button>

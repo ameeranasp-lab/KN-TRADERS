@@ -106,19 +106,19 @@ export default function OrderHistory() {
             <CardDescription>Enter your phone number to view your booking history</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSearch} className="flex gap-4">
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1">
                 <Label htmlFor="phone">Phone Number</Label>
                 <Input
                   id="phone"
                   type="tel"
-                  placeholder="Enter your phone number"
+                  placeholder="e.g., 9497871067"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
                 />
               </div>
-              <Button type="submit" disabled={loading} className="mt-8">
+              <Button type="submit" disabled={loading} className="self-end sm:mt-0">
                 <Search className="w-4 h-4 mr-2" />
                 {loading ? 'Searching...' : 'Search'}
               </Button>
