@@ -26,6 +26,7 @@ interface Booking {
   pickup_fee: number | null;
   total_estimate: number | null;
   status: string;
+  photo_urls?: any;
 }
 
 interface BookingDetailsModalProps {
@@ -176,6 +177,32 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
               <div>
                 <h3 className="font-semibold mb-2">Notes</h3>
                 <p className="text-sm text-muted-foreground">{booking.notes}</p>
+              </div>
+            </>
+          )}
+
+          {booking.photo_urls && Array.isArray(booking.photo_urls) && booking.photo_urls.length > 0 && (
+            <>
+              <Separator />
+              <div>
+                <h3 className="font-semibold mb-3">Scrap Item Photos</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {booking.photo_urls.map((url: string, index: number) => (
+                    <a 
+                      key={index} 
+                      href={url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="block overflow-hidden rounded-lg border hover:border-primary transition-colors"
+                    >
+                      <img
+                        src={url}
+                        alt={`Scrap item ${index + 1}`}
+                        className="w-full h-32 object-cover"
+                      />
+                    </a>
+                  ))}
+                </div>
               </div>
             </>
           )}

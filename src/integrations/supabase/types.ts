@@ -25,6 +25,7 @@ export type Database = {
           name: string
           notes: string | null
           phone: string
+          photo_urls: Json | null
           pickup_fee: number | null
           pincode: string | null
           preferred_date: string
@@ -44,6 +45,7 @@ export type Database = {
           name: string
           notes?: string | null
           phone: string
+          photo_urls?: Json | null
           pickup_fee?: number | null
           pincode?: string | null
           preferred_date: string
@@ -63,6 +65,7 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string
+          photo_urls?: Json | null
           pickup_fee?: number | null
           pincode?: string | null
           preferred_date?: string
