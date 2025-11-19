@@ -159,7 +159,7 @@ export default function BookingPage() {
       photo_urls: photos
     };
 
-    // Submit to backend (trigger will automatically send email)
+    // Submit to backend
     const { error } = await supabase
       .from('bookings')
       .insert([bookingData]);
@@ -173,6 +173,34 @@ export default function BookingPage() {
       console.error('Booking error:', error);
       setIsSubmitting(false);
       return;
+    }
+
+    // Send email notification
+    try {
+      await supabase.functions.invoke('send-booking-notification', {
+        body: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          pincode: formData.pincode,
+          city: formData.city,
+          state: formData.state,
+          preferred_date: date.toISOString().split('T')[0],
+          preferred_time: formData.timeSlot,
+          scrap_items: scrapItems.map(item => ({
+            category: item.category,
+            weight: parseFloat(item.quantity) || 0,
+            rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
+          })),
+          total_estimate: totalEstimate,
+          notes: formData.notes,
+          photo_urls: photos
+        }
+      });
+    } catch (emailError) {
+      console.error('Failed to send email notification:', emailError);
+      // Don't fail the booking if email fails
     }
     
     toast({
