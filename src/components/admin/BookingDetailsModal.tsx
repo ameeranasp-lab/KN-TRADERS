@@ -69,9 +69,9 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-warning/20 text-warning-foreground';
-      case 'confirmed': return 'bg-primary/20 text-primary';
-      case 'completed': return 'bg-success/20 text-success';
-      case 'cancelled': return 'bg-destructive/20 text-destructive';
+      case 'accepted': return 'bg-success/20 text-success';
+      case 'declined': return 'bg-destructive/20 text-destructive';
+      case 'completed': return 'bg-primary/20 text-primary';
       default: return 'bg-muted';
     }
   };
@@ -243,10 +243,10 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="confirmed">Confirmed</SelectItem>
+                  <SelectItem value="pending">Pending Review</SelectItem>
+                  <SelectItem value="accepted">Accepted</SelectItem>
+                  <SelectItem value="declined">Declined</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>
               <Button onClick={handleStatusUpdate} disabled={isUpdating || status === booking.status}>

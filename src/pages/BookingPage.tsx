@@ -195,7 +195,8 @@ export default function BookingPage() {
           })),
           total_estimate: totalEstimate,
           notes: formData.notes,
-          photo_urls: photos
+          photo_urls: photos,
+          status: 'pending'
         }
       });
     } catch (emailError) {
