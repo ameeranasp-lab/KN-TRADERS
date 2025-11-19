@@ -23,6 +23,7 @@ interface BookingNotification {
   total_estimate: number;
   notes?: string;
   photo_urls?: string[];
+  status?: string;
 }
 
 // Sanitize HTML to prevent XSS attacks
@@ -56,7 +57,8 @@ function sanitizeBooking(booking: BookingNotification): BookingNotification {
     })),
     total_estimate: booking.total_estimate,
     notes: booking.notes ? escapeHtml(booking.notes.trim().slice(0, 1000)) : undefined,
-    photo_urls: booking.photo_urls ? booking.photo_urls.slice(0, 10) : undefined
+    photo_urls: booking.photo_urls ? booking.photo_urls.slice(0, 10) : undefined,
+    status: booking.status ? escapeHtml(booking.status) : 'pending'
   };
 }
 
@@ -89,6 +91,14 @@ const handler = async (req: Request): Promise<Response> => {
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1 style="color: #2563eb;">New Scrap Pickup Booking</h1>
+        
+        <div style="background-color: ${
+          booking.status === 'accepted' ? '#10b981' : 
+          booking.status === 'declined' ? '#ef4444' : 
+          '#f59e0b'
+        }; color: white; padding: 12px; border-radius: 8px; margin: 20px 0; text-align: center;">
+          <strong>Status: ${booking.status === 'pending' ? 'PENDING REVIEW' : booking.status.toUpperCase()}</strong>
+        </div>
         
         <h2>Customer Details</h2>
         <p><strong>Name:</strong> ${booking.name}</p>

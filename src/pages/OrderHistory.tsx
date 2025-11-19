@@ -74,10 +74,20 @@ export default function OrderHistory() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-warning/20 text-warning-foreground';
-      case 'confirmed': return 'bg-primary/20 text-primary';
-      case 'completed': return 'bg-success/20 text-success';
-      case 'cancelled': return 'bg-destructive/20 text-destructive';
+      case 'accepted': return 'bg-success/20 text-success';
+      case 'declined': return 'bg-destructive/20 text-destructive';
+      case 'completed': return 'bg-primary/20 text-primary';
       default: return 'bg-muted';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending': return 'Pending Review';
+      case 'accepted': return 'Accepted';
+      case 'declined': return 'Declined';
+      case 'completed': return 'Completed';
+      default: return status;
     }
   };
 
@@ -140,7 +150,7 @@ export default function OrderHistory() {
                       </CardDescription>
                     </div>
                     <Badge className={getStatusColor(booking.status)}>
-                      {booking.status}
+                      {getStatusLabel(booking.status)}
                     </Badge>
                   </div>
                 </CardHeader>
