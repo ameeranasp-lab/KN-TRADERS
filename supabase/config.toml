@@ -2,3 +2,9 @@ project_id = "vuseiucoppcabzietzyk"
 
 [functions.send-booking-notification]
 verify_jwt = false
+
+[functions.update-booking-status]
+verify_jwt = false
+
+[functions.send-customer-notification]
+verify_jwt = false

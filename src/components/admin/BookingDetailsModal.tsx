@@ -55,14 +55,33 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
         description: 'Failed to update booking status',
         variant: 'destructive',
       });
-    } else {
-      toast({
-        title: 'Success',
-        description: 'Booking status updated',
-      });
-      onUpdate();
-      onClose();
+      setIsUpdating(false);
+      return;
     }
+
+    // Send customer notification if status changed to accepted or declined
+    if ((status === 'accepted' || status === 'declined') && booking.email) {
+      try {
+        await supabase.functions.invoke('send-customer-notification', {
+          body: {
+            booking: {
+              ...booking,
+              status,
+            },
+            status,
+          },
+        });
+      } catch (emailError) {
+        console.error('Failed to send customer notification:', emailError);
+      }
+    }
+
+    toast({
+      title: 'Success',
+      description: 'Booking status updated' + (booking.email ? ' and customer notified' : ''),
+    });
+    onUpdate();
+    onClose();
     setIsUpdating(false);
   };
 

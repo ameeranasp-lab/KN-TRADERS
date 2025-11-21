@@ -10,6 +10,7 @@ const corsHeaders = {
 };
 
 interface BookingNotification {
+  id?: string;
   name: string;
   email?: string;
   phone: string;
@@ -41,6 +42,7 @@ function escapeHtml(text: string): string {
 // Validate and sanitize booking data
 function sanitizeBooking(booking: BookingNotification): BookingNotification {
   return {
+    id: booking.id,
     name: escapeHtml(booking.name.trim().slice(0, 100)),
     email: booking.email ? escapeHtml(booking.email.trim().slice(0, 255)) : undefined,
     phone: escapeHtml(booking.phone.trim().slice(0, 15)),
@@ -88,6 +90,10 @@ const handler = async (req: Request): Promise<Response> => {
       )
       .join("");
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    const acceptUrl = `${supabaseUrl}/functions/v1/update-booking-status?id=${booking.id || 'unknown'}&status=accepted`;
+    const declineUrl = `${supabaseUrl}/functions/v1/update-booking-status?id=${booking.id || 'unknown'}&status=declined`;
+
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1 style="color: #2563eb;">New Scrap Pickup Booking</h1>
@@ -99,6 +105,14 @@ const handler = async (req: Request): Promise<Response> => {
         }; color: white; padding: 12px; border-radius: 8px; margin: 20px 0; text-align: center;">
           <strong>Status: ${booking.status === 'pending' ? 'PENDING REVIEW' : booking.status.toUpperCase()}</strong>
         </div>
+        
+        ${booking.status === 'pending' ? `
+        <div style="text-align: center; margin: 30px 0; padding: 20px; background-color: #f3f4f6; border-radius: 8px;">
+          <h2 style="margin-bottom: 20px; color: #1f2937;">Quick Actions</h2>
+          <a href="${acceptUrl}" style="display: inline-block; margin: 0 10px; padding: 12px 30px; background-color: #10b981; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">✓ ACCEPT BOOKING</a>
+          <a href="${declineUrl}" style="display: inline-block; margin: 0 10px; padding: 12px 30px; background-color: #ef4444; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">✗ DECLINE BOOKING</a>
+        </div>
+        ` : ''}
         
         <h2>Customer Details</h2>
         <p><strong>Name:</strong> ${booking.name}</p>
