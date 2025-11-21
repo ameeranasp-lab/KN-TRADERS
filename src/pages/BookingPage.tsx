@@ -160,9 +160,11 @@ export default function BookingPage() {
     };
 
     // Submit to backend
-    const { error } = await supabase
+    const { data: insertedBooking, error } = await supabase
       .from('bookings')
-      .insert([bookingData]);
+      .insert([bookingData])
+      .select()
+      .single();
 
     if (error) {
       toast({
@@ -175,10 +177,11 @@ export default function BookingPage() {
       return;
     }
 
-    // Send email notification
+    // Send email notification with booking ID
     try {
       await supabase.functions.invoke('send-booking-notification', {
         body: {
+          id: insertedBooking.id,
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
