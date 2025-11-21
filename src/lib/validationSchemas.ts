@@ -9,7 +9,8 @@ export const bookingFormSchema = z.object({
   
   phone: z.string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, "Enter valid 10-digit Indian mobile number"),
+    .transform(val => val.replace(/[\s\-\(\)]/g, ''))
+    .refine(val => /^[6-9]\d{9}$/.test(val), "Enter valid 10-digit Indian mobile number"),
   
   email: z.string()
     .trim()
@@ -25,7 +26,8 @@ export const bookingFormSchema = z.object({
   
   pincode: z.string()
     .trim()
-    .regex(/^\d{6}$/, "Enter valid 6-digit pincode")
+    .transform(val => val.replace(/\s/g, ''))
+    .refine(val => val === '' || /^\d{6}$/.test(val), "Enter valid 6-digit pincode")
     .optional()
     .or(z.literal('')),
   
