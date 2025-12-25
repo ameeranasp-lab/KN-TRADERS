@@ -22,7 +22,7 @@ export default function HeroSection() {
       <div className="relative z-10 container mx-auto px-4 text-center text-primary-foreground">
         <div className="animate-slide-up">
           <h1 className="text-4xl md:text-7xl font-bold mb-6 tracking-tight">
-            KERALA SCRAP APP
+            KN TRADERS
           </h1>
           <p className="text-lg md:text-2xl mb-4 font-medium">
             Scrap Pickup Made Easy
