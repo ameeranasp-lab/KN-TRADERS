@@ -74,10 +74,10 @@ const Index = () => {
       <footer className="bg-primary-foreground text-primary py-8">
         <div className="container mx-auto px-4">
           <div className="text-center">
-            <h3 className="text-2xl font-bold mb-2">KERALA SCRAP APP</h3>
+            <h3 className="text-2xl font-bold mb-2">KN TRADERS</h3>
             <p className="text-sm opacity-80 mb-4">Making recycling simple and profitable</p>
             <div className="text-xs opacity-60">
-              © 2024 Kerala Scrap App. All rights reserved. | Eco-friendly scrap collection service
+              © 2024 KN Traders. All rights reserved. | Eco-friendly scrap collection service
             </div>
           </div>
         </div>
