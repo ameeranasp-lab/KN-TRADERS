@@ -161,7 +161,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const emailResponse = await resend.emails.send({
       from: "KN Traders <onboarding@resend.dev>",
-      to: ["ameeranaz8040@gmail.com", "kabulinasar@gmail.com"],
+      to: ["ameeranaz8040@gmail.com"],
       subject: `New Booking from ${booking.name}`,
       html: emailHtml,
     });
