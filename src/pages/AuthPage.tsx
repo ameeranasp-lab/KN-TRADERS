@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { ArrowLeft, LogIn, UserPlus } from 'lucide-react';
+import logo from '@/assets/kn-traders-logo.png';
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -93,6 +94,7 @@ export default function AuthPage() {
 
         <Card className="shadow-medium">
           <CardHeader className="text-center">
+            <img src={logo} alt="KN Traders Logo" className="h-20 w-auto mx-auto mb-2" />
             <CardTitle className="text-3xl font-bold">KN TRADERS</CardTitle>
             <CardDescription>Admin Portal</CardDescription>
           </CardHeader>
