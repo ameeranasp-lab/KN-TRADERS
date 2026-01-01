@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { ArrowLeft, Search, TrendingUp, Bell, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
+import logo from "@/assets/kn-traders-logo.png";
 
 interface ScrapRate {
   id: string;
@@ -218,6 +219,7 @@ export default function RatesPage() {
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
+              <img src={logo} alt="KN Traders Logo" className="h-12 w-auto" />
               <div>
                 <h1 className="text-2xl font-bold text-orange-800">KN TRADERS</h1>
                 <p className="text-sm text-orange-600">Live Scrap Rates</p>

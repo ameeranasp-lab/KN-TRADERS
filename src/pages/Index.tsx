@@ -74,6 +74,7 @@ const Index = () => {
       <footer className="bg-primary-foreground text-primary py-8">
         <div className="container mx-auto px-4">
           <div className="text-center">
+            <img src="/kn-traders-logo.png" alt="KN Traders Logo" className="h-16 w-auto mx-auto mb-2" />
             <h3 className="text-2xl font-bold mb-2">KN TRADERS</h3>
             <p className="text-sm opacity-80 mb-4">Making recycling simple and profitable</p>
             <div className="text-xs opacity-60">

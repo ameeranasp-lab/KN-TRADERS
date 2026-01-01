@@ -8,6 +8,7 @@ import { toast } from '@/hooks/use-toast';
 import { LogOut, ArrowLeft } from 'lucide-react';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
+import logo from '@/assets/kn-traders-logo.png';
 
 interface Booking {
   id: string;
@@ -147,6 +148,7 @@ export default function AdminDashboard() {
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
+              <img src={logo} alt="KN Traders Logo" className="h-12 w-auto" />
               <div>
                 <h1 className="text-2xl font-bold">KN TRADERS</h1>
                 <p className="text-sm opacity-90">Admin Dashboard</p>
