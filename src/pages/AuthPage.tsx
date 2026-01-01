@@ -93,7 +93,7 @@ export default function AuthPage() {
 
         <Card className="shadow-medium">
           <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-bold">KERALA SCRAP APP</CardTitle>
+            <CardTitle className="text-3xl font-bold">KN TRADERS</CardTitle>
             <CardDescription>Admin Portal</CardDescription>
           </CardHeader>
           <CardContent>

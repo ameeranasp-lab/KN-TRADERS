@@ -148,7 +148,7 @@ export default function AdminDashboard() {
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold">KERALA SCRAP APP</h1>
+                <h1 className="text-2xl font-bold">KN TRADERS</h1>
                 <p className="text-sm opacity-90">Admin Dashboard</p>
               </div>
             </div>
