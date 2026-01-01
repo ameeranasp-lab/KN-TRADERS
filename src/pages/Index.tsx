@@ -70,13 +70,12 @@ const Index = () => {
         </div>
       </section>
       
-      {/* Footer - Business Card */}
-      <footer className="w-full">
-        <img 
-          src="/kn-traders-business-card.jpeg" 
-          alt="KN Traders Business Card - Contact Abdul Nasar, Proprietor" 
-          className="w-full h-auto object-cover"
-        />
+      {/* Footer */}
+      <footer className="bg-primary text-primary-foreground py-6">
+        <div className="container mx-auto px-4 text-center">
+          <h3 className="text-xl font-bold mb-1">KN TRADERS</h3>
+          <p className="text-sm opacity-80">© 2024 KN Traders. All rights reserved.</p>
+        </div>
       </footer>
     </div>
   );
