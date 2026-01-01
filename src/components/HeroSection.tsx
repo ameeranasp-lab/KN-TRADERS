@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Truck, Recycle, Phone, Calendar } from "lucide-react";
 import heroImage from "@/assets/hero-scrap-collection.jpg";
-import logo from "@/assets/kn-traders-logo.png";
 import { useNavigate } from "react-router-dom";
 
 export default function HeroSection() {
@@ -22,9 +21,9 @@ export default function HeroSection() {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 text-center text-primary-foreground">
         <div className="animate-slide-up">
-          <div className="flex justify-center mb-4">
-            <img src={logo} alt="KN Traders Logo" className="h-24 md:h-32 w-auto" />
-          </div>
+          <h1 className="text-4xl md:text-7xl font-bold mb-4 tracking-tight">
+            KN TRADERS
+          </h1>
           <p className="text-lg md:text-2xl mb-4 font-medium">
             Scrap Pickup Made Easy
           </p>
