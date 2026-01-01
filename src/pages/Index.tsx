@@ -25,7 +25,7 @@ const Index = () => {
                  </a>
                  <div className="flex items-center justify-center md:justify-start gap-3">
                    <Mail className="w-5 h-5" />
-                   <span className="text-sm md:text-base">info@kntraders.com</span>
+                   <span className="text-sm md:text-base">kntraders1975@gmail.com</span>
                  </div>
                  <div className="flex items-center justify-center md:justify-start gap-3">
                    <MapPin className="w-5 h-5" />
@@ -74,7 +74,7 @@ const Index = () => {
       <footer className="bg-primary text-primary-foreground py-6">
         <div className="container mx-auto px-4 text-center">
           <h3 className="text-xl font-bold mb-1">KN TRADERS</h3>
-          <p className="text-sm opacity-80">© 2024 KN Traders. All rights reserved.</p>
+          <p className="text-sm opacity-80">© 2026 KN Traders. All rights reserved.</p>
         </div>
       </footer>
     </div>
