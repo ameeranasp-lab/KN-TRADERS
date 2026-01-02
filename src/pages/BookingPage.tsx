@@ -257,6 +257,7 @@ export default function BookingPage() {
                   email: formData.email
                 }}
                 onChange={handleFormChange}
+                errors={validationErrors}
               />
 
             <AddressForm
