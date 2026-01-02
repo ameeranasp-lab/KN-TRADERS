@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -25,6 +26,7 @@ interface ScrapItem {
 }
 
 export default function BookingPage() {
+  const navigate = useNavigate();
   const [date, setDate] = useState<Date>();
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -207,27 +209,30 @@ export default function BookingPage() {
       // Don't fail the booking if email fails
     }
     
-    toast({
-      title: "Booking Confirmed! 🎉",
-      description: "Your booking has been submitted. We'll contact you soon!",
-    });
+    // Prepare booking details for confirmation page
+    const bookingDetails = {
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      address: formData.address,
+      city: formData.city,
+      state: formData.state,
+      pincode: formData.pincode,
+      preferred_date: date.toISOString().split('T')[0],
+      preferred_time: formData.timeSlot,
+      scrap_items: scrapItems.map(item => ({
+        category: item.category,
+        weight: parseFloat(item.quantity) || 0,
+        rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
+      })),
+      total_estimate: totalEstimate,
+      notes: formData.notes
+    };
     
-    // Reset form
-    setFormData({ 
-      name: "", 
-      phone: "", 
-      email: "",
-      address: "", 
-      pincode: "",
-      city: "",
-      state: "",
-      timeSlot: "", 
-      notes: "" 
-    });
-    setScrapItems([]);
-    setPhotos([]);
-    setDate(undefined);
     setIsSubmitting(false);
+    
+    // Navigate to confirmation page with booking details
+    navigate("/booking/confirmation", { state: { booking: bookingDetails } });
   };
 
   return (
