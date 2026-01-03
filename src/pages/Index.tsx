@@ -3,6 +3,7 @@ import QuickNavigation from "@/components/QuickNavigation";
 import ScrapRates from "@/components/ScrapRates";
 import { Button } from "@/components/ui/button";
 import { Phone, Mail, MapPin, Clock, Facebook, Twitter, Instagram } from "lucide-react";
+import logo from "@/assets/kn-traders-logo-new.png";
 
 const Index = () => {
   return (
@@ -73,6 +74,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="bg-primary text-primary-foreground py-6">
         <div className="container mx-auto px-4 text-center">
+          <img src={logo} alt="KN Traders Logo" className="h-16 w-auto mx-auto mb-3" />
           <h3 className="text-xl font-bold mb-1">KN TRADERS</h3>
           <p className="text-sm opacity-80">© 2026 KN Traders. All rights reserved.</p>
         </div>
