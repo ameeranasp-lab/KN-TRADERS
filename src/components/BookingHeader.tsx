@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import logo from "@/assets/kn-traders-logo.png";
+import logo from "@/assets/kn-traders-logo-new.png";
 
 export default function BookingHeader() {
   const navigate = useNavigate();

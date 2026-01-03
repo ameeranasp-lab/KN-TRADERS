@@ -8,7 +8,7 @@ import { toast } from '@/hooks/use-toast';
 import { LogOut, ArrowLeft } from 'lucide-react';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
-import logo from '@/assets/kn-traders-logo.png';
+import logo from '@/assets/kn-traders-logo-new.png';
 
 interface Booking {
   id: string;
