@@ -2,30 +2,45 @@
 export const scrapRates = {
   // Metal rates (per kg)
   Metal: {
-    Aluminium: 120,
-    Copper: 450,
-    Brass: 280,
-    Steel: 25,
-    Iron: 20
+    Aluminium: 160,
+    Copper: 480,
+    Brass: 320,
+    Steel: 35,
+    Iron: 22
+  },
+  // Industrial rates (per kg)
+  Industrial: {
+    "MS Scrap": 28,
+    Transformers: 45,
+    "Machinery Scrap": 32,
+    "Industrial Cables": 180,
+    Motors: 55,
+    Radiators: 85,
+    "Lead Batteries": 65
   },
   // Paper rates (per kg)
   Paper: {
     Newspaper: 12,
     Cardboard: 8,
     Books: 10,
+    "Office Paper": 14,
     Magazines: 6
   },
   // Plastic rates (per kg)
   Plastic: {
-    "PET Bottles": 15,
+    "PET Bottles": 18,
+    HDPE: 22,
+    PVC: 15,
     Containers: 12,
     Bags: 8,
     "Electronics Cases": 18
   },
-  // Electronics rates (per piece)
+  // Electronics rates (per piece/kg)
   Electronics: {
-    "Mobile Phones": 500,
-    Laptops: 2000,
+    "Mobile Phones": 150,
+    Laptops: 800,
+    "Computer Scrap": 40,
+    "PCB Boards": 120,
     TVs: 1500,
     Cables: 50
   }

@@ -16,14 +16,34 @@ interface ScrapRate {
 }
 
 const scrapRates: ScrapRate[] = [
+  // Metal
   { id: "1", category: "Metal", material: "Aluminium", rate: 160, unit: "kg", trend: "up", description: "Cans, foils, utensils" },
   { id: "2", category: "Metal", material: "Copper", rate: 480, unit: "kg", trend: "up", description: "Wires, pipes, coins" },
   { id: "3", category: "Metal", material: "Brass", rate: 320, unit: "kg", trend: "stable", description: "Taps, decorative items" },
   { id: "4", category: "Metal", material: "Steel", rate: 35, unit: "kg", trend: "down", description: "Appliances, furniture" },
-  { id: "5", category: "Paper", material: "Newspaper", rate: 12, unit: "kg", trend: "stable", description: "Old newspapers, magazines" },
-  { id: "6", category: "Paper", material: "Cardboard", rate: 8, unit: "kg", trend: "up", description: "Boxes, packaging" },
-  { id: "7", category: "Plastic", material: "PET Bottles", rate: 18, unit: "kg", trend: "up", description: "Water bottles, containers" },
-  { id: "8", category: "Electronics", material: "Mobile Phones", rate: 150, unit: "piece", trend: "up", description: "Old smartphones, tablets" },
+  { id: "5", category: "Metal", material: "Iron", rate: 22, unit: "kg", trend: "stable", description: "Cast iron, gates, grills" },
+  // Industrial
+  { id: "6", category: "Industrial", material: "MS Scrap", rate: 28, unit: "kg", trend: "stable", description: "Mild steel sheets, bars, angles" },
+  { id: "7", category: "Industrial", material: "Transformers", rate: 45, unit: "kg", trend: "up", description: "Electrical transformers, cores" },
+  { id: "8", category: "Industrial", material: "Machinery Scrap", rate: 32, unit: "kg", trend: "stable", description: "Old machines, parts, motors" },
+  { id: "9", category: "Industrial", material: "Industrial Cables", rate: 180, unit: "kg", trend: "up", description: "Power cables, armoured cables" },
+  { id: "10", category: "Industrial", material: "Motors", rate: 55, unit: "kg", trend: "up", description: "Electric motors, pumps" },
+  { id: "11", category: "Industrial", material: "Radiators", rate: 85, unit: "kg", trend: "stable", description: "AC radiators, auto radiators" },
+  { id: "12", category: "Industrial", material: "Lead Batteries", rate: 65, unit: "kg", trend: "up", description: "UPS batteries, auto batteries" },
+  // Paper
+  { id: "13", category: "Paper", material: "Newspaper", rate: 12, unit: "kg", trend: "stable", description: "Old newspapers, magazines" },
+  { id: "14", category: "Paper", material: "Cardboard", rate: 8, unit: "kg", trend: "up", description: "Boxes, packaging" },
+  { id: "15", category: "Paper", material: "Books", rate: 10, unit: "kg", trend: "stable", description: "Old books, notebooks" },
+  { id: "16", category: "Paper", material: "Office Paper", rate: 14, unit: "kg", trend: "up", description: "A4 sheets, documents" },
+  // Plastic
+  { id: "17", category: "Plastic", material: "PET Bottles", rate: 18, unit: "kg", trend: "up", description: "Water bottles, containers" },
+  { id: "18", category: "Plastic", material: "HDPE", rate: 22, unit: "kg", trend: "stable", description: "Drums, pipes, containers" },
+  { id: "19", category: "Plastic", material: "PVC", rate: 15, unit: "kg", trend: "stable", description: "Pipes, cables, profiles" },
+  // Electronics
+  { id: "20", category: "Electronics", material: "Mobile Phones", rate: 150, unit: "piece", trend: "up", description: "Old smartphones, tablets" },
+  { id: "21", category: "Electronics", material: "Laptops", rate: 800, unit: "piece", trend: "up", description: "Old laptops, notebooks" },
+  { id: "22", category: "Electronics", material: "Computer Scrap", rate: 40, unit: "kg", trend: "stable", description: "CPUs, monitors, keyboards" },
+  { id: "23", category: "Electronics", material: "PCB Boards", rate: 120, unit: "kg", trend: "up", description: "Circuit boards, motherboards" },
 ];
 
 export default function ScrapRates() {
