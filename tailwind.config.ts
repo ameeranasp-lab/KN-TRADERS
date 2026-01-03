@@ -103,8 +103,8 @@ export default {
 					to: { opacity: '1', transform: 'translateY(0)' }
 				},
 				'glow': {
-					'0%': { 'box-shadow': '0 0 20px hsl(162 60% 35% / 0.3)' },
-					'100%': { 'box-shadow': '0 0 30px hsl(162 60% 35% / 0.6)' }
+					'0%': { 'box-shadow': '0 0 20px hsl(217 91% 60% / 0.2)' },
+					'100%': { 'box-shadow': '0 0 40px hsl(217 91% 60% / 0.4)' }
 				},
 				'bounce-soft': {
 					'0%, 100%': { transform: 'translateY(0)' },
