@@ -25,7 +25,8 @@ const scrapMaterials = [
   { category: "Metal", materials: ["Aluminium", "Copper", "Brass", "Steel", "Iron"] },
   { category: "Paper", materials: ["Newspaper", "Cardboard", "Books", "Magazines"] },
   { category: "Plastic", materials: ["PET Bottles", "Containers", "Bags", "Electronics Cases"] },
-  { category: "Electronics", materials: ["Mobile Phones", "Laptops", "TVs", "Cables"] }
+  { category: "Electronics", materials: ["Mobile Phones", "Laptops", "TVs", "Cables"] },
+  { category: "Industrial", materials: ["MS Scrap", "Transformers", "Machinery Scrap", "Industrial Cables", "Motors", "Radiators", "Lead Batteries"] }
 ];
 
 export default function ScrapItemsList({ 
