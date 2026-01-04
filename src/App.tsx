@@ -13,6 +13,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import OrderHistory from "./pages/OrderHistory";
 import ContactUs from "./pages/ContactUs";
 import NotFound from "./pages/NotFound";
+import FloatingWhatsApp from "./components/FloatingWhatsApp";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <FloatingWhatsApp />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
