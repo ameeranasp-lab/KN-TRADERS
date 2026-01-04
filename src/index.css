@@ -17,19 +17,19 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 15%;
 
-    /* KN Traders Brand Colors - Modern Blue Theme */
-    --primary: 217 91% 50%;  /* Vibrant blue */
+    /* KN Traders Brand Colors - Lighter Blue Theme */
+    --primary: 210 85% 58%;  /* Light sky blue */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 217 91% 60%;
+    --primary-glow: 210 90% 68%;
 
-    --secondary: 215 20% 95%;  /* Light gray-blue */
-    --secondary-foreground: 215 25% 25%;
+    --secondary: 210 30% 96%;  /* Soft gray-blue */
+    --secondary-foreground: 210 25% 25%;
 
-    --muted: 215 20% 96%;
-    --muted-foreground: 215 15% 45%;
+    --muted: 210 25% 97%;
+    --muted-foreground: 210 15% 45%;
 
-    --accent: 217 91% 95%;  /* Light blue accent */
-    --accent-foreground: 217 91% 40%;
+    --accent: 210 85% 96%;  /* Very light blue accent */
+    --accent-foreground: 210 75% 45%;
 
     --success: 160 84% 39%;  /* Success green */
     --success-foreground: 0 0% 100%;
@@ -40,33 +40,33 @@ All colors MUST be HSL.
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 215 20% 90%;
-    --input: 215 20% 90%;
-    --ring: 217 91% 50%;
+    --border: 210 25% 90%;
+    --input: 210 25% 90%;
+    --ring: 210 85% 58%;
 
     /* Custom Design Tokens */
-    --hero-gradient: linear-gradient(135deg, hsl(217 91% 50%), hsl(217 91% 65%));
-    --card-gradient: linear-gradient(145deg, hsl(0 0% 100%), hsl(215 30% 98%));
-    --accent-gradient: linear-gradient(135deg, hsl(217 91% 50%), hsl(217 80% 60%));
+    --hero-gradient: linear-gradient(135deg, hsl(210 85% 58%), hsl(210 90% 72%));
+    --card-gradient: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 35% 98%));
+    --accent-gradient: linear-gradient(135deg, hsl(210 85% 58%), hsl(210 80% 68%));
     
-    --shadow-soft: 0 2px 15px -3px hsl(217 91% 50% / 0.08);
-    --shadow-medium: 0 10px 40px -10px hsl(217 91% 50% / 0.15);
-    --shadow-glow: 0 0 40px hsl(217 91% 60% / 0.25);
-    --shadow-card: 0 4px 20px -4px hsl(215 25% 15% / 0.08);
+    --shadow-soft: 0 2px 15px -3px hsl(210 85% 58% / 0.08);
+    --shadow-medium: 0 10px 40px -10px hsl(210 85% 58% / 0.15);
+    --shadow-glow: 0 0 40px hsl(210 90% 68% / 0.25);
+    --shadow-card: 0 4px 20px -4px hsl(210 25% 15% / 0.08);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
     --radius: 0.75rem;
 
-    --sidebar-background: 215 30% 98%;
-    --sidebar-foreground: 215 25% 25%;
-    --sidebar-primary: 217 91% 50%;
+    --sidebar-background: 210 35% 98%;
+    --sidebar-foreground: 210 25% 25%;
+    --sidebar-primary: 210 85% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 91% 95%;
-    --sidebar-accent-foreground: 217 91% 40%;
-    --sidebar-border: 215 20% 92%;
-    --sidebar-ring: 217 91% 50%;
+    --sidebar-accent: 210 85% 96%;
+    --sidebar-accent-foreground: 210 75% 45%;
+    --sidebar-border: 210 25% 92%;
+    --sidebar-ring: 210 85% 58%;
   }
 
   .dark {
@@ -171,10 +171,10 @@ All colors MUST be HSL.
 
 @keyframes glow {
   from {
-    box-shadow: 0 0 20px hsl(217 91% 60% / 0.2);
+    box-shadow: 0 0 20px hsl(210 90% 68% / 0.2);
   }
   to {
-    box-shadow: 0 0 40px hsl(217 91% 60% / 0.4);
+    box-shadow: 0 0 40px hsl(210 90% 68% / 0.4);
   }
 }
 
