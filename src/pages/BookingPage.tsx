@@ -59,6 +59,12 @@ export default function BookingPage() {
       };
       setScrapItems([newItem]);
       
+      // Show toast notification
+      toast({
+        title: "Item Added",
+        description: `${category} has been added to your pickup list. Enter the quantity to get an estimate.`,
+      });
+      
       // Clear the location state to prevent re-adding on refresh
       window.history.replaceState({}, document.title);
     }
