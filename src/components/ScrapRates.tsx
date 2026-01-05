@@ -54,7 +54,7 @@ export default function ScrapRates() {
 
   const handleSellNow = (item: ScrapRate) => {
     // Navigate to booking page with the selected item pre-filled
-    navigate("/book", { 
+    navigate("/booking", { 
       state: { 
         preselectedItem: {
           category: item.material,
