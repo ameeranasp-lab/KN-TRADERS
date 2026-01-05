@@ -17,10 +17,10 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 15%;
 
-    /* KN Traders Brand Colors - Lighter Blue Theme */
-    --primary: 210 85% 58%;  /* Light sky blue */
+    /* KN Traders Brand Colors - Muted Blue Theme */
+    --primary: 210 55% 48%;  /* Muted slate blue */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 210 90% 68%;
+    --primary-glow: 210 50% 55%;
 
     --secondary: 210 30% 96%;  /* Soft gray-blue */
     --secondary-foreground: 210 25% 25%;
@@ -28,8 +28,8 @@ All colors MUST be HSL.
     --muted: 210 25% 97%;
     --muted-foreground: 210 15% 45%;
 
-    --accent: 210 85% 96%;  /* Very light blue accent */
-    --accent-foreground: 210 75% 45%;
+    --accent: 210 45% 94%;  /* Very light muted blue accent */
+    --accent-foreground: 210 50% 40%;
 
     --success: 160 84% 39%;  /* Success green */
     --success-foreground: 0 0% 100%;
@@ -42,16 +42,16 @@ All colors MUST be HSL.
 
     --border: 210 25% 90%;
     --input: 210 25% 90%;
-    --ring: 210 85% 58%;
+    --ring: 210 55% 48%;
 
     /* Custom Design Tokens */
-    --hero-gradient: linear-gradient(135deg, hsl(210 85% 58%), hsl(210 90% 72%));
-    --card-gradient: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 35% 98%));
-    --accent-gradient: linear-gradient(135deg, hsl(210 85% 58%), hsl(210 80% 68%));
+    --hero-gradient: linear-gradient(135deg, hsl(210 55% 48%), hsl(210 50% 58%));
+    --card-gradient: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 30% 97%));
+    --accent-gradient: linear-gradient(135deg, hsl(210 55% 48%), hsl(210 50% 55%));
     
-    --shadow-soft: 0 2px 15px -3px hsl(210 85% 58% / 0.08);
-    --shadow-medium: 0 10px 40px -10px hsl(210 85% 58% / 0.15);
-    --shadow-glow: 0 0 40px hsl(210 90% 68% / 0.25);
+    --shadow-soft: 0 2px 15px -3px hsl(210 55% 48% / 0.08);
+    --shadow-medium: 0 10px 40px -10px hsl(210 55% 48% / 0.15);
+    --shadow-glow: 0 0 40px hsl(210 50% 55% / 0.2);
     --shadow-card: 0 4px 20px -4px hsl(210 25% 15% / 0.08);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -61,12 +61,12 @@ All colors MUST be HSL.
 
     --sidebar-background: 210 35% 98%;
     --sidebar-foreground: 210 25% 25%;
-    --sidebar-primary: 210 85% 58%;
+    --sidebar-primary: 210 55% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 85% 96%;
-    --sidebar-accent-foreground: 210 75% 45%;
+    --sidebar-accent: 210 45% 94%;
+    --sidebar-accent-foreground: 210 50% 40%;
     --sidebar-border: 210 25% 92%;
-    --sidebar-ring: 210 85% 58%;
+    --sidebar-ring: 210 55% 48%;
   }
 
   .dark {
