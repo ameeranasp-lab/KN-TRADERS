@@ -13,21 +13,68 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const url = new URL(req.url);
-    const bookingId = url.searchParams.get("id");
-    const newStatus = url.searchParams.get("status");
+    const token = url.searchParams.get("token");
 
-    if (!bookingId || !newStatus) {
-      return new Response("Missing booking ID or status", { status: 400, headers: corsHeaders });
-    }
-
-    if (!["accepted", "declined"].includes(newStatus)) {
-      return new Response("Invalid status. Must be 'accepted' or 'declined'", { status: 400, headers: corsHeaders });
+    // Token is required for security
+    if (!token) {
+      console.error("No token provided");
+      return new Response(generateHtmlResponse("error", "Invalid Request", "A valid action token is required."), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
     }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+
+    // Validate token and get booking info
+    const { data: tokenData, error: tokenError } = await supabase
+      .from("booking_action_tokens")
+      .select("booking_id, action, used_at, expires_at")
+      .eq("token", token)
+      .single();
+
+    if (tokenError || !tokenData) {
+      console.error("Invalid token:", tokenError);
+      return new Response(generateHtmlResponse("error", "Invalid Token", "This action link is invalid or has expired."), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
+    }
+
+    // Check if token was already used
+    if (tokenData.used_at) {
+      console.log("Token already used");
+      return new Response(generateHtmlResponse("warning", "Already Processed", "This booking action has already been processed."), {
+        status: 410,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
+    }
+
+    // Check if token has expired
+    if (new Date(tokenData.expires_at) < new Date()) {
+      console.error("Token expired");
+      return new Response(generateHtmlResponse("error", "Link Expired", "This action link has expired. Please use the admin dashboard to manage this booking."), {
+        status: 410,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
+    }
+
+    const bookingId = tokenData.booking_id;
+    const newStatus = tokenData.action;
+
+    // Mark token as used first to prevent race conditions
+    const { error: updateTokenError } = await supabase
+      .from("booking_action_tokens")
+      .update({ used_at: new Date().toISOString() })
+      .eq("token", token);
+
+    if (updateTokenError) {
+      console.error("Error marking token as used:", updateTokenError);
+      // Continue anyway - the update itself is more important
+    }
 
     // Update booking status
     const { data: booking, error: updateError } = await supabase
@@ -39,12 +86,15 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (updateError) {
       console.error("Error updating booking:", updateError);
-      return new Response("Failed to update booking", { status: 500, headers: corsHeaders });
+      return new Response(generateHtmlResponse("error", "Update Failed", "Failed to update the booking status. Please try again later."), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
     }
 
     console.log("Booking status updated:", booking);
 
-    // Send customer notification
+    // Send customer notification (internal call - no auth needed as we're using service role)
     if (booking.email) {
       const { error: emailError } = await supabase.functions.invoke("send-customer-notification", {
         body: { booking, status: newStatus },
@@ -55,72 +105,97 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // Return HTML response
+    // Return success HTML response
+    const statusText = newStatus === 'accepted' ? 'Accepted' : 'Declined';
     return new Response(
-      `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Booking ${newStatus === 'accepted' ? 'Accepted' : 'Declined'}</title>
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              display: flex;
-              justify-content: center;
-              align-items: center;
-              min-height: 100vh;
-              margin: 0;
-              background-color: #f3f4f6;
-            }
-            .container {
-              background: white;
-              padding: 2rem;
-              border-radius: 8px;
-              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-              text-align: center;
-              max-width: 500px;
-            }
-            .success {
-              color: #10b981;
-              font-size: 48px;
-              margin-bottom: 1rem;
-            }
-            h1 {
-              color: #1f2937;
-              margin-bottom: 0.5rem;
-            }
-            p {
-              color: #6b7280;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="success">✓</div>
-            <h1>Booking ${newStatus === 'accepted' ? 'Accepted' : 'Declined'}</h1>
-            <p>The booking has been successfully ${newStatus}.${booking.email ? ' The customer has been notified via email.' : ''}</p>
-          </div>
-        </body>
-      </html>
-      `,
+      generateHtmlResponse(
+        "success", 
+        `Booking ${statusText}`, 
+        `The booking has been successfully ${newStatus}.${booking.email ? ' The customer has been notified via email.' : ''}`
+      ),
       {
         status: 200,
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "text/html",
-        },
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
       }
     );
   } catch (error: any) {
     console.error("Error in update-booking-status:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      generateHtmlResponse("error", "Error", "An unexpected error occurred. Please try again later."),
       {
         status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
       }
     );
   }
 };
+
+function generateHtmlResponse(type: "success" | "error" | "warning", title: string, message: string): string {
+  const colors = {
+    success: { bg: "#10b981", icon: "✓" },
+    error: { bg: "#ef4444", icon: "✗" },
+    warning: { bg: "#f59e0b", icon: "!" }
+  };
+  
+  const { bg, icon } = colors[type];
+  
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>${title}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f3f4f6;
+          }
+          .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            margin: 1rem;
+          }
+          .icon {
+            color: ${bg};
+            font-size: 48px;
+            margin-bottom: 1rem;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: ${bg}20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+          }
+          h1 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+          }
+          p {
+            color: #6b7280;
+            line-height: 1.6;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="icon">${icon}</div>
+          <h1>${title}</h1>
+          <p>${message}</p>
+        </div>
+      </body>
+    </html>
+  `;
+}
 
 serve(handler);
