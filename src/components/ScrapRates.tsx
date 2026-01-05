@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface ScrapRate {
   id: string;
@@ -49,6 +50,20 @@ const scrapRates: ScrapRate[] = [
 export default function ScrapRates() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const navigate = useNavigate();
+
+  const handleSellNow = (item: ScrapRate) => {
+    // Navigate to booking page with the selected item pre-filled
+    navigate("/book", { 
+      state: { 
+        preselectedItem: {
+          category: item.material,
+          rate: item.rate,
+          unit: item.unit
+        }
+      }
+    });
+  };
 
   const categories = ["All", ...Array.from(new Set(scrapRates.map(item => item.category)))];
 
@@ -139,8 +154,13 @@ export default function ScrapRates() {
                 <p className="text-sm text-muted-foreground mb-4">
                   {item.description}
                 </p>
-                <Button variant="outline" size="sm" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                  Book Now
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                  onClick={() => handleSellNow(item)}
+                >
+                  Sell Now
                 </Button>
               </CardContent>
             </Card>

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,7 @@ interface ScrapItem {
 
 export default function BookingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [date, setDate] = useState<Date>();
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -43,6 +44,25 @@ export default function BookingPage() {
   });
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Handle preselected item from ScrapRates page
+  useEffect(() => {
+    const state = location.state as { preselectedItem?: { category: string; rate: number; unit: string } } | null;
+    if (state?.preselectedItem) {
+      const { category, rate, unit } = state.preselectedItem;
+      const newItem: ScrapItem = {
+        id: Date.now().toString(),
+        material: category,
+        category: category,
+        quantity: unit === "piece" ? "1" : "",
+        estimatedValue: unit === "piece" ? rate : 0
+      };
+      setScrapItems([newItem]);
+      
+      // Clear the location state to prevent re-adding on refresh
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   const addScrapItem = () => {
     const newItem: ScrapItem = {
