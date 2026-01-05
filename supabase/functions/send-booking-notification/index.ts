@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 import { Resend } from "npm:resend@2.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
@@ -64,6 +65,13 @@ function sanitizeBooking(booking: BookingNotification): BookingNotification {
   };
 }
 
+// Generate a secure random token
+function generateSecureToken(): string {
+  const array = new Uint8Array(32);
+  crypto.getRandomValues(array);
+  return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -76,6 +84,40 @@ const handler = async (req: Request): Promise<Response> => {
     const booking = sanitizeBooking(rawBooking);
     
     console.log('Processing booking notification (sanitized)');
+
+    // Initialize Supabase client to create action tokens
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    let acceptUrl = '';
+    let declineUrl = '';
+
+    // Only generate tokens for pending bookings with an ID
+    if (booking.status === 'pending' && booking.id) {
+      // Generate secure tokens for accept/decline actions
+      const acceptToken = generateSecureToken();
+      const declineToken = generateSecureToken();
+
+      // Store tokens in database
+      const { error: tokenError } = await supabase
+        .from('booking_action_tokens')
+        .insert([
+          { booking_id: booking.id, action: 'accepted', token: acceptToken },
+          { booking_id: booking.id, action: 'declined', token: declineToken }
+        ]);
+
+      if (tokenError) {
+        console.error('Error creating action tokens:', tokenError);
+        // Continue without tokens - email will still be sent but without quick action buttons
+      } else {
+        acceptUrl = `${supabaseUrl}/functions/v1/update-booking-status?token=${acceptToken}`;
+        declineUrl = `${supabaseUrl}/functions/v1/update-booking-status?token=${declineToken}`;
+        console.log('Action tokens created successfully');
+      }
+    }
 
     const scrapItemsHtml = booking.scrap_items
       .map(
@@ -90,10 +132,6 @@ const handler = async (req: Request): Promise<Response> => {
       )
       .join("");
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-    const acceptUrl = `${supabaseUrl}/functions/v1/update-booking-status?id=${booking.id || 'unknown'}&status=accepted`;
-    const declineUrl = `${supabaseUrl}/functions/v1/update-booking-status?id=${booking.id || 'unknown'}&status=declined`;
-
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1 style="color: #2563eb;">New Scrap Pickup Booking</h1>
@@ -106,7 +144,7 @@ const handler = async (req: Request): Promise<Response> => {
           <strong>Status: ${booking.status === 'pending' ? 'PENDING REVIEW' : booking.status.toUpperCase()}</strong>
         </div>
         
-        ${booking.status === 'pending' ? `
+        ${booking.status === 'pending' && acceptUrl && declineUrl ? `
         <div style="text-align: center; margin: 30px 0; padding: 20px; background-color: #f3f4f6; border-radius: 8px;">
           <h2 style="margin-bottom: 20px; color: #1f2937;">Quick Actions</h2>
           <a href="${acceptUrl}" style="display: inline-block; margin: 0 10px; padding: 12px 30px; background-color: #10b981; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">✓ ACCEPT BOOKING</a>
