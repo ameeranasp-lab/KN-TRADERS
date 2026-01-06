@@ -187,12 +187,10 @@ export default function BookingPage() {
       photo_urls: photos
     };
 
-    // Submit to backend
-    const { data: insertedBooking, error } = await supabase
+    // Submit to backend (no .select() to avoid RLS requirements)
+    const { error } = await supabase
       .from('bookings')
-      .insert([bookingData])
-      .select()
-      .single();
+      .insert([bookingData]);
 
     if (error) {
       toast({
@@ -204,36 +202,7 @@ export default function BookingPage() {
       setIsSubmitting(false);
       return;
     }
-
-    // Send email notification with booking ID
-    try {
-      await supabase.functions.invoke('send-booking-notification', {
-        body: {
-          id: insertedBooking.id,
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          address: formData.address,
-          pincode: formData.pincode,
-          city: formData.city,
-          state: formData.state,
-          preferred_date: date.toISOString().split('T')[0],
-          preferred_time: formData.timeSlot,
-          scrap_items: scrapItems.map(item => ({
-            category: item.category,
-            weight: parseFloat(item.quantity) || 0,
-            rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
-          })),
-          total_estimate: totalEstimate,
-          notes: formData.notes,
-          photo_urls: photos,
-          status: 'pending'
-        }
-      });
-    } catch (emailError) {
-      console.error('Failed to send email notification:', emailError);
-      // Don't fail the booking if email fails
-    }
+    // Note: Email notification is sent via database trigger (notify_new_booking)
     
     // Prepare booking details for confirmation page
     const bookingDetails = {
