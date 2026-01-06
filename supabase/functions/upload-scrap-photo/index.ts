@@ -9,6 +9,7 @@ const corsHeaders = {
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_FILES_PER_REQUEST = 5;
+const MAX_UPLOADS_PER_HOUR = 20; // Rate limit: 20 uploads per IP per hour
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight
@@ -17,11 +18,52 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const formData = await req.formData();
-    const files = formData.getAll("files") as File[];
+    // Initialize Supabase with service role for database access
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    // Get client IP for rate limiting
+    const forwardedFor = req.headers.get("x-forwarded-for");
+    const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "unknown";
     const sessionId = req.headers.get("x-session-id") || crypto.randomUUID();
 
-    console.log(`Upload request received: ${files.length} file(s), session: ${sessionId}`);
+    console.log(`Upload request from IP: ${clientIp}, session: ${sessionId}`);
+
+    // Rate limiting check
+    const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+    const { count: uploadCount, error: countError } = await supabase
+      .from("upload_rate_limits")
+      .select("*", { count: "exact", head: true })
+      .eq("ip_address", clientIp)
+      .gte("created_at", oneHourAgo);
+
+    if (countError) {
+      console.error("Rate limit check error:", countError);
+      // Continue with upload if rate limit check fails (fail open for usability)
+    } else if (uploadCount !== null && uploadCount >= MAX_UPLOADS_PER_HOUR) {
+      console.log(`Rate limit exceeded for IP ${clientIp}: ${uploadCount} uploads in last hour`);
+      return new Response(
+        JSON.stringify({ 
+          error: "Rate limit exceeded. Please try again later.",
+          retryAfter: 3600 
+        }),
+        { 
+          status: 429, 
+          headers: { 
+            ...corsHeaders, 
+            "Content-Type": "application/json",
+            "Retry-After": "3600"
+          } 
+        }
+      );
+    }
+
+    const formData = await req.formData();
+    const files = formData.getAll("files") as File[];
+
+    console.log(`Processing ${files.length} file(s)`);
 
     if (!files || files.length === 0) {
       return new Response(
@@ -36,12 +78,6 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    // Initialize Supabase with service role for storage access
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
 
     const uploadedUrls: string[] = [];
     const errors: string[] = [];
@@ -86,6 +122,20 @@ const handler = async (req: Request): Promise<Response> => {
 
       uploadedUrls.push(urlData.publicUrl);
       console.log(`Successfully uploaded: ${fileName}`);
+
+      // Record upload for rate limiting
+      await supabase
+        .from("upload_rate_limits")
+        .insert({
+          ip_address: clientIp,
+          session_id: sessionId
+        });
+    }
+
+    // Cleanup old rate limit records periodically (1% chance per request)
+    if (Math.random() < 0.01) {
+      console.log("Running periodic rate limit cleanup");
+      await supabase.rpc("cleanup_old_rate_limits");
     }
 
     return new Response(
