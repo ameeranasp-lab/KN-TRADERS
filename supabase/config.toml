@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.send-customer-notification]
 verify_jwt = true
+
+[functions.upload-scrap-photo]
+verify_jwt = false

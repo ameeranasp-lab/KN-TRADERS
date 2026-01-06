@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Camera, X, Upload } from 'lucide-react';
@@ -13,6 +13,7 @@ interface PhotoUploadProps {
 
 export default function PhotoUpload({ photos, onPhotosChange, maxPhotos = 5 }: PhotoUploadProps) {
   const [uploading, setUploading] = useState(false);
+  const sessionIdRef = useRef<string>(crypto.randomUUID());
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -28,13 +29,13 @@ export default function PhotoUpload({ photos, onPhotosChange, maxPhotos = 5 }: P
     }
 
     setUploading(true);
-    const uploadedUrls: string[] = [];
 
     try {
+      // Client-side validation for better UX (server validates too)
+      const validFiles: File[] = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         
-        // Validate file type
         if (!file.type.startsWith('image/')) {
           toast({
             title: 'Invalid File',
@@ -44,7 +45,6 @@ export default function PhotoUpload({ photos, onPhotosChange, maxPhotos = 5 }: P
           continue;
         }
 
-        // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
           toast({
             title: 'File Too Large',
@@ -54,42 +54,51 @@ export default function PhotoUpload({ photos, onPhotosChange, maxPhotos = 5 }: P
           continue;
         }
 
-        // Generate unique filename
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const filePath = `${fileName}`;
-
-        // Upload to Supabase Storage
-        const { data, error } = await supabase.storage
-          .from('scrap-photos')
-          .upload(filePath, file, {
-            cacheControl: '3600',
-            upsert: false,
-          });
-
-        if (error) {
-          console.error('Upload error:', error);
-          toast({
-            title: 'Upload Failed',
-            description: `Failed to upload ${file.name}`,
-            variant: 'destructive',
-          });
-          continue;
-        }
-
-        // Get public URL
-        const { data: { publicUrl } } = supabase.storage
-          .from('scrap-photos')
-          .getPublicUrl(data.path);
-
-        uploadedUrls.push(publicUrl);
+        validFiles.push(file);
       }
 
-      if (uploadedUrls.length > 0) {
-        onPhotosChange([...photos, ...uploadedUrls]);
+      if (validFiles.length === 0) {
+        setUploading(false);
+        event.target.value = '';
+        return;
+      }
+
+      // Use edge function for server-side validated upload
+      const formData = new FormData();
+      validFiles.forEach(file => formData.append('files', file));
+
+      const { data, error } = await supabase.functions.invoke('upload-scrap-photo', {
+        body: formData,
+        headers: {
+          'x-session-id': sessionIdRef.current,
+        },
+      });
+
+      if (error) {
+        console.error('Upload error:', error);
+        toast({
+          title: 'Upload Failed',
+          description: 'Failed to upload photos. Please try again.',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      if (data.urls && data.urls.length > 0) {
+        onPhotosChange([...photos, ...data.urls]);
         toast({
           title: 'Photos Uploaded',
-          description: `Successfully uploaded ${uploadedUrls.length} photo(s)`,
+          description: `Successfully uploaded ${data.urls.length} photo(s)`,
+        });
+      }
+
+      if (data.errors && data.errors.length > 0) {
+        data.errors.forEach((err: string) => {
+          toast({
+            title: 'Upload Warning',
+            description: err,
+            variant: 'destructive',
+          });
         });
       }
     } catch (error) {
@@ -101,7 +110,6 @@ export default function PhotoUpload({ photos, onPhotosChange, maxPhotos = 5 }: P
       });
     } finally {
       setUploading(false);
-      // Reset input
       event.target.value = '';
     }
   };
