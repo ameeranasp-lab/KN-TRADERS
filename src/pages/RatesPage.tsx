@@ -7,6 +7,7 @@ import { ArrowLeft, Search, TrendingUp, Bell, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import logo from "@/assets/kn-traders-logo.png";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 interface ScrapRate {
   id: string;
@@ -21,6 +22,13 @@ interface ScrapRate {
 export default function RatesPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+
+  useDocumentMeta({
+    title: "Current Scrap Rates - Metal, Copper, Aluminium Prices | KN Traders",
+    description: "Check today's live scrap prices for copper, aluminium, brass, steel, iron, paper, plastic, and electronics. Real-time updated rates from KN Traders, Pattambi.",
+    keywords: "scrap rates today, copper price per kg, aluminium scrap rate, brass price kerala, steel scrap rate",
+    canonicalUrl: "https://kntraders.lovable.app/rates"
+  });
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [rates, setRates] = useState<ScrapRate[]>([
     {

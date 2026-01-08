@@ -8,9 +8,17 @@ import { ArrowLeft, Mail, Phone, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import logo from '@/assets/kn-traders-logo-new.png';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 
 export default function ContactUs() {
   const navigate = useNavigate();
+
+  useDocumentMeta({
+    title: "Contact KN Traders - Scrap Dealers in Pattambi, Palakkad",
+    description: "Get in touch with KN Traders for scrap pickup inquiries. Call +91 9497871067 or visit us in Pattambi, Palakkad, Kerala. Quick response guaranteed.",
+    keywords: "contact kn traders, scrap dealer phone number, pattambi scrap buyer contact, palakkad recycling center",
+    canonicalUrl: "https://kntraders.lovable.app/contact"
+  });
   const [formData, setFormData] = useState({
     name: '',
     email: '',
