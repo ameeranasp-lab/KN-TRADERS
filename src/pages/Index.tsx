@@ -4,8 +4,16 @@ import ScrapRates from "@/components/ScrapRates";
 import { Button } from "@/components/ui/button";
 import { Phone, Mail, MapPin, Clock, Facebook, Twitter, Instagram } from "lucide-react";
 import logo from "@/assets/kn-traders-logo-new.png";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 const Index = () => {
+  useDocumentMeta({
+    title: "KN Traders - Best Scrap Rates in Pattambi, Kerala | Free Pickup",
+    description: "KN Traders - Professional scrap collection service in Kerala with best rates. Book free pickup for metals, paper, plastic, electronics. Eco-friendly recycling in Pattambi, Palakkad.",
+    keywords: "scrap dealer pattambi, scrap buyer kerala, copper scrap price, aluminium scrap rate, free scrap pickup",
+    canonicalUrl: "https://kntraders.lovable.app/"
+  });
+
   return (
     <div className="min-h-screen">
       {/* Main Content */}

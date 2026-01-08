@@ -25,9 +25,17 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 const AboutUs = () => {
   const navigate = useNavigate();
+
+  useDocumentMeta({
+    title: "About KN Traders - Trusted Scrap Dealers in Palakkad, Kerala",
+    description: "Learn about KN Traders, your reliable scrap collection partner in Pattambi. Years of experience in metal, paper, plastic, and e-waste recycling with best rates.",
+    keywords: "about kn traders, scrap dealer palakkad, recycling company kerala, trusted scrap buyer",
+    canonicalUrl: "https://kntraders.lovable.app/about-us"
+  });
 
   const services = [
     {

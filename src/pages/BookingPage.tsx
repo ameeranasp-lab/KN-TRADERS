@@ -16,6 +16,7 @@ import ScrapItemsList from "@/components/ScrapItemsList";
 import PickupSummary from "@/components/PickupSummary";
 import PhotoUpload from "@/components/PhotoUpload";
 import { bookingFormSchema } from "@/lib/validationSchemas";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 interface ScrapItem {
   id: string;
@@ -29,6 +30,13 @@ export default function BookingPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [date, setDate] = useState<Date>();
+
+  useDocumentMeta({
+    title: "Book Free Scrap Pickup - Doorstep Collection | KN Traders",
+    description: "Schedule a free doorstep scrap pickup in Pattambi and Palakkad. Easy online booking, transparent pricing, instant confirmation. Best rates guaranteed.",
+    keywords: "book scrap pickup, free scrap collection, doorstep pickup kerala, schedule scrap pickup pattambi",
+    canonicalUrl: "https://kntraders.lovable.app/booking"
+  });
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [formData, setFormData] = useState({
