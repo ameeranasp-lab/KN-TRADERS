@@ -15,6 +15,7 @@ import DateTimeSelector from "@/components/DateTimeSelector";
 import ScrapItemsList from "@/components/ScrapItemsList";
 import PickupSummary from "@/components/PickupSummary";
 import PhotoUpload from "@/components/PhotoUpload";
+import TermsAcceptance from "@/components/TermsAcceptance";
 import { bookingFormSchema } from "@/lib/validationSchemas";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
@@ -30,12 +31,13 @@ export default function BookingPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [date, setDate] = useState<Date>();
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   useDocumentMeta({
     title: "Book Free Scrap Pickup - Doorstep Collection | KN Traders",
     description: "Schedule a free doorstep scrap pickup in Pattambi and Palakkad. Easy online booking, transparent pricing, instant confirmation. Best rates guaranteed.",
     keywords: "book scrap pickup, free scrap collection, doorstep pickup kerala, schedule scrap pickup pattambi",
-    canonicalUrl: "https://kntraders.lovable.app/booking"
+    canonicalUrl: "https://sell-your-scrap.lovable.app/booking"
   });
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -159,6 +161,16 @@ export default function BookingPage() {
       toast({
         title: "Time Slot Required",
         description: "Please select a preferred time slot",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!termsAccepted) {
+      setValidationErrors(prev => ({ ...prev, terms: "You must accept the Terms and Conditions" }));
+      toast({
+        title: "Terms Required",
+        description: "Please accept the Terms and Conditions to proceed",
         variant: "destructive",
       });
       return;
@@ -311,12 +323,26 @@ export default function BookingPage() {
                   />
                 </div>
 
+                <TermsAcceptance
+                  accepted={termsAccepted}
+                  onAcceptChange={(accepted) => {
+                    setTermsAccepted(accepted);
+                    if (accepted) {
+                      setValidationErrors(prev => {
+                        const { terms, ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  error={validationErrors.terms}
+                />
+
                 <Button 
                   variant="hero" 
                   size="xl" 
                   className="w-full"
                   onClick={handleSubmit}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !termsAccepted}
                 >
                   <Calendar className="mr-2" />
                   {isSubmitting ? "Submitting..." : "Confirm Booking"}
