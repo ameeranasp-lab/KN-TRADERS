@@ -115,6 +115,36 @@ export type Database = {
         }
         Relationships: []
       }
+      order_tracking_otp: {
+        Row: {
+          attempts: number
+          created_at: string
+          expires_at: string
+          id: string
+          otp_code: string
+          phone: string
+          verified_at: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          expires_at?: string
+          id?: string
+          otp_code: string
+          phone: string
+          verified_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          expires_at?: string
+          id?: string
+          otp_code?: string
+          phone?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       upload_rate_limits: {
         Row: {
           created_at: string
@@ -162,6 +192,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cleanup_expired_otps: { Args: never; Returns: undefined }
       cleanup_old_rate_limits: { Args: never; Returns: undefined }
       is_admin: { Args: { user_id: string }; Returns: boolean }
     }
