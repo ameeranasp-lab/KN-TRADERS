@@ -3,19 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { Shield, Loader2, RefreshCw } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Shield, Loader2, RefreshCw, Phone, Mail } from "lucide-react";
 
 interface OTPVerificationProps {
-  phone: string;
+  phone?: string;
+  email?: string;
   onVerified: (bookings: any[]) => void;
   onBack: () => void;
   isLoading: boolean;
-  onRequestOTP: () => Promise<{ success: boolean; error?: string; otp_for_testing?: string }>;
-  onVerifyOTP: (otp: string) => Promise<{ success: boolean; bookings?: any[]; error?: string }>;
+  onRequestOTP: (method: 'phone' | 'email', identifier: string) => Promise<{ success: boolean; error?: string; otp_for_testing?: string }>;
+  onVerifyOTP: (otp: string, method: 'phone' | 'email', identifier: string) => Promise<{ success: boolean; bookings?: any[]; error?: string }>;
 }
 
 export default function OTPVerification({
   phone,
+  email,
   onVerified,
   onBack,
   isLoading,
@@ -28,10 +31,30 @@ export default function OTPVerification({
   const [error, setError] = useState("");
   const [testOtp, setTestOtp] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [activeMethod, setActiveMethod] = useState<'phone' | 'email'>(phone ? 'phone' : 'email');
+  const [emailInput, setEmailInput] = useState(email || "");
+  const [phoneInput, setPhoneInput] = useState(phone || "");
+  const [sending, setSending] = useState(false);
 
   const handleRequestOTP = async () => {
     setError("");
-    const result = await onRequestOTP();
+    setSending(true);
+    
+    const identifier = activeMethod === 'phone' ? phoneInput : emailInput;
+    
+    if (activeMethod === 'phone' && !/^[6-9]\d{9}$/.test(phoneInput.replace(/[\s\-\(\)]/g, ''))) {
+      setError("Please enter a valid 10-digit Indian mobile number");
+      setSending(false);
+      return;
+    }
+    
+    if (activeMethod === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput)) {
+      setError("Please enter a valid email address");
+      setSending(false);
+      return;
+    }
+    
+    const result = await onRequestOTP(activeMethod, identifier);
     
     if (result.success) {
       setOtpSent(true);
@@ -52,6 +75,7 @@ export default function OTPVerification({
     } else {
       setError(result.error || "Failed to send OTP");
     }
+    setSending(false);
   };
 
   const handleVerifyOTP = async () => {
@@ -63,7 +87,8 @@ export default function OTPVerification({
     setVerifying(true);
     setError("");
     
-    const result = await onVerifyOTP(otp);
+    const identifier = activeMethod === 'phone' ? phoneInput : emailInput;
+    const result = await onVerifyOTP(otp, activeMethod, identifier);
     
     if (result.success && result.bookings) {
       onVerified(result.bookings);
@@ -74,7 +99,22 @@ export default function OTPVerification({
     setVerifying(false);
   };
 
-  const maskedPhone = phone.replace(/(\d{2})\d{4}(\d{4})/, "$1****$2");
+  const getMaskedIdentifier = () => {
+    if (activeMethod === 'phone') {
+      return phoneInput.replace(/(\d{2})\d{4}(\d{4})/, "$1****$2");
+    }
+    const [localPart, domain] = emailInput.split('@');
+    if (localPart.length <= 2) return emailInput;
+    return `${localPart.slice(0, 2)}***@${domain}`;
+  };
+
+  const resetOtpState = () => {
+    setOtpSent(false);
+    setOtp("");
+    setTestOtp(null);
+    setError("");
+    setResendCooldown(0);
+  };
 
   return (
     <div className="space-y-6">
@@ -90,14 +130,50 @@ export default function OTPVerification({
 
       {!otpSent ? (
         <div className="space-y-4">
-          <div className="text-center">
-            <p className="text-lg">
-              We'll send an OTP to <span className="font-semibold">{maskedPhone}</span>
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              via WhatsApp or SMS
-            </p>
-          </div>
+          <Tabs value={activeMethod} onValueChange={(v) => { setActiveMethod(v as 'phone' | 'email'); setError(""); }}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="phone" className="flex items-center gap-2">
+                <Phone className="w-4 h-4" />
+                Phone
+              </TabsTrigger>
+              <TabsTrigger value="email" className="flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Email
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="phone" className="space-y-4 mt-4">
+              <div>
+                <Label htmlFor="phone-input">Phone Number</Label>
+                <Input
+                  id="phone-input"
+                  type="tel"
+                  placeholder="e.g., 9497871067"
+                  value={phoneInput}
+                  onChange={(e) => { setPhoneInput(e.target.value); setError(""); }}
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Enter the phone number used during booking
+                </p>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="email" className="space-y-4 mt-4">
+              <div>
+                <Label htmlFor="email-input">Email Address</Label>
+                <Input
+                  id="email-input"
+                  type="email"
+                  placeholder="e.g., your@email.com"
+                  value={emailInput}
+                  onChange={(e) => { setEmailInput(e.target.value); setError(""); }}
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Enter the email address used during booking
+                </p>
+              </div>
+            </TabsContent>
+          </Tabs>
 
           {error && (
             <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg text-center">
@@ -111,10 +187,10 @@ export default function OTPVerification({
             </Button>
             <Button 
               onClick={handleRequestOTP} 
-              disabled={isLoading}
+              disabled={isLoading || sending}
               className="flex-1"
             >
-              {isLoading ? (
+              {sending ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   Sending...
@@ -130,7 +206,7 @@ export default function OTPVerification({
           <div className="text-center">
             <p className="text-lg">Enter the 6-digit OTP</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Sent to {maskedPhone}
+              Sent to {getMaskedIdentifier()} via {activeMethod === 'phone' ? 'SMS/WhatsApp' : 'Email'}
             </p>
           </div>
 
@@ -189,7 +265,7 @@ export default function OTPVerification({
               variant="link"
               size="sm"
               onClick={handleRequestOTP}
-              disabled={isLoading || resendCooldown > 0}
+              disabled={isLoading || sending || resendCooldown > 0}
               className="p-0 h-auto"
             >
               <RefreshCw className="w-3 h-3 mr-1" />
@@ -197,8 +273,12 @@ export default function OTPVerification({
             </Button>
           </div>
 
-          <Button variant="ghost" onClick={onBack} className="w-full">
-            Use a different number
+          <Button variant="ghost" onClick={() => { resetOtpState(); }} className="w-full">
+            Try a different {activeMethod === 'phone' ? 'number' : 'email'}
+          </Button>
+          
+          <Button variant="link" onClick={onBack} className="w-full text-muted-foreground">
+            Go back
           </Button>
         </div>
       )}

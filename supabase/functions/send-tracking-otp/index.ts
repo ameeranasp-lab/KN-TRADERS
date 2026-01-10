@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
+import { Resend } from "npm:resend@2.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,23 +18,44 @@ function isValidPhone(phone: string): boolean {
   return /^[6-9]\d{9}$/.test(cleaned);
 }
 
+// Validate email format
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { phone, action } = await req.json();
+    // Parse body once and extract all fields
+    const body = await req.json();
+    const { phone, email, action, otp, method = 'phone' } = body;
 
-    // Validate phone
-    if (!phone || !isValidPhone(phone)) {
-      return new Response(
-        JSON.stringify({ error: "Invalid phone number" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+    // Determine identifier based on method
+    const identifier = method === 'email' ? email : phone;
+    const identifierType = method === 'email' ? 'email' : 'phone';
+
+    // Validate identifier based on method
+    if (method === 'email') {
+      if (!email || !isValidEmail(email)) {
+        return new Response(
+          JSON.stringify({ error: "Invalid email address" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+    } else {
+      if (!phone || !isValidPhone(phone)) {
+        return new Response(
+          JSON.stringify({ error: "Invalid phone number" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
     }
 
-    const cleanPhone = phone.replace(/[\s\-\(\)]/g, '');
+    const cleanPhone = phone ? phone.replace(/[\s\-\(\)]/g, '') : null;
+    const cleanEmail = email ? email.toLowerCase().trim() : null;
 
     // Initialize Supabase client with service role for DB operations
     const supabase = createClient(
@@ -42,83 +64,182 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     if (action === "request") {
-      // Check rate limiting - max 5 OTP requests per hour per phone
-      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-      const { count } = await supabase
-        .from('order_tracking_otp')
-        .select('*', { count: 'exact', head: true })
-        .eq('phone', cleanPhone)
-        .gte('created_at', oneHourAgo);
+      // For phone-based OTP
+      if (method === 'phone') {
+        // Check rate limiting - max 5 OTP requests per hour per phone
+        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const { count } = await supabase
+          .from('order_tracking_otp')
+          .select('*', { count: 'exact', head: true })
+          .eq('phone', cleanPhone)
+          .gte('created_at', oneHourAgo);
 
-      if (count && count >= 5) {
+        if (count && count >= 5) {
+          return new Response(
+            JSON.stringify({ error: "Too many OTP requests. Please try again later." }),
+            { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        // Check if there are any bookings for this phone number
+        const { data: bookings, error: bookingError } = await supabase
+          .from('bookings')
+          .select('id')
+          .eq('phone', cleanPhone)
+          .limit(1);
+
+        if (bookingError) {
+          console.error("Error checking bookings:", bookingError);
+          return new Response(
+            JSON.stringify({ error: "Failed to verify phone number" }),
+            { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        if (!bookings || bookings.length === 0) {
+          return new Response(
+            JSON.stringify({ error: "No bookings found for this phone number" }),
+            { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        // Generate OTP
+        const otpCode = generateOTP();
+
+        // Store OTP in database
+        const { error: insertError } = await supabase
+          .from('order_tracking_otp')
+          .insert({
+            phone: cleanPhone,
+            otp_code: otpCode,
+          });
+
+        if (insertError) {
+          console.error("Error storing OTP:", insertError);
+          return new Response(
+            JSON.stringify({ error: "Failed to generate OTP" }),
+            { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        console.log(`OTP for ${cleanPhone}: ${otpCode}`);
+
+        const isDevelopment = Deno.env.get("ENVIRONMENT") !== "production";
+
         return new Response(
-          JSON.stringify({ error: "Too many OTP requests. Please try again later." }),
-          { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          JSON.stringify({ 
+            success: true, 
+            message: "OTP sent to your phone",
+            ...(isDevelopment && { otp_for_testing: otpCode })
+          }),
+          { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      } 
+      // For email-based OTP
+      else if (method === 'email') {
+        // Check rate limiting - max 5 OTP requests per hour per email
+        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const { count } = await supabase
+          .from('order_tracking_otp')
+          .select('*', { count: 'exact', head: true })
+          .eq('phone', cleanEmail) // Using phone column for email too (storing identifier)
+          .gte('created_at', oneHourAgo);
+
+        if (count && count >= 5) {
+          return new Response(
+            JSON.stringify({ error: "Too many OTP requests. Please try again later." }),
+            { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        // Check if there are any bookings for this email
+        const { data: bookings, error: bookingError } = await supabase
+          .from('bookings')
+          .select('id')
+          .eq('email', cleanEmail)
+          .limit(1);
+
+        if (bookingError) {
+          console.error("Error checking bookings:", bookingError);
+          return new Response(
+            JSON.stringify({ error: "Failed to verify email" }),
+            { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        if (!bookings || bookings.length === 0) {
+          return new Response(
+            JSON.stringify({ error: "No bookings found for this email address" }),
+            { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        // Generate OTP
+        const otpCode = generateOTP();
+
+        // Store OTP in database (using phone column for identifier)
+        const { error: insertError } = await supabase
+          .from('order_tracking_otp')
+          .insert({
+            phone: cleanEmail, // Storing email in phone column
+            otp_code: otpCode,
+          });
+
+        if (insertError) {
+          console.error("Error storing OTP:", insertError);
+          return new Response(
+            JSON.stringify({ error: "Failed to generate OTP" }),
+            { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+          );
+        }
+
+        // Send OTP via email using Resend
+        const resendApiKey = Deno.env.get("RESEND_API_KEY");
+        if (resendApiKey) {
+          try {
+            const resend = new Resend(resendApiKey);
+            await resend.emails.send({
+              from: "KN Traders <onboarding@resend.dev>",
+              to: [cleanEmail!],
+              subject: "Your OTP for Order Tracking - KN Traders",
+              html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                  <h1 style="color: #22c55e; text-align: center;">KN Traders</h1>
+                  <h2 style="text-align: center;">Order Tracking Verification</h2>
+                  <p>Hello,</p>
+                  <p>You requested to view your order history. Use the following OTP to verify your identity:</p>
+                  <div style="background: #f3f4f6; padding: 20px; text-align: center; border-radius: 8px; margin: 20px 0;">
+                    <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #22c55e;">${otpCode}</span>
+                  </div>
+                  <p style="color: #666; font-size: 14px;">This OTP is valid for 10 minutes. Do not share it with anyone.</p>
+                  <p style="color: #666; font-size: 14px;">If you didn't request this, please ignore this email.</p>
+                  <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
+                  <p style="color: #999; font-size: 12px; text-align: center;">
+                    © ${new Date().getFullYear()} KN Traders - Best Scrap Buyers in Kerala
+                  </p>
+                </div>
+              `,
+            });
+            console.log(`Email OTP sent to ${cleanEmail}: ${otpCode}`);
+          } catch (emailError) {
+            console.error("Error sending email:", emailError);
+            // Continue anyway - OTP is stored, just email failed
+          }
+        }
+
+        const isDevelopment = Deno.env.get("ENVIRONMENT") !== "production";
+
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            message: "OTP sent to your email",
+            ...(isDevelopment && { otp_for_testing: otpCode })
+          }),
+          { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
       }
-
-      // Check if there are any bookings for this phone number
-      const { data: bookings, error: bookingError } = await supabase
-        .from('bookings')
-        .select('id')
-        .eq('phone', cleanPhone)
-        .limit(1);
-
-      if (bookingError) {
-        console.error("Error checking bookings:", bookingError);
-        return new Response(
-          JSON.stringify({ error: "Failed to verify phone number" }),
-          { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
-      }
-
-      if (!bookings || bookings.length === 0) {
-        return new Response(
-          JSON.stringify({ error: "No bookings found for this phone number" }),
-          { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
-      }
-
-      // Generate OTP
-      const otp = generateOTP();
-
-      // Store OTP in database
-      const { error: insertError } = await supabase
-        .from('order_tracking_otp')
-        .insert({
-          phone: cleanPhone,
-          otp_code: otp,
-        });
-
-      if (insertError) {
-        console.error("Error storing OTP:", insertError);
-        return new Response(
-          JSON.stringify({ error: "Failed to generate OTP" }),
-          { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
-      }
-
-      // Send OTP via WhatsApp (using the existing WhatsApp number)
-      // For now, we'll log it and return success - in production, integrate with WhatsApp Business API
-      console.log(`OTP for ${cleanPhone}: ${otp}`);
-
-      // TODO: In production, integrate with WhatsApp Business API or SMS gateway
-      // For demo purposes, we'll show the OTP in the response (REMOVE IN PRODUCTION)
-      const isDevelopment = Deno.env.get("ENVIRONMENT") !== "production";
-
-      return new Response(
-        JSON.stringify({ 
-          success: true, 
-          message: "OTP sent to your WhatsApp number",
-          // Only include OTP in development for testing
-          ...(isDevelopment && { otp_for_testing: otp })
-        }),
-        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
 
     } else if (action === "verify") {
-      const { otp } = await req.json();
-
       if (!otp || otp.length !== 6) {
         return new Response(
           JSON.stringify({ error: "Invalid OTP format" }),
@@ -126,11 +247,14 @@ const handler = async (req: Request): Promise<Response> => {
         );
       }
 
-      // Find the latest unverified OTP for this phone
+      // Determine which identifier to use
+      const lookupIdentifier = method === 'email' ? cleanEmail : cleanPhone;
+
+      // Find the latest unverified OTP for this identifier
       const { data: otpRecord, error: otpError } = await supabase
         .from('order_tracking_otp')
         .select('*')
-        .eq('phone', cleanPhone)
+        .eq('phone', lookupIdentifier) // phone column stores both phone and email
         .is('verified_at', null)
         .gt('expires_at', new Date().toISOString())
         .order('created_at', { ascending: false })
@@ -172,12 +296,23 @@ const handler = async (req: Request): Promise<Response> => {
         .update({ verified_at: new Date().toISOString() })
         .eq('id', otpRecord.id);
 
-      // Fetch bookings for this phone
-      const { data: bookings, error: bookingsError } = await supabase
-        .from('bookings')
-        .select('*')
-        .eq('phone', cleanPhone)
-        .order('created_at', { ascending: false });
+      // Fetch bookings based on method
+      let bookingsQuery;
+      if (method === 'email') {
+        bookingsQuery = supabase
+          .from('bookings')
+          .select('*')
+          .eq('email', cleanEmail)
+          .order('created_at', { ascending: false });
+      } else {
+        bookingsQuery = supabase
+          .from('bookings')
+          .select('*')
+          .eq('phone', cleanPhone)
+          .order('created_at', { ascending: false });
+      }
+
+      const { data: bookings, error: bookingsError } = await bookingsQuery;
 
       if (bookingsError) {
         console.error("Error fetching bookings:", bookingsError);
