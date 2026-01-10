@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Search, Shield } from 'lucide-react';
+import { ArrowLeft, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -16,6 +14,7 @@ interface Booking {
   created_at: string;
   name: string;
   phone: string;
+  email?: string;
   address: string;
   preferred_date: string;
   preferred_time: string;
@@ -26,35 +25,19 @@ interface Booking {
 
 export default function OrderHistory() {
   const navigate = useNavigate();
-  const [phone, setPhone] = useState('');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
-  const [showOTPVerification, setShowOTPVerification] = useState(false);
   const [verified, setVerified] = useState(false);
 
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate phone format
-    const cleanPhone = phone.replace(/[\s\-\(\)]/g, '');
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      toast({
-        title: 'Invalid Phone Number',
-        description: 'Please enter a valid 10-digit Indian mobile number',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    setPhone(cleanPhone);
-    setShowOTPVerification(true);
-  };
-
-  const handleRequestOTP = async () => {
+  const handleRequestOTP = async (method: 'phone' | 'email', identifier: string) => {
     setLoading(true);
     try {
+      const body = method === 'phone' 
+        ? { phone: identifier, action: 'request', method: 'phone' }
+        : { email: identifier, action: 'request', method: 'email' };
+
       const { data, error } = await supabase.functions.invoke('send-tracking-otp', {
-        body: { phone, action: 'request' }
+        body
       });
 
       if (error) {
@@ -68,7 +51,9 @@ export default function OrderHistory() {
 
       toast({
         title: 'OTP Sent',
-        description: 'Please check your phone for the verification code',
+        description: method === 'phone' 
+          ? 'Please check your phone for the verification code'
+          : 'Please check your email for the verification code',
       });
 
       return { 
@@ -83,10 +68,14 @@ export default function OrderHistory() {
     }
   };
 
-  const handleVerifyOTP = async (otp: string) => {
+  const handleVerifyOTP = async (otp: string, method: 'phone' | 'email', identifier: string) => {
     try {
+      const body = method === 'phone' 
+        ? { phone: identifier, action: 'verify', otp, method: 'phone' }
+        : { email: identifier, action: 'verify', otp, method: 'email' };
+
       const { data, error } = await supabase.functions.invoke('send-tracking-otp', {
-        body: { phone, action: 'verify', otp }
+        body
       });
 
       if (error) {
@@ -117,12 +106,11 @@ export default function OrderHistory() {
     
     setBookings(bookingsData);
     setVerified(true);
-    setShowOTPVerification(false);
     
     if (bookingsData.length === 0) {
       toast({
         title: 'No Bookings Found',
-        description: 'No bookings found with this phone number',
+        description: 'No bookings found with this phone number or email',
       });
     } else {
       toast({
@@ -133,8 +121,7 @@ export default function OrderHistory() {
   };
 
   const handleBack = () => {
-    setShowOTPVerification(false);
-    setPhone('');
+    navigate('/');
   };
 
   const getStatusColor = (status: string) => {
@@ -185,38 +172,17 @@ export default function OrderHistory() {
                 Track Your Bookings
               </CardTitle>
               <CardDescription>
-                Enter your phone number to securely view your booking history
+                Verify your identity using phone or email to securely view your booking history
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {!showOTPVerification ? (
-                <form onSubmit={handlePhoneSubmit} className="flex flex-col sm:flex-row gap-4">
-                  <div className="flex-1">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="e.g., 9497871067"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <Button type="submit" disabled={loading} className="self-end sm:mt-0">
-                    <Search className="w-4 h-4 mr-2" />
-                    Continue
-                  </Button>
-                </form>
-              ) : (
-                <OTPVerification
-                  phone={phone}
-                  onVerified={handleVerified}
-                  onBack={handleBack}
-                  isLoading={loading}
-                  onRequestOTP={handleRequestOTP}
-                  onVerifyOTP={handleVerifyOTP}
-                />
-              )}
+              <OTPVerification
+                onVerified={handleVerified}
+                onBack={handleBack}
+                isLoading={loading}
+                onRequestOTP={handleRequestOTP}
+                onVerifyOTP={handleVerifyOTP}
+              />
             </CardContent>
           </Card>
         )}
@@ -231,10 +197,9 @@ export default function OrderHistory() {
                 onClick={() => {
                   setVerified(false);
                   setBookings([]);
-                  setPhone('');
                 }}
               >
-                Search Another Number
+                Search Another
               </Button>
             </div>
             {bookings.map((booking) => (
@@ -295,15 +260,14 @@ export default function OrderHistory() {
         {verified && bookings.length === 0 && (
           <Card>
             <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground mb-4">No bookings found for this phone number</p>
+              <p className="text-muted-foreground mb-4">No bookings found for this phone number or email</p>
               <Button
                 variant="outline"
                 onClick={() => {
                   setVerified(false);
-                  setPhone('');
                 }}
               >
-                Try Another Number
+                Try Another
               </Button>
             </CardContent>
           </Card>
