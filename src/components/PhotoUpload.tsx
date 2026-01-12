@@ -2,11 +2,11 @@ import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Camera, X, Upload, Sparkles, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Camera, X, Upload, Sparkles, Loader2, AlertCircle, CheckCircle2, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
-interface AnalyzedItem {
+export interface AnalyzedItem {
   category: string;
   material: string;
   estimatedWeight: number;
@@ -16,7 +16,7 @@ interface AnalyzedItem {
   estimatedPrice: number;
 }
 
-interface PhotoAnalysis {
+export interface PhotoAnalysis {
   items: AnalyzedItem[];
   totalEstimate: number;
   overallDescription: string;
@@ -29,16 +29,18 @@ interface PhotoData {
   analysis?: PhotoAnalysis;
   analyzing?: boolean;
   error?: string;
+  itemsAdded?: boolean;
 }
 
 interface PhotoUploadProps {
   photos: string[];
   onPhotosChange: (urls: string[]) => void;
   onAnalysisComplete?: (analysis: PhotoAnalysis) => void;
+  onAddItemsToBooking?: (items: AnalyzedItem[]) => void;
   maxPhotos?: number;
 }
 
-export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete, maxPhotos = 5 }: PhotoUploadProps) {
+export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete, onAddItemsToBooking, maxPhotos = 5 }: PhotoUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [photoData, setPhotoData] = useState<Record<string, PhotoData>>({});
   const sessionIdRef = useRef<string>(crypto.randomUUID());
@@ -311,9 +313,38 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                     {/* Analysis Results */}
                     {data?.analysis && (
                       <div className="mt-3 space-y-2">
-                        <div className="flex items-center gap-2 text-sm text-green-600">
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span className="font-medium">Analysis Complete</span>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2 text-sm text-green-600">
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span className="font-medium">Analysis Complete</span>
+                          </div>
+                          {data.analysis.items.length > 0 && onAddItemsToBooking && !data.itemsAdded && (
+                            <Button
+                              type="button"
+                              variant="default"
+                              size="sm"
+                              onClick={() => {
+                                onAddItemsToBooking(data.analysis!.items);
+                                setPhotoData(prev => ({
+                                  ...prev,
+                                  [url]: { ...prev[url], itemsAdded: true }
+                                }));
+                                toast({
+                                  title: 'Items Added',
+                                  description: `Added ${data.analysis!.items.length} item(s) to your booking`,
+                                });
+                              }}
+                            >
+                              <Plus className="w-3 h-3 mr-1" />
+                              Add to Booking
+                            </Button>
+                          )}
+                          {data.itemsAdded && (
+                            <Badge variant="secondary" className="text-xs">
+                              <CheckCircle2 className="w-3 h-3 mr-1" />
+                              Added
+                            </Badge>
+                          )}
                         </div>
                         
                         {data.analysis.items.length > 0 ? (

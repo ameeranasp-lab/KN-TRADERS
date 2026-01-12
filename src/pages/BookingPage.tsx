@@ -14,7 +14,8 @@ import AddressForm from "@/components/AddressForm";
 import DateTimeSelector from "@/components/DateTimeSelector";
 import ScrapItemsList from "@/components/ScrapItemsList";
 import PickupSummary from "@/components/PickupSummary";
-import PhotoUpload from "@/components/PhotoUpload";
+import PhotoUpload, { AnalyzedItem } from "@/components/PhotoUpload";
+import { scrapRates } from "@/utils/pricingCalculator";
 import TermsAcceptance from "@/components/TermsAcceptance";
 import { bookingFormSchema } from "@/lib/validationSchemas";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -101,6 +102,29 @@ export default function BookingPage() {
 
   const removeScrapItem = (id: string) => {
     setScrapItems(items => items.filter(item => item.id !== id));
+  };
+
+  // Handle adding AI-analyzed items to the scrap list
+  const handleAddAIItems = (analyzedItems: AnalyzedItem[]) => {
+    const newItems: ScrapItem[] = analyzedItems.map(item => {
+      // Map AI-detected material to closest available material in our catalog
+      const categoryMaterials = Object.keys(scrapRates[item.category as keyof typeof scrapRates] || {});
+      const matchedMaterial = categoryMaterials.find(m => 
+        m.toLowerCase() === item.material.toLowerCase() ||
+        item.material.toLowerCase().includes(m.toLowerCase()) ||
+        m.toLowerCase().includes(item.material.toLowerCase())
+      ) || item.material;
+
+      return {
+        id: `ai-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        material: matchedMaterial,
+        category: item.category,
+        quantity: item.estimatedWeight.toString(),
+        estimatedValue: item.estimatedPrice
+      };
+    });
+
+    setScrapItems(prev => [...prev, ...newItems]);
   };
 
   const handleFormChange = (field: string, value: string) => {
@@ -311,6 +335,7 @@ export default function BookingPage() {
                 <PhotoUpload 
                   photos={photos}
                   onPhotosChange={setPhotos}
+                  onAddItemsToBooking={handleAddAIItems}
                 />
 
                 <div className="space-y-2">
