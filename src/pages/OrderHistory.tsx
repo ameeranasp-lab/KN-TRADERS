@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import logo from '@/assets/kn-traders-logo-new.png';
 import OTPVerification from '@/components/OTPVerification';
+import { motion, AnimatePresence } from 'framer-motion';
+import { fadeInUp, staggerContainer, mobileViewport, scaleIn } from '@/hooks/useMobileAnimations';
 
 interface Booking {
   id: string;
@@ -146,132 +148,228 @@ export default function OrderHistory() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
-      <header className="bg-primary text-primary-foreground py-4 shadow-lg">
+      <motion.header 
+        className="bg-primary text-primary-foreground py-4 shadow-lg"
+        initial={{ y: -50, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate('/')}
-              className="text-primary-foreground hover:bg-primary-foreground/20"
+            <motion.div whileTap={{ scale: 0.9 }}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate('/')}
+                className="text-primary-foreground hover:bg-primary-foreground/20"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </motion.div>
+            <motion.img 
+              src={logo} 
+              alt="KN Traders Logo" 
+              className="h-10 w-auto"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.2 }}
+            />
+            <motion.h1 
+              className="text-2xl font-bold"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
             >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <img src={logo} alt="KN Traders Logo" className="h-10 w-auto" />
-            <h1 className="text-2xl font-bold">Order History</h1>
+              Order History
+            </motion.h1>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {!verified && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="w-5 h-5" />
-                Track Your Bookings
-              </CardTitle>
-              <CardDescription>
-                Verify your identity using phone or email to securely view your booking history
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <OTPVerification
-                onVerified={handleVerified}
-                onBack={handleBack}
-                isLoading={loading}
-                onRequestOTP={handleRequestOTP}
-                onVerifyOTP={handleVerifyOTP}
-              />
-            </CardContent>
-          </Card>
-        )}
-
-        {verified && bookings.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Your Bookings</h2>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setVerified(false);
-                  setBookings([]);
-                }}
-              >
-                Search Another
-              </Button>
-            </div>
-            {bookings.map((booking) => (
-              <Card key={booking.id}>
+        <AnimatePresence mode="wait">
+          {!verified && (
+            <motion.div
+              key="otp-form"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+            >
+              <Card className="mb-8 shadow-medium">
                 <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-lg">{booking.name}</CardTitle>
-                      <CardDescription>
-                        Booked on {new Date(booking.created_at).toLocaleDateString()}
-                      </CardDescription>
-                    </div>
-                    <Badge className={getStatusColor(booking.status)}>
-                      {getStatusLabel(booking.status)}
-                    </Badge>
-                  </div>
+                  <CardTitle className="flex items-center gap-2">
+                    <motion.div
+                      animate={{ rotate: [0, 10, -10, 0] }}
+                      transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
+                    >
+                      <Shield className="w-5 h-5" />
+                    </motion.div>
+                    Track Your Bookings
+                  </CardTitle>
+                  <CardDescription>
+                    Verify your identity using phone or email to securely view your booking history
+                  </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">Pickup Address</p>
-                      <p className="font-medium">{booking.address}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Scheduled Date</p>
-                      <p className="font-medium">
-                        {new Date(booking.preferred_date).toLocaleDateString()} at {booking.preferred_time}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-2">Items</p>
-                    <div className="space-y-2">
-                      {booking.scrap_items?.map((item: any, idx: number) => (
-                        <div key={idx} className="flex justify-between items-center bg-muted/50 p-2 rounded">
-                          <span>{item.category}</span>
-                          <span className="text-sm">
-                            {item.weight} kg × ₹{item.rate} = ₹{(item.weight * item.rate).toFixed(2)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t">
-                    <div className="flex justify-between items-center">
-                      <span className="text-lg font-semibold">Total Estimate</span>
-                      <span className="text-2xl font-bold text-primary">₹{booking.total_estimate}</span>
-                    </div>
-                  </div>
+                <CardContent>
+                  <OTPVerification
+                    onVerified={handleVerified}
+                    onBack={handleBack}
+                    isLoading={loading}
+                    onRequestOTP={handleRequestOTP}
+                    onVerifyOTP={handleVerifyOTP}
+                  />
                 </CardContent>
               </Card>
-            ))}
-          </div>
-        )}
+            </motion.div>
+          )}
 
-        {verified && bookings.length === 0 && (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground mb-4">No bookings found for this phone number or email</p>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setVerified(false);
-                }}
+          {verified && bookings.length > 0 && (
+            <motion.div 
+              key="bookings-list"
+              className="space-y-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <motion.div 
+                className="flex items-center justify-between"
+                variants={fadeInUp}
+                initial="hidden"
+                animate="visible"
               >
-                Try Another
-              </Button>
-            </CardContent>
-          </Card>
-        )}
+                <h2 className="text-2xl font-bold">Your Bookings</h2>
+                <motion.div whileTap={{ scale: 0.95 }}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setVerified(false);
+                      setBookings([]);
+                    }}
+                  >
+                    Search Another
+                  </Button>
+                </motion.div>
+              </motion.div>
+              <motion.div
+                variants={staggerContainer}
+                initial="hidden"
+                animate="visible"
+              >
+                {bookings.map((booking, index) => (
+                  <motion.div
+                    key={booking.id}
+                    variants={scaleIn}
+                    whileHover={{ scale: 1.02, y: -5 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <Card className="shadow-soft hover:shadow-medium transition-shadow mb-4">
+                      <CardHeader>
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="text-lg">{booking.name}</CardTitle>
+                            <CardDescription>
+                              Booked on {new Date(booking.created_at).toLocaleDateString()}
+                            </CardDescription>
+                          </div>
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: index * 0.1 + 0.2 }}
+                          >
+                            <Badge className={getStatusColor(booking.status)}>
+                              {getStatusLabel(booking.status)}
+                            </Badge>
+                          </motion.div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Pickup Address</p>
+                            <p className="font-medium">{booking.address}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground">Scheduled Date</p>
+                            <p className="font-medium">
+                              {new Date(booking.preferred_date).toLocaleDateString()} at {booking.preferred_time}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <p className="text-sm text-muted-foreground mb-2">Items</p>
+                          <motion.div 
+                            className="space-y-2"
+                            variants={staggerContainer}
+                          >
+                            {booking.scrap_items?.map((item: any, idx: number) => (
+                              <motion.div 
+                                key={idx} 
+                                className="flex justify-between items-center bg-muted/50 p-2 rounded"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: idx * 0.05 }}
+                              >
+                                <span>{item.category}</span>
+                                <span className="text-sm">
+                                  {item.weight} kg × ₹{item.rate} = ₹{(item.weight * item.rate).toFixed(2)}
+                                </span>
+                              </motion.div>
+                            ))}
+                          </motion.div>
+                        </div>
+
+                        <div className="pt-4 border-t">
+                          <div className="flex justify-between items-center">
+                            <span className="text-lg font-semibold">Total Estimate</span>
+                            <motion.span 
+                              className="text-2xl font-bold text-primary"
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: "spring", delay: 0.3 }}
+                            >
+                              ₹{booking.total_estimate}
+                            </motion.span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </motion.div>
+          )}
+
+          {verified && bookings.length === 0 && (
+            <motion.div
+              key="no-bookings"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+            >
+              <Card className="shadow-medium">
+                <CardContent className="py-12 text-center">
+                  <motion.p 
+                    className="text-muted-foreground mb-4"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    No bookings found for this phone number or email
+                  </motion.p>
+                  <motion.div whileTap={{ scale: 0.95 }}>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setVerified(false);
+                      }}
+                    >
+                      Try Another
+                    </Button>
+                  </motion.div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

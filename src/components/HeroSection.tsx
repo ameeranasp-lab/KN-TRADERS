@@ -3,6 +3,12 @@ import { Truck, Recycle, Phone, Calendar } from "lucide-react";
 import heroImage from "@/assets/hero-scrap-collection.jpg";
 import logo from "@/assets/kn-traders-logo-new.png";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { 
+  fadeInUp, 
+  staggerContainer, 
+  popIn
+} from "@/hooks/useMobileAnimations";
 
 export default function HeroSection() {
   const navigate = useNavigate();
@@ -11,79 +17,125 @@ export default function HeroSection() {
     <section className="relative min-h-[600px] flex items-center justify-center overflow-hidden">
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
-        <img 
+        <motion.img 
           src={heroImage} 
           alt="Professional scrap collection service"
           className="w-full h-full object-cover"
+          initial={{ scale: 1.1 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
         />
         <div className="absolute inset-0 hero-gradient opacity-90" />
       </div>
       
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 text-center text-primary-foreground">
-        <div className="animate-slide-up">
-          <img src={logo} alt="KN Traders Logo" className="h-24 md:h-32 w-auto mx-auto mb-4" />
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.img 
+            src={logo} 
+            alt="KN Traders Logo" 
+            className="h-24 md:h-32 w-auto mx-auto mb-4"
+            variants={popIn}
+          />
+          <motion.h1 
+            className="text-4xl md:text-6xl font-bold mb-4 tracking-tight"
+            variants={fadeInUp}
+          >
             KN TRADERS
-          </h1>
-          <p className="text-lg md:text-2xl mb-4 font-medium">
+          </motion.h1>
+          <motion.p 
+            className="text-lg md:text-2xl mb-4 font-medium"
+            variants={fadeInUp}
+          >
             Scrap Pickup Made Easy
-          </p>
-          <p className="text-base md:text-lg mb-8 opacity-90 max-w-2xl mx-auto">
+          </motion.p>
+          <motion.p 
+            className="text-base md:text-lg mb-8 opacity-90 max-w-2xl mx-auto"
+            variants={fadeInUp}
+          >
             Professional scrap collection service at your doorstep. 
             Best rates guaranteed for all types of recyclable materials.
-          </p>
+          </motion.p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Button 
-              variant="accent" 
-              size="xl" 
-              className="animate-glow"
-              onClick={() => navigate('/booking')}
+          <motion.div 
+            className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
+            variants={fadeInUp}
+          >
+            <motion.div 
+              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.05 }}
             >
-              <Calendar className="mr-2" />
-              Sell Scrap Now
-            </Button>
-            <Button 
-              variant="outline" 
-              size="xl" 
-              className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20"
-              onClick={() => navigate('/rates')}
+              <Button 
+                variant="accent" 
+                size="xl" 
+                className="animate-glow"
+                onClick={() => navigate('/booking')}
+              >
+                <Calendar className="mr-2" />
+                Sell Scrap Now
+              </Button>
+            </motion.div>
+            <motion.div 
+              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.05 }}
             >
-              <Phone className="mr-2" />
-              Check Rates
-            </Button>
-          </div>
+              <Button 
+                variant="outline" 
+                size="xl" 
+                className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20"
+                onClick={() => navigate('/rates')}
+              >
+                <Phone className="mr-2" />
+                Check Rates
+              </Button>
+            </motion.div>
+          </motion.div>
           
           {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto">
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">1000+</div>
-              <div className="text-xs md:text-sm opacity-90">Happy Customers</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">24/7</div>
-              <div className="text-xs md:text-sm opacity-90">Service Available</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">₹50L+</div>
-              <div className="text-xs md:text-sm opacity-90">Paid to Customers</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">100%</div>
-              <div className="text-xs md:text-sm opacity-90">Eco-Friendly</div>
-            </div>
-          </div>
-        </div>
+          <motion.div 
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto"
+            variants={staggerContainer}
+          >
+            {[
+              { value: "1000+", label: "Happy Customers" },
+              { value: "24/7", label: "Service Available" },
+              { value: "₹50L+", label: "Paid to Customers" },
+              { value: "100%", label: "Eco-Friendly" }
+            ].map((stat) => (
+              <motion.div 
+                key={stat.label}
+                className="text-center"
+                variants={popIn}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <div className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">{stat.value}</div>
+                <div className="text-xs md:text-sm opacity-90">{stat.label}</div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </motion.div>
       </div>
       
       {/* Floating Icons */}
-      <div className="absolute top-20 left-10 animate-bounce-soft">
+      <motion.div 
+        className="absolute top-20 left-10 hidden md:block"
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+      >
         <Recycle className="w-8 h-8 text-success opacity-60" />
-      </div>
-      <div className="absolute bottom-32 right-16 animate-bounce-soft" style={{animationDelay: '1s'}}>
+      </motion.div>
+      <motion.div 
+        className="absolute bottom-32 right-16 hidden md:block"
+        animate={{ y: [0, -10, 0], rotate: [0, 5, 0, -5, 0] }}
+        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+      >
         <Truck className="w-8 h-8 text-secondary opacity-60" />
-      </div>
+      </motion.div>
     </section>
   );
 }
