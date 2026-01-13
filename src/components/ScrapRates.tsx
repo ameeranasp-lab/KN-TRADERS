@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, TrendingUp, TrendingDown, Minus, ArrowRight } from "lucide-react";
+import { Search, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -53,6 +53,7 @@ export default function ScrapRates() {
   const navigate = useNavigate();
 
   const handleSellNow = (item: ScrapRate) => {
+    // Navigate to booking page with the selected item pre-filled
     navigate("/booking", { 
       state: { 
         preselectedItem: {
@@ -75,7 +76,7 @@ export default function ScrapRates() {
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
-      case "up": return <TrendingUp className="w-4 h-4 text-primary" />;
+      case "up": return <TrendingUp className="w-4 h-4 text-success" />;
       case "down": return <TrendingDown className="w-4 h-4 text-destructive" />;
       default: return <Minus className="w-4 h-4 text-muted-foreground" />;
     }
@@ -83,42 +84,39 @@ export default function ScrapRates() {
 
   const getTrendColor = (trend: string) => {
     switch (trend) {
-      case "up": return "text-primary";
+      case "up": return "text-success";
       case "down": return "text-destructive";
-      default: return "text-foreground";
+      default: return "text-muted-foreground";
     }
   };
 
   return (
-    <section className="py-16 md:py-24 bg-card/30">
+    <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12 md:mb-16">
-          <h2 className="text-2xl md:text-4xl font-bold mb-4 text-foreground animate-fade-in">
-            Today's Scrap Rates
-          </h2>
-          <p className="text-muted-foreground mb-10 max-w-lg mx-auto animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            Live rates updated daily. Get the best value for your scrap materials.
+        <div className="text-center mb-12 animate-fade-in">
+          <h2 className="text-3xl font-bold mb-4">Today's Scrap Rates</h2>
+          <p className="text-muted-foreground mb-8">
+            Live rates updated every hour. Get the best value for your scrap materials.
           </p>
           
           {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto mb-10 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+          <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto mb-8">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search materials..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-11 bg-card border-border focus:border-primary h-12"
+                className="pl-10"
               />
             </div>
-            <div className="flex flex-wrap gap-2 justify-center">
+            <div className="flex flex-wrap gap-2">
               {categories.map((category) => (
                 <Button
                   key={category}
                   variant={selectedCategory === category ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory(category)}
-                  className="h-12"
                 >
                   {category}
                 </Button>
@@ -128,42 +126,41 @@ export default function ScrapRates() {
         </div>
 
         {/* Rates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredRates.map((item, index) => (
             <Card 
               key={item.id} 
-              className="bg-card border-border hover:border-primary/50 transition-all duration-300 group animate-scale-in"
-              style={{ animationDelay: `${index * 0.05}s` }}
+              className="shadow-soft hover:shadow-medium transition-spring animate-scale-in group cursor-pointer"
+              style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <CardHeader className="pb-3">
+              <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground">
+                  <Badge variant="secondary" className="text-xs">
                     {item.category}
                   </Badge>
                   {getTrendIcon(item.trend)}
                 </div>
-                <CardTitle className="text-lg text-foreground">{item.material}</CardTitle>
+                <CardTitle className="text-lg">{item.material}</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex items-end justify-between mb-3">
+                <div className="flex items-end justify-between mb-2">
                   <div>
-                    <div className={`text-3xl font-bold ${getTrendColor(item.trend)}`}>
+                    <div className={`text-2xl font-bold ${getTrendColor(item.trend)}`}>
                       ₹{item.rate}
                     </div>
                     <div className="text-sm text-muted-foreground">per {item.unit}</div>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mb-4 line-clamp-1">
+                <p className="text-sm text-muted-foreground mb-4">
                   {item.description}
                 </p>
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="w-full group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary"
+                  className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
                   onClick={() => handleSellNow(item)}
                 >
                   Sell Now
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </CardContent>
             </Card>
@@ -171,7 +168,7 @@ export default function ScrapRates() {
         </div>
 
         {filteredRates.length === 0 && (
-          <div className="text-center py-16">
+          <div className="text-center py-12">
             <p className="text-muted-foreground">No materials found matching your search.</p>
           </div>
         )}
