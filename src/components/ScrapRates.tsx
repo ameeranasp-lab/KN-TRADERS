@@ -5,6 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Search, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  fadeInUp, 
+  staggerContainer, 
+  mobileViewport,
+  scaleIn
+} from "@/hooks/useMobileAnimations";
 
 interface ScrapRate {
   id: string;
@@ -53,7 +60,6 @@ export default function ScrapRates() {
   const navigate = useNavigate();
 
   const handleSellNow = (item: ScrapRate) => {
-    // Navigate to booking page with the selected item pre-filled
     navigate("/booking", { 
       state: { 
         preselectedItem: {
@@ -93,14 +99,23 @@ export default function ScrapRates() {
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12 animate-fade-in">
+        <motion.div 
+          className="text-center mb-12"
+          initial="hidden"
+          whileInView="visible"
+          viewport={mobileViewport}
+          variants={fadeInUp}
+        >
           <h2 className="text-3xl font-bold mb-4">Today's Scrap Rates</h2>
           <p className="text-muted-foreground mb-8">
             Live rates updated every hour. Get the best value for your scrap materials.
           </p>
           
           {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto mb-8">
+          <motion.div 
+            className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto mb-8"
+            variants={fadeInUp}
+          >
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
@@ -110,67 +125,103 @@ export default function ScrapRates() {
                 className="pl-10"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <motion.div 
+              className="flex flex-wrap gap-2"
+              variants={staggerContainer}
+            >
               {categories.map((category) => (
-                <Button
+                <motion.div 
                   key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  {category}
-                </Button>
+                  <Button
+                    variant={selectedCategory === category ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedCategory(category)}
+                  >
+                    {category}
+                  </Button>
+                </motion.div>
               ))}
-            </div>
-          </div>
-        </div>
+            </motion.div>
+          </motion.div>
+        </motion.div>
 
         {/* Rates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredRates.map((item, index) => (
-            <Card 
-              key={item.id} 
-              className="shadow-soft hover:shadow-medium transition-spring animate-scale-in group cursor-pointer"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <Badge variant="secondary" className="text-xs">
-                    {item.category}
-                  </Badge>
-                  {getTrendIcon(item.trend)}
-                </div>
-                <CardTitle className="text-lg">{item.material}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-end justify-between mb-2">
-                  <div>
-                    <div className={`text-2xl font-bold ${getTrendColor(item.trend)}`}>
-                      ₹{item.rate}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={mobileViewport}
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredRates.map((item) => (
+              <motion.div
+                key={item.id}
+                layout
+                variants={scaleIn}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileHover={{ scale: 1.03, y: -5 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <Card className="shadow-soft hover:shadow-medium transition-shadow group cursor-pointer h-full">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="secondary" className="text-xs">
+                        {item.category}
+                      </Badge>
+                      <motion.div
+                        animate={item.trend === "up" ? { y: [0, -3, 0] } : item.trend === "down" ? { y: [0, 3, 0] } : {}}
+                        transition={{ repeat: Infinity, duration: 1.5 }}
+                      >
+                        {getTrendIcon(item.trend)}
+                      </motion.div>
                     </div>
-                    <div className="text-sm text-muted-foreground">per {item.unit}</div>
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {item.description}
-                </p>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                  onClick={() => handleSellNow(item)}
-                >
-                  Sell Now
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                    <CardTitle className="text-lg">{item.material}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-end justify-between mb-2">
+                      <div>
+                        <motion.div 
+                          className={`text-2xl font-bold ${getTrendColor(item.trend)}`}
+                          whileHover={{ scale: 1.1 }}
+                        >
+                          ₹{item.rate}
+                        </motion.div>
+                        <div className="text-sm text-muted-foreground">per {item.unit}</div>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {item.description}
+                    </p>
+                    <motion.div whileTap={{ scale: 0.95 }}>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                        onClick={() => handleSellNow(item)}
+                      >
+                        Sell Now
+                      </Button>
+                    </motion.div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
 
         {filteredRates.length === 0 && (
-          <div className="text-center py-12">
+          <motion.div 
+            className="text-center py-12"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
             <p className="text-muted-foreground">No materials found matching your search.</p>
-          </div>
+          </motion.div>
         )}
       </div>
     </section>
