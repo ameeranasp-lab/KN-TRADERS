@@ -1,68 +1,69 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Search, TrendingUp, Bell, RefreshCw } from "lucide-react";
+import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, Bell, RefreshCw, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "@/hooks/use-toast";
 import logo from "@/assets/kn-traders-logo.png";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion, AnimatePresence } from "framer-motion";
-import { fadeInUp, staggerContainer, mobileViewport, scaleIn } from "@/hooks/useMobileAnimations";
+import { useScrapRates } from "@/hooks/useScrapRates";
 
-interface ScrapRate {
-  id: string;
-  material: string;
-  category: string;
-  rate: number;
-  unit: string;
-  trend: "up" | "down" | "stable";
-  lastUpdated: string;
-}
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] as const }
+  }
+};
+
+const staggerChildren = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 }
+  }
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: { 
+    opacity: 1, 
+    scale: 1,
+    transition: { duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] as const }
+  }
+};
 
 export default function RatesPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   useDocumentMeta({
     title: "Current Scrap Rates - Metal, Copper, Aluminium Prices | KN Traders",
-    description: "Check today's live scrap prices for copper, aluminium, brass, steel, iron, paper, plastic, and electronics. Real-time updated rates from KN Traders, Pattambi.",
+    description: "Check today's live scrap prices for copper, aluminium, brass, steel, iron, paper, plastic, and electronics. Real-time AI-updated rates from KN Traders, Pattambi.",
     keywords: "scrap rates today, copper price per kg, aluminium scrap rate, brass price kerala, steel scrap rate",
     canonicalUrl: "https://kntraders.lovable.app/rates"
   });
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [rates, setRates] = useState<ScrapRate[]>([
-    { id: "1", material: "Aluminum Cans", category: "Metal", rate: 120, unit: "per kg", trend: "up", lastUpdated: "2 mins ago" },
-    { id: "2", material: "Copper Wire", category: "Metal", rate: 650, unit: "per kg", trend: "up", lastUpdated: "5 mins ago" },
-    { id: "3", material: "Steel", category: "Metal", rate: 45, unit: "per kg", trend: "stable", lastUpdated: "8 mins ago" },
-    { id: "4", material: "Brass", category: "Metal", rate: 380, unit: "per kg", trend: "down", lastUpdated: "3 mins ago" },
-    { id: "5", material: "Iron", category: "Metal", rate: 28, unit: "per kg", trend: "stable", lastUpdated: "1 min ago" },
-    { id: "6", material: "Newspaper", category: "Paper", rate: 12, unit: "per kg", trend: "up", lastUpdated: "4 mins ago" },
-    { id: "7", material: "Cardboard", category: "Paper", rate: 8, unit: "per kg", trend: "stable", lastUpdated: "6 mins ago" },
-    { id: "8", material: "Books", category: "Paper", rate: 10, unit: "per kg", trend: "up", lastUpdated: "3 mins ago" },
-    { id: "9", material: "PET Bottles", category: "Plastic", rate: 18, unit: "per kg", trend: "up", lastUpdated: "2 mins ago" },
-    { id: "10", material: "Plastic Containers", category: "Plastic", rate: 15, unit: "per kg", trend: "stable", lastUpdated: "7 mins ago" },
-    { id: "11", material: "Mobile Phones", category: "Electronics", rate: 500, unit: "per piece", trend: "up", lastUpdated: "1 min ago" },
-    { id: "12", material: "Laptops", category: "Electronics", rate: 2500, unit: "per piece", trend: "stable", lastUpdated: "5 mins ago" }
-  ]);
 
-  const categories = ["All", "Metal", "Paper", "Plastic", "Electronics"];
+  const { rates, isLoading, isAutoUpdating, lastUpdated, updateRatesWithAI, getTimeAgo } = useScrapRates();
+
+  const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
 
   const filteredRates = rates.filter(rate => {
-    const matchesSearch = rate.material.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = rate.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         rate.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "All" || rate.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
-      case "up":
-        return <TrendingUp className="w-4 h-4 text-green-500" />;
-      case "down":
-        return <TrendingUp className="w-4 h-4 text-red-500 rotate-180" />;
-      default:
-        return <div className="w-4 h-4 bg-gray-400 rounded-full" />;
+      case "up": return <TrendingUp className="w-4 h-4 text-green-500" />;
+      case "down": return <TrendingDown className="w-4 h-4 text-red-500" />;
+      default: return <Minus className="w-4 h-4 text-gray-400" />;
     }
   };
 
@@ -73,43 +74,6 @@ export default function RatesPage() {
       default: return "text-gray-500";
     }
   };
-
-  const refreshRates = () => {
-    const updatedRates = rates.map(rate => ({
-      ...rate,
-      rate: Math.max(1, rate.rate + Math.floor(Math.random() * 10) - 5),
-      trend: ["up", "down", "stable"][Math.floor(Math.random() * 3)] as "up" | "down" | "stable",
-      lastUpdated: "Just now"
-    }));
-    
-    setRates(updatedRates);
-    toast({
-      title: "Rates Updated! 🔄",
-      description: "Latest scrap rates have been refreshed.",
-    });
-  };
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (Math.random() > 0.7) {
-        const randomIndex = Math.floor(Math.random() * rates.length);
-        const updatedRates = [...rates];
-        updatedRates[randomIndex] = {
-          ...updatedRates[randomIndex],
-          rate: Math.max(1, updatedRates[randomIndex].rate + Math.floor(Math.random() * 6) - 3),
-          lastUpdated: "Just now"
-        };
-        setRates(updatedRates);
-        
-        toast({
-          title: "Rate Alert! 📊",
-          description: `${updatedRates[randomIndex].material} rate updated to ₹${updatedRates[randomIndex].rate}`,
-        });
-      }
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, [rates]);
 
   return (
     <div className="min-h-screen" style={{
@@ -149,7 +113,7 @@ export default function RatesPage() {
                 transition={{ delay: 0.3 }}
               >
                 <h1 className="text-2xl font-bold text-orange-800">KN TRADERS</h1>
-                <p className="text-sm text-orange-600">Live Scrap Rates</p>
+                <p className="text-sm text-orange-600">AI-Powered Live Rates</p>
               </motion.div>
             </div>
             <motion.div 
@@ -158,17 +122,16 @@ export default function RatesPage() {
             >
               <Button 
                 variant="outline" 
-                onClick={refreshRates}
+                onClick={updateRatesWithAI}
+                disabled={isLoading}
                 className="border-orange-400 text-orange-600 hover:bg-orange-50"
               >
-                <motion.div
-                  animate={{ rotate: 0 }}
-                  whileHover={{ rotate: 180 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                </motion.div>
-                Refresh
+                {isLoading ? (
+                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4 mr-2" />
+                )}
+                {isLoading ? 'Updating...' : 'AI Update'}
               </Button>
             </motion.div>
           </div>
@@ -184,22 +147,32 @@ export default function RatesPage() {
             animate="visible"
           >
             <h2 className="text-3xl font-bold text-orange-800 mb-4">Current Scrap Rates</h2>
-            <p className="text-orange-700">Real-time updated prices for all scrap materials</p>
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", delay: 0.3 }}
-            >
-              <Badge className="mt-2 bg-green-500 text-white">
+            <p className="text-orange-700">Premium AI-powered real-time prices for all scrap materials</p>
+            <div className="flex items-center justify-center gap-3 mt-3">
+              {isAutoUpdating && (
+                <motion.span 
+                  className="flex items-center gap-1 text-orange-600 text-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                  Auto-updating...
+                </motion.span>
+              )}
+              {lastUpdated && !isAutoUpdating && (
+                <span className="text-sm text-orange-600">
+                  Last AI update: {getTimeAgo(lastUpdated)}
+                </span>
+              )}
+              <Badge className="bg-green-500 text-white">
                 <motion.div
                   animate={{ scale: [1, 1.2, 1] }}
                   transition={{ duration: 1, repeat: Infinity }}
-                >
-                  <Bell className="w-3 h-3 mr-1" />
-                </motion.div>
-                Live Updates Enabled
+                  className="w-1.5 h-1.5 bg-white rounded-full mr-1.5"
+                />
+                Live Updates
               </Badge>
-            </motion.div>
+            </div>
           </motion.div>
 
           {/* Search and Filter */}
@@ -249,12 +222,12 @@ export default function RatesPage() {
           {/* Rates Grid */}
           <motion.div 
             className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            variants={staggerContainer}
+            variants={staggerChildren}
             initial="hidden"
             animate="visible"
           >
             <AnimatePresence mode="popLayout">
-              {filteredRates.map((rate) => (
+              {filteredRates.map((rate, index) => (
                 <motion.div
                   key={rate.id}
                   layout
@@ -264,6 +237,7 @@ export default function RatesPage() {
                   exit={{ opacity: 0, scale: 0.8 }}
                   whileHover={{ scale: 1.03, y: -5 }}
                   whileTap={{ scale: 0.97 }}
+                  transition={{ delay: index * 0.02 }}
                 >
                   <Card className="bg-white/90 backdrop-blur-sm border-orange-200 shadow-soft hover:shadow-medium transition-shadow">
                     <CardHeader className="pb-3">
@@ -295,11 +269,14 @@ export default function RatesPage() {
                             >
                               ₹{rate.rate}
                             </motion.span>
-                            <span className="text-sm text-orange-600 ml-1">{rate.unit}</span>
+                            <span className="text-sm text-orange-600 ml-1">per {rate.unit}</span>
                           </div>
                         </div>
+                        <p className="text-sm text-orange-700/80">{rate.description}</p>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-500">Updated {rate.lastUpdated}</span>
+                          <span className="text-gray-500">
+                            {rate.lastUpdated || (lastUpdated ? getTimeAgo(lastUpdated) : 'Recently')}
+                          </span>
                           <span className={`font-medium ${getTrendColor(rate.trend)}`}>
                             {rate.trend === "up" ? "↗ Rising" : rate.trend === "down" ? "↘ Falling" : "→ Stable"}
                           </span>
@@ -339,11 +316,11 @@ export default function RatesPage() {
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  <Bell className="w-8 h-8 mx-auto mb-3 text-orange-500" />
+                  <Sparkles className="w-8 h-8 mx-auto mb-3 text-orange-500" />
                 </motion.div>
-                <h3 className="font-semibold text-orange-800 mb-2">Real-time Rate Updates</h3>
+                <h3 className="font-semibold text-orange-800 mb-2">AI-Powered Premium Rates</h3>
                 <p className="text-sm text-orange-600">
-                  Rates are automatically updated every few minutes. You'll receive notifications when prices change significantly.
+                  Rates are automatically updated every 5 minutes using AI market analysis. You're always getting the best prices!
                 </p>
               </CardContent>
             </Card>
