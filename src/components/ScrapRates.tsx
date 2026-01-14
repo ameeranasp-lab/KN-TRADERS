@@ -3,54 +3,12 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, TrendingUp, TrendingDown, Minus, Sparkles, RefreshCw } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
+import { useScrapRates } from "@/hooks/useScrapRates";
 
-interface ScrapRate {
-  id: string;
-  category: string;
-  material: string;
-  rate: number;
-  unit: string;
-  trend: "up" | "down" | "stable";
-  description: string;
-}
-
-const defaultScrapRates: ScrapRate[] = [
-  // Metal - Premium Top Quality Rates
-  { id: "1", category: "Metal", material: "Aluminium", rate: 195, unit: "kg", trend: "up", description: "Cans, foils, utensils" },
-  { id: "2", category: "Metal", material: "Copper", rate: 720, unit: "kg", trend: "up", description: "Wires, pipes, coins" },
-  { id: "3", category: "Metal", material: "Brass", rate: 450, unit: "kg", trend: "up", description: "Taps, decorative items" },
-  { id: "4", category: "Metal", material: "Steel", rate: 48, unit: "kg", trend: "up", description: "Appliances, furniture" },
-  { id: "5", category: "Metal", material: "Iron", rate: 32, unit: "kg", trend: "up", description: "Cast iron, gates, grills" },
-  // Industrial - Premium Top Quality Rates
-  { id: "6", category: "Industrial", material: "MS Scrap", rate: 38, unit: "kg", trend: "up", description: "Mild steel sheets, bars, angles" },
-  { id: "7", category: "Industrial", material: "Transformers", rate: 65, unit: "kg", trend: "up", description: "Electrical transformers, cores" },
-  { id: "8", category: "Industrial", material: "Machinery Scrap", rate: 48, unit: "kg", trend: "up", description: "Old machines, parts, motors" },
-  { id: "9", category: "Industrial", material: "Industrial Cables", rate: 280, unit: "kg", trend: "up", description: "Power cables, armoured cables" },
-  { id: "10", category: "Industrial", material: "Motors", rate: 85, unit: "kg", trend: "up", description: "Electric motors, pumps" },
-  { id: "11", category: "Industrial", material: "Radiators", rate: 125, unit: "kg", trend: "up", description: "AC radiators, auto radiators" },
-  { id: "12", category: "Industrial", material: "Lead Batteries", rate: 95, unit: "kg", trend: "up", description: "UPS batteries, auto batteries" },
-  // Paper - Premium Top Quality Rates
-  { id: "13", category: "Paper", material: "Newspaper", rate: 18, unit: "kg", trend: "up", description: "Old newspapers, magazines" },
-  { id: "14", category: "Paper", material: "Cardboard", rate: 14, unit: "kg", trend: "up", description: "Boxes, packaging" },
-  { id: "15", category: "Paper", material: "Books", rate: 16, unit: "kg", trend: "up", description: "Old books, notebooks" },
-  { id: "16", category: "Paper", material: "Office Paper", rate: 22, unit: "kg", trend: "up", description: "A4 sheets, documents" },
-  // Plastic - Premium Top Quality Rates
-  { id: "17", category: "Plastic", material: "PET Bottles", rate: 28, unit: "kg", trend: "up", description: "Water bottles, containers" },
-  { id: "18", category: "Plastic", material: "HDPE", rate: 35, unit: "kg", trend: "up", description: "Drums, pipes, containers" },
-  { id: "19", category: "Plastic", material: "PVC", rate: 25, unit: "kg", trend: "up", description: "Pipes, cables, profiles" },
-  // Electronics - Premium Top Quality Rates
-  { id: "20", category: "Electronics", material: "Mobile Phones", rate: 250, unit: "piece", trend: "up", description: "Old smartphones, tablets" },
-  { id: "21", category: "Electronics", material: "Laptops", rate: 1200, unit: "piece", trend: "up", description: "Old laptops, notebooks" },
-  { id: "22", category: "Electronics", material: "Computer Scrap", rate: 65, unit: "kg", trend: "up", description: "CPUs, monitors, keyboards" },
-  { id: "23", category: "Electronics", material: "PCB Boards", rate: 180, unit: "kg", trend: "up", description: "Circuit boards, motherboards" },
-];
-
-// Animation variants - defined inline with proper types
+// Animation variants
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
   visible: { 
@@ -80,26 +38,11 @@ const scaleIn = {
 export default function ScrapRates() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [scrapRates, setScrapRates] = useState<ScrapRate[]>(defaultScrapRates);
-  const [isUpdatingRates, setIsUpdatingRates] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const navigate = useNavigate();
+  
+  const { rates, isLoading, isAutoUpdating, lastUpdated, updateRatesWithAI, getTimeAgo } = useScrapRates();
 
-  // Load cached rates from localStorage on mount
-  useEffect(() => {
-    const cached = localStorage.getItem('scrapRates');
-    const cachedTime = localStorage.getItem('scrapRatesUpdated');
-    if (cached && cachedTime) {
-      try {
-        setScrapRates(JSON.parse(cached));
-        setLastUpdated(new Date(cachedTime));
-      } catch (e) {
-        console.error('Failed to parse cached rates', e);
-      }
-    }
-  }, []);
-
-  const handleSellNow = (item: ScrapRate) => {
+  const handleSellNow = (item: typeof rates[0]) => {
     navigate("/booking", { 
       state: { 
         preselectedItem: {
@@ -111,39 +54,9 @@ export default function ScrapRates() {
     });
   };
 
-  const updateRatesWithAI = async () => {
-    setIsUpdatingRates(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('update-scrap-rates', {
-        body: { currentRates: scrapRates }
-      });
+  const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
 
-      if (error) {
-        console.error('AI rate update error:', error);
-        toast.error('Failed to update rates. Please try again.');
-        return;
-      }
-
-      if (data?.rates) {
-        setScrapRates(data.rates);
-        setLastUpdated(new Date());
-        localStorage.setItem('scrapRates', JSON.stringify(data.rates));
-        localStorage.setItem('scrapRatesUpdated', new Date().toISOString());
-        toast.success('Rates updated with latest market trends!', {
-          description: 'Powered by AI market analysis'
-        });
-      }
-    } catch (err) {
-      console.error('Error updating rates:', err);
-      toast.error('Failed to update rates');
-    } finally {
-      setIsUpdatingRates(false);
-    }
-  };
-
-  const categories = ["All", ...Array.from(new Set(scrapRates.map(item => item.category)))];
-
-  const filteredRates = scrapRates.filter(item => {
+  const filteredRates = rates.filter(item => {
     const matchesSearch = item.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
@@ -179,27 +92,45 @@ export default function ScrapRates() {
             <h2 className="text-3xl font-bold">Today's Scrap Rates</h2>
             <motion.button
               onClick={updateRatesWithAI}
-              disabled={isUpdatingRates}
+              disabled={isLoading}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full bg-gradient-to-r from-primary/10 to-primary/20 text-primary hover:from-primary/20 hover:to-primary/30 transition-all disabled:opacity-50"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              {isUpdatingRates ? (
+              {isLoading ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
               ) : (
                 <Sparkles className="w-4 h-4" />
               )}
-              {isUpdatingRates ? 'Updating...' : 'AI Update'}
+              {isLoading ? 'Updating...' : 'AI Update'}
             </motion.button>
           </div>
           <p className="text-muted-foreground mb-2">
-            Live rates updated with AI market analysis. Get the best value for your scrap materials.
+            Premium rates auto-updated with AI market analysis. Get the best value for your scrap materials.
           </p>
-          {lastUpdated && (
-            <p className="text-xs text-muted-foreground/70 mb-6">
-              Last AI update: {lastUpdated.toLocaleString()}
-            </p>
-          )}
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-6">
+            {isAutoUpdating && (
+              <motion.span 
+                className="flex items-center gap-1 text-primary"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                <RefreshCw className="w-3 h-3 animate-spin" />
+                Auto-updating...
+              </motion.span>
+            )}
+            {lastUpdated && !isAutoUpdating && (
+              <span>Last AI update: {getTimeAgo(lastUpdated)}</span>
+            )}
+            <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
+              <motion.span
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"
+              />
+              Live
+            </Badge>
+          </div>
           
           {/* Search and Filter */}
           <motion.div 
@@ -274,7 +205,10 @@ export default function ScrapRates() {
                       <div>
                         <motion.div 
                           className={`text-2xl font-bold ${getTrendColor(item.trend)}`}
-                          whileHover={{ scale: 1.1 }}
+                          key={item.rate}
+                          initial={{ scale: 1.1, opacity: 0.7 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.3 }}
                         >
                           ₹{item.rate}
                         </motion.div>
