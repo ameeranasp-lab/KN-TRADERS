@@ -2,16 +2,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { useState } from "react";
+import { Search, TrendingUp, TrendingDown, Minus, Sparkles, RefreshCw } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  fadeInUp, 
-  staggerContainer, 
-  mobileViewport,
-  scaleIn
-} from "@/hooks/useMobileAnimations";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface ScrapRate {
   id: string;
@@ -23,7 +19,7 @@ interface ScrapRate {
   description: string;
 }
 
-const scrapRates: ScrapRate[] = [
+const defaultScrapRates: ScrapRate[] = [
   // Metal
   { id: "1", category: "Metal", material: "Aluminium", rate: 160, unit: "kg", trend: "up", description: "Cans, foils, utensils" },
   { id: "2", category: "Metal", material: "Copper", rate: 480, unit: "kg", trend: "up", description: "Wires, pipes, coins" },
@@ -54,10 +50,54 @@ const scrapRates: ScrapRate[] = [
   { id: "23", category: "Electronics", material: "PCB Boards", rate: 120, unit: "kg", trend: "up", description: "Circuit boards, motherboards" },
 ];
 
+// Animation variants - defined inline with proper types
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] as const }
+  }
+};
+
+const staggerChildren = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 }
+  }
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: { 
+    opacity: 1, 
+    scale: 1,
+    transition: { duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] as const }
+  }
+};
+
 export default function ScrapRates() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [scrapRates, setScrapRates] = useState<ScrapRate[]>(defaultScrapRates);
+  const [isUpdatingRates, setIsUpdatingRates] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const navigate = useNavigate();
+
+  // Load cached rates from localStorage on mount
+  useEffect(() => {
+    const cached = localStorage.getItem('scrapRates');
+    const cachedTime = localStorage.getItem('scrapRatesUpdated');
+    if (cached && cachedTime) {
+      try {
+        setScrapRates(JSON.parse(cached));
+        setLastUpdated(new Date(cachedTime));
+      } catch (e) {
+        console.error('Failed to parse cached rates', e);
+      }
+    }
+  }, []);
 
   const handleSellNow = (item: ScrapRate) => {
     navigate("/booking", { 
@@ -71,6 +111,36 @@ export default function ScrapRates() {
     });
   };
 
+  const updateRatesWithAI = async () => {
+    setIsUpdatingRates(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('update-scrap-rates', {
+        body: { currentRates: scrapRates }
+      });
+
+      if (error) {
+        console.error('AI rate update error:', error);
+        toast.error('Failed to update rates. Please try again.');
+        return;
+      }
+
+      if (data?.rates) {
+        setScrapRates(data.rates);
+        setLastUpdated(new Date());
+        localStorage.setItem('scrapRates', JSON.stringify(data.rates));
+        localStorage.setItem('scrapRatesUpdated', new Date().toISOString());
+        toast.success('Rates updated with latest market trends!', {
+          description: 'Powered by AI market analysis'
+        });
+      }
+    } catch (err) {
+      console.error('Error updating rates:', err);
+      toast.error('Failed to update rates');
+    } finally {
+      setIsUpdatingRates(false);
+    }
+  };
+
   const categories = ["All", ...Array.from(new Set(scrapRates.map(item => item.category)))];
 
   const filteredRates = scrapRates.filter(item => {
@@ -82,16 +152,16 @@ export default function ScrapRates() {
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
-      case "up": return <TrendingUp className="w-4 h-4 text-success" />;
-      case "down": return <TrendingDown className="w-4 h-4 text-destructive" />;
+      case "up": return <TrendingUp className="w-4 h-4 text-green-500" />;
+      case "down": return <TrendingDown className="w-4 h-4 text-red-500" />;
       default: return <Minus className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
   const getTrendColor = (trend: string) => {
     switch (trend) {
-      case "up": return "text-success";
-      case "down": return "text-destructive";
+      case "up": return "text-green-600";
+      case "down": return "text-red-500";
       default: return "text-muted-foreground";
     }
   };
@@ -102,14 +172,34 @@ export default function ScrapRates() {
         <motion.div 
           className="text-center mb-12"
           initial="hidden"
-          whileInView="visible"
-          viewport={mobileViewport}
+          animate="visible"
           variants={fadeInUp}
         >
-          <h2 className="text-3xl font-bold mb-4">Today's Scrap Rates</h2>
-          <p className="text-muted-foreground mb-8">
-            Live rates updated every hour. Get the best value for your scrap materials.
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <h2 className="text-3xl font-bold">Today's Scrap Rates</h2>
+            <motion.button
+              onClick={updateRatesWithAI}
+              disabled={isUpdatingRates}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full bg-gradient-to-r from-primary/10 to-primary/20 text-primary hover:from-primary/20 hover:to-primary/30 transition-all disabled:opacity-50"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {isUpdatingRates ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4" />
+              )}
+              {isUpdatingRates ? 'Updating...' : 'AI Update'}
+            </motion.button>
+          </div>
+          <p className="text-muted-foreground mb-2">
+            Live rates updated with AI market analysis. Get the best value for your scrap materials.
           </p>
+          {lastUpdated && (
+            <p className="text-xs text-muted-foreground/70 mb-6">
+              Last AI update: {lastUpdated.toLocaleString()}
+            </p>
+          )}
           
           {/* Search and Filter */}
           <motion.div 
@@ -125,10 +215,7 @@ export default function ScrapRates() {
                 className="pl-10"
               />
             </div>
-            <motion.div 
-              className="flex flex-wrap gap-2"
-              variants={staggerContainer}
-            >
+            <div className="flex flex-wrap gap-2 justify-center">
               {categories.map((category) => (
                 <motion.div 
                   key={category}
@@ -143,20 +230,19 @@ export default function ScrapRates() {
                   </Button>
                 </motion.div>
               ))}
-            </motion.div>
+            </div>
           </motion.div>
         </motion.div>
 
         {/* Rates Grid */}
         <motion.div 
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-          variants={staggerContainer}
+          variants={staggerChildren}
           initial="hidden"
-          whileInView="visible"
-          viewport={mobileViewport}
+          animate="visible"
         >
           <AnimatePresence mode="popLayout">
-            {filteredRates.map((item) => (
+            {filteredRates.map((item, index) => (
               <motion.div
                 key={item.id}
                 layout
@@ -166,6 +252,7 @@ export default function ScrapRates() {
                 exit={{ opacity: 0, scale: 0.8 }}
                 whileHover={{ scale: 1.03, y: -5 }}
                 whileTap={{ scale: 0.97 }}
+                transition={{ delay: index * 0.02 }}
               >
                 <Card className="shadow-soft hover:shadow-medium transition-shadow group cursor-pointer h-full">
                   <CardHeader className="pb-2">
