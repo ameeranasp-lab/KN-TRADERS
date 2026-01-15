@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrapRates } from "@/hooks/useScrapRates";
+import RateHistoryChart from "@/components/RateHistoryChart";
 
 // Animation variants
 const fadeInUp = {
@@ -244,6 +245,13 @@ export default function ScrapRates() {
             <p className="text-muted-foreground">No materials found matching your search.</p>
           </motion.div>
         )}
+
+        {/* Rate History Chart */}
+        <div className="mt-12">
+          <RateHistoryChart 
+            availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
+          />
+        </div>
       </div>
     </section>
   );

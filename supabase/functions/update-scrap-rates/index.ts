@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,6 +24,8 @@ serve(async (req) => {
   try {
     const { currentRates } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
+    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     
     if (!LOVABLE_API_KEY) {
       throw new Error('LOVABLE_API_KEY is not configured');
@@ -127,6 +130,30 @@ Important: Return ALL ${currentRates.length} items with updated rates. Use reali
         const trend = adjustment > 0.02 ? 'up' : adjustment < -0.02 ? 'down' : 'stable';
         return { ...rate, rate: newRate, trend };
       });
+    }
+
+    // Save rates to history
+    if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+      try {
+        const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+        const historyRecords = updatedRates.map(rate => ({
+          item_name: rate.material,
+          rate: rate.rate,
+          unit: rate.unit
+        }));
+        
+        const { error: historyError } = await supabase
+          .from('scrap_rate_history')
+          .insert(historyRecords);
+        
+        if (historyError) {
+          console.error('Failed to save rate history:', historyError);
+        } else {
+          console.log('Rate history saved successfully');
+        }
+      } catch (historyErr) {
+        console.error('Error saving history:', historyErr);
+      }
     }
 
     return new Response(JSON.stringify({ rates: updatedRates, updatedAt: new Date().toISOString() }), {

@@ -145,6 +145,30 @@ export type Database = {
         }
         Relationships: []
       }
+      scrap_rate_history: {
+        Row: {
+          id: string
+          item_name: string
+          rate: number
+          recorded_at: string
+          unit: string
+        }
+        Insert: {
+          id?: string
+          item_name: string
+          rate: number
+          recorded_at?: string
+          unit: string
+        }
+        Update: {
+          id?: string
+          item_name?: string
+          rate?: number
+          recorded_at?: string
+          unit?: string
+        }
+        Relationships: []
+      }
       upload_rate_limits: {
         Row: {
           created_at: string
