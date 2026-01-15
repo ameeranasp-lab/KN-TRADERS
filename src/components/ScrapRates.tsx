@@ -81,16 +81,16 @@ export default function ScrapRates() {
   };
 
   return (
-    <section className="py-16 bg-background">
+    <section className="py-10 md:py-16 bg-background">
       <div className="container mx-auto px-4">
         <motion.div 
-          className="text-center mb-12"
+          className="text-center mb-8 md:mb-12"
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
         >
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <h2 className="text-3xl font-bold">Today's Scrap Rates</h2>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 md:mb-4">
+            <h2 className="text-2xl sm:text-3xl font-bold">Today's Scrap Rates</h2>
             <motion.button
               onClick={updateRatesWithAI}
               disabled={isLoading}
@@ -106,10 +106,10 @@ export default function ScrapRates() {
               {isLoading ? 'Updating...' : 'AI Update'}
             </motion.button>
           </div>
-          <p className="text-muted-foreground mb-2">
-            Premium rates auto-updated with AI market analysis. Get the best value for your scrap materials.
+          <p className="text-sm sm:text-base text-muted-foreground mb-2 px-4">
+            Premium rates auto-updated with AI market analysis
           </p>
-          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-6">
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-4 md:mb-6">
             {isAutoUpdating && (
               <motion.span 
                 className="flex items-center gap-1 text-primary"
@@ -133,30 +133,32 @@ export default function ScrapRates() {
             </Badge>
           </div>
           
-          {/* Search and Filter */}
+          {/* Search and Filter - Mobile optimized */}
           <motion.div 
-            className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto mb-8"
+            className="flex flex-col gap-3 max-w-2xl mx-auto mb-6 md:mb-8"
             variants={fadeInUp}
           >
-            <div className="relative flex-1">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search materials..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 h-12 text-base"
               />
             </div>
-            <div className="flex flex-wrap gap-2 justify-center">
+            <div className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar snap-x snap-mandatory">
               {categories.map((category) => (
                 <motion.div 
                   key={category}
                   whileTap={{ scale: 0.95 }}
+                  className="snap-start shrink-0"
                 >
                   <Button
                     variant={selectedCategory === category ? "default" : "outline"}
                     size="sm"
                     onClick={() => setSelectedCategory(category)}
+                    className="h-10 px-4 whitespace-nowrap"
                   >
                     {category}
                   </Button>
@@ -166,9 +168,9 @@ export default function ScrapRates() {
           </motion.div>
         </motion.div>
 
-        {/* Rates Grid */}
+        {/* Rates Grid - Mobile optimized */}
         <motion.div 
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"
           variants={staggerChildren}
           initial="hidden"
           animate="visible"
@@ -182,14 +184,13 @@ export default function ScrapRates() {
                 initial="hidden"
                 animate="visible"
                 exit={{ opacity: 0, scale: 0.8 }}
-                whileHover={{ scale: 1.03, y: -5 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ delay: index * 0.02 }}
               >
                 <Card className="shadow-soft hover:shadow-medium transition-shadow group cursor-pointer h-full">
-                  <CardHeader className="pb-2">
+                  <CardHeader className="pb-2 p-3 md:p-6 md:pb-2">
                     <div className="flex items-center justify-between">
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="text-[10px] md:text-xs px-1.5 md:px-2">
                         {item.category}
                       </Badge>
                       <motion.div
@@ -199,13 +200,13 @@ export default function ScrapRates() {
                         {getTrendIcon(item.trend)}
                       </motion.div>
                     </div>
-                    <CardTitle className="text-lg">{item.material}</CardTitle>
+                    <CardTitle className="text-sm md:text-lg leading-tight">{item.material}</CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="flex items-end justify-between mb-2">
+                  <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
+                    <div className="flex items-end justify-between mb-1.5 md:mb-2">
                       <div>
                         <motion.div 
-                          className={`text-2xl font-bold ${getTrendColor(item.trend)}`}
+                          className={`text-lg md:text-2xl font-bold ${getTrendColor(item.trend)}`}
                           key={item.rate}
                           initial={{ scale: 1.1, opacity: 0.7 }}
                           animate={{ scale: 1, opacity: 1 }}
@@ -213,17 +214,17 @@ export default function ScrapRates() {
                         >
                           ₹{item.rate}
                         </motion.div>
-                        <div className="text-sm text-muted-foreground">per {item.unit}</div>
+                        <div className="text-xs md:text-sm text-muted-foreground">per {item.unit}</div>
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-[10px] md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2">
                       {item.description}
                     </p>
                     <motion.div whileTap={{ scale: 0.95 }}>
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                        className="w-full h-9 md:h-10 text-xs md:text-sm group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
                         onClick={() => handleSellNow(item)}
                       >
                         Sell Now
@@ -238,16 +239,16 @@ export default function ScrapRates() {
 
         {filteredRates.length === 0 && (
           <motion.div 
-            className="text-center py-12"
+            className="text-center py-8 md:py-12"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            <p className="text-muted-foreground">No materials found matching your search.</p>
+            <p className="text-muted-foreground text-sm md:text-base">No materials found matching your search.</p>
           </motion.div>
         )}
 
         {/* Rate History Chart */}
-        <div className="mt-12">
+        <div className="mt-8 md:mt-12">
           <RateHistoryChart 
             availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
           />

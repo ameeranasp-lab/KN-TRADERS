@@ -14,7 +14,7 @@ export default function HeroSection() {
   const navigate = useNavigate();
   
   return (
-    <section className="relative min-h-[600px] flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top">
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <motion.img 
@@ -29,32 +29,33 @@ export default function HeroSection() {
       </div>
       
       {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 text-center text-primary-foreground">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 text-center text-primary-foreground">
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
+          className="space-y-3 md:space-y-4"
         >
           <motion.img 
             src={logo} 
             alt="KN Traders Logo" 
-            className="h-24 md:h-32 w-auto mx-auto mb-4"
+            className="h-20 sm:h-24 md:h-32 w-auto mx-auto"
             variants={popIn}
           />
           <motion.h1 
-            className="text-4xl md:text-6xl font-bold mb-4 tracking-tight"
+            className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight"
             variants={fadeInUp}
           >
             KN TRADERS
           </motion.h1>
           <motion.p 
-            className="text-lg md:text-2xl mb-4 font-medium"
+            className="text-base sm:text-lg md:text-2xl font-medium"
             variants={fadeInUp}
           >
             Scrap Pickup Made Easy
           </motion.p>
           <motion.p 
-            className="text-base md:text-lg mb-8 opacity-90 max-w-2xl mx-auto"
+            className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
             variants={fadeInUp}
           >
             Professional scrap collection service at your doorstep. 
@@ -62,34 +63,36 @@ export default function HeroSection() {
           </motion.p>
           
           <motion.div 
-            className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-4 pb-6 md:mb-12 px-4"
             variants={fadeInUp}
           >
             <motion.div 
               whileTap={{ scale: 0.95 }}
               whileHover={{ scale: 1.05 }}
+              className="w-full sm:w-auto"
             >
               <Button 
                 variant="accent" 
-                size="xl" 
-                className="animate-glow"
+                size="lg" 
+                className="animate-glow w-full sm:w-auto text-base py-6 sm:py-4"
                 onClick={() => navigate('/booking')}
               >
-                <Calendar className="mr-2" />
+                <Calendar className="mr-2 h-5 w-5" />
                 Sell Scrap Now
               </Button>
             </motion.div>
             <motion.div 
               whileTap={{ scale: 0.95 }}
               whileHover={{ scale: 1.05 }}
+              className="w-full sm:w-auto"
             >
               <Button 
                 variant="outline" 
-                size="xl" 
-                className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20"
+                size="lg" 
+                className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 w-full sm:w-auto text-base py-6 sm:py-4"
                 onClick={() => navigate('/rates')}
               >
-                <Phone className="mr-2" />
+                <Phone className="mr-2 h-5 w-5" />
                 Check Rates
               </Button>
             </motion.div>
