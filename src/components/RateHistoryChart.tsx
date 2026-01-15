@@ -149,21 +149,21 @@ export default function RateHistoryChart({ availableMaterials }: RateHistoryChar
       transition={{ duration: 0.5 }}
     >
       <Card className="shadow-soft">
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-primary" />
+        <CardHeader className="pb-2 md:pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 md:gap-4">
+            <CardTitle className="flex items-center gap-2 text-base md:text-xl">
+              <BarChart3 className="w-4 h-4 md:w-5 md:h-5 text-primary" />
               Price Trends (Last 7 Days)
             </CardTitle>
-            <Badge variant="outline" className="text-xs w-fit">
+            <Badge variant="outline" className="text-[10px] md:text-xs w-fit">
               <TrendingUp className="w-3 h-3 mr-1" />
               Select up to 5 materials
             </Badge>
           </div>
         </CardHeader>
-        <CardContent>
-          {/* Material Selection */}
-          <div className="flex flex-wrap gap-2 mb-6">
+        <CardContent className="px-3 md:px-6">
+          {/* Material Selection - Horizontal scroll on mobile */}
+          <div className="flex gap-2 mb-4 md:mb-6 overflow-x-auto pb-2 hide-scrollbar snap-x snap-mandatory">
             {materialsWithHistory.map((material) => {
               const isSelected = selectedMaterials.includes(material);
               const colorIndex = selectedMaterials.indexOf(material);
@@ -174,7 +174,7 @@ export default function RateHistoryChart({ availableMaterials }: RateHistoryChar
                   variant={isSelected ? "default" : "outline"}
                   size="sm"
                   onClick={() => toggleMaterial(material)}
-                  className="text-xs"
+                  className="text-[10px] md:text-xs h-8 md:h-9 px-2 md:px-3 shrink-0 snap-start"
                   style={isSelected ? { backgroundColor: COLORS[colorIndex % COLORS.length] } : {}}
                 >
                   {material}
@@ -185,7 +185,7 @@ export default function RateHistoryChart({ availableMaterials }: RateHistoryChar
 
           {/* Trend Badges for selected materials */}
           {selectedMaterials.length > 0 && (
-            <div className="flex flex-wrap gap-3 mb-4">
+            <div className="flex flex-wrap gap-2 md:gap-3 mb-3 md:mb-4">
               {selectedMaterials.map((material, index) => {
                 const trend = calculateTrend(material);
                 const isPositive = trend.percentage >= 0;
@@ -194,7 +194,7 @@ export default function RateHistoryChart({ availableMaterials }: RateHistoryChar
                   <Badge
                     key={material}
                     variant="secondary"
-                    className="text-xs"
+                    className="text-[10px] md:text-xs"
                     style={{ borderLeftColor: COLORS[index % COLORS.length], borderLeftWidth: 3 }}
                   >
                     {material}: 
@@ -209,30 +209,32 @@ export default function RateHistoryChart({ availableMaterials }: RateHistoryChar
 
           {/* Chart */}
           {selectedMaterials.length > 0 ? (
-            <div className="h-80">
+            <div className="h-56 md:h-80 -ml-2 md:ml-0">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                <LineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
                   <XAxis 
                     dataKey="label" 
-                    tick={{ fontSize: 11 }} 
+                    tick={{ fontSize: 9 }} 
                     tickLine={false}
                     interval="preserveStartEnd"
                   />
                   <YAxis 
-                    tick={{ fontSize: 11 }} 
+                    tick={{ fontSize: 9 }} 
                     tickLine={false}
                     tickFormatter={(value) => `₹${value}`}
+                    width={45}
                   />
                   <Tooltip 
                     contentStyle={{ 
                       backgroundColor: 'hsl(var(--background))', 
                       border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
+                      borderRadius: '8px',
+                      fontSize: '12px'
                     }}
                     formatter={(value: number, name: string) => [`₹${value}`, name]}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: '10px' }} />
                   {selectedMaterials.map((material, index) => (
                     <Line
                       key={material}
@@ -240,16 +242,16 @@ export default function RateHistoryChart({ availableMaterials }: RateHistoryChar
                       dataKey={material}
                       stroke={COLORS[index % COLORS.length]}
                       strokeWidth={2}
-                      dot={{ r: 3 }}
-                      activeDot={{ r: 5 }}
+                      dot={{ r: 2 }}
+                      activeDot={{ r: 4 }}
                     />
                   ))}
                 </LineChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed rounded-lg">
-              <p>Select materials above to view price trends</p>
+            <div className="h-40 md:h-64 flex items-center justify-center text-muted-foreground border-2 border-dashed rounded-lg">
+              <p className="text-xs md:text-base text-center px-4">Select materials above to view price trends</p>
             </div>
           )}
         </CardContent>
