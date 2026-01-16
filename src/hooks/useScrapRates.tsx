@@ -94,8 +94,6 @@ export function useScrapRates() {
   }, []);
 
   const updateRatesWithAI = useCallback(async (silent = false) => {
-    if (isLoading) return;
-    
     if (silent) {
       setIsAutoUpdating(true);
     } else {
@@ -103,8 +101,12 @@ export function useScrapRates() {
     }
 
     try {
+      // Use a ref-like pattern to get current rates from localStorage or defaults
+      const cachedRates = localStorage.getItem(CACHE_KEY);
+      const currentRates = cachedRates ? JSON.parse(cachedRates) : defaultScrapRates;
+      
       const { data, error } = await supabase.functions.invoke('update-scrap-rates', {
-        body: { currentRates: rates }
+        body: { currentRates }
       });
 
       if (error) {
@@ -132,6 +134,7 @@ export function useScrapRates() {
             description: 'Premium rates refreshed'
           });
         }
+        console.log('Rates updated successfully:', updatedRates.length, 'items');
       }
     } catch (err) {
       console.error('Error updating rates:', err);
@@ -142,7 +145,7 @@ export function useScrapRates() {
       setIsLoading(false);
       setIsAutoUpdating(false);
     }
-  }, [rates, isLoading]);
+  }, []);
 
   const getTimeAgo = (date: Date): string => {
     const now = new Date();
