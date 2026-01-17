@@ -85,11 +85,41 @@ const handler = async (req: Request): Promise<Response> => {
     
     console.log('Processing booking notification (sanitized)');
 
-    // Initialize Supabase client to create action tokens
+    // Initialize Supabase client to create action tokens and generate signed URLs
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+
+    // Generate signed URLs for photos (bucket is now private)
+    let signedPhotoUrls: string[] = [];
+    if (booking.photo_urls && booking.photo_urls.length > 0) {
+      for (const url of booking.photo_urls) {
+        try {
+          // Extract path from URL if it's already a full URL
+          let path = url;
+          if (url.includes('/storage/v1/object/')) {
+            // Extract the path after the bucket name
+            const match = url.match(/\/storage\/v1\/object\/(?:public|sign)\/scrap-photos\/(.+?)(?:\?|$)/);
+            if (match) {
+              path = match[1];
+            }
+          }
+          
+          const { data: signedData, error: signError } = await supabase.storage
+            .from('scrap-photos')
+            .createSignedUrl(path, 86400); // 24 hours for email
+          
+          if (!signError && signedData) {
+            signedPhotoUrls.push(signedData.signedUrl);
+          } else {
+            console.error('Failed to sign URL:', signError);
+          }
+        } catch (e) {
+          console.error('Error processing photo URL:', e);
+        }
+      }
+    }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     let acceptUrl = '';
@@ -182,10 +212,10 @@ const handler = async (req: Request): Promise<Response> => {
           </tbody>
         </table>
         
-        ${booking.photo_urls && booking.photo_urls.length > 0 ? `
+        ${signedPhotoUrls.length > 0 ? `
           <h2>Scrap Item Photos</h2>
           <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0;">
-            ${booking.photo_urls.map(url => `
+            ${signedPhotoUrls.map(url => `
               <img src="${url}" alt="Scrap item" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd;" />
             `).join('')}
           </div>
