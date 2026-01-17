@@ -77,14 +77,26 @@ Important: Return ALL ${currentRates.length} items with updated rates. Use reali
       console.error('AI Gateway error:', response.status, errorText);
       
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again later.' }), {
-          status: 429,
+        // Return current rates when rate limited
+        console.log('Rate limited, returning current rates');
+        return new Response(JSON.stringify({ 
+          rates: currentRates, 
+          updatedAt: new Date().toISOString(),
+          rateLimited: true 
+        }), {
+          status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
       if (response.status === 402) {
-        return new Response(JSON.stringify({ error: 'AI credits exhausted. Please add funds.' }), {
-          status: 402,
+        // Return current rates with no changes when credits exhausted
+        console.log('AI credits exhausted, returning current rates');
+        return new Response(JSON.stringify({ 
+          rates: currentRates, 
+          updatedAt: new Date().toISOString(),
+          creditsExhausted: true 
+        }), {
+          status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
