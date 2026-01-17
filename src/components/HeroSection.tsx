@@ -14,16 +14,17 @@ export default function HeroSection() {
   const navigate = useNavigate();
   
   return (
-    <section className="relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top">
+    <section className="relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top" aria-label="Sell Scrap Online - KN Traders Hero">
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <motion.img 
           src={heroImage} 
-          alt="Professional scrap collection service"
+          alt="Sell scrap online - Professional scrap collection service in Kerala with free doorstep pickup"
           className="w-full h-full object-cover"
           initial={{ scale: 1.1 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
+          loading="eager"
         />
         <div className="absolute inset-0 hero-gradient opacity-90" />
       </div>
@@ -46,20 +47,20 @@ export default function HeroSection() {
             className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight"
             variants={fadeInUp}
           >
-            KN TRADERS
+            Sell Scrap Online at Best Rates
           </motion.h1>
           <motion.p 
             className="text-base sm:text-lg md:text-2xl font-medium"
             variants={fadeInUp}
           >
-            Scrap Pickup Made Easy
+            KN TRADERS - Kerala's #1 Scrap Buyer
           </motion.p>
           <motion.p 
             className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
             variants={fadeInUp}
           >
-            Professional scrap collection service at your doorstep. 
-            Best rates guaranteed for all types of recyclable materials.
+            Get <strong>₹750/kg for Copper</strong>, <strong>₹150/kg for Aluminium</strong>. 
+            FREE doorstep pickup in Pattambi & Palakkad. Instant payment. Book now!
           </motion.p>
           
           <motion.div 
