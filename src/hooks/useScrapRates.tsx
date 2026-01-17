@@ -47,7 +47,7 @@ const defaultScrapRates: ScrapRate[] = [
 
 const CACHE_KEY = 'ai_scrap_rates';
 const CACHE_TIME_KEY = 'ai_scrap_rates_updated';
-const AUTO_UPDATE_INTERVAL = 1 * 60 * 1000; // 1 minute
+const AUTO_UPDATE_INTERVAL = 30 * 60 * 1000; // 30 minutes
 
 export function useScrapRates() {
   const [rates, setRates] = useState<ScrapRate[]>(defaultScrapRates);
