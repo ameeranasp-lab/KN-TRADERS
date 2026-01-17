@@ -129,7 +129,8 @@ export function useScrapRates() {
         localStorage.setItem(CACHE_KEY, JSON.stringify(updatedRates));
         localStorage.setItem(CACHE_TIME_KEY, now.toISOString());
         
-        if (!silent) {
+        // Only show success toast if rates were actually updated by AI
+        if (!silent && !data.creditsExhausted && !data.rateLimited) {
           toast.success('Rates updated with AI market analysis!', {
             description: 'Premium rates refreshed'
           });
