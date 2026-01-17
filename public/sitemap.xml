@@ -2,45 +2,64 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Homepage - Sell Scrap Online -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/</loc>
-    <lastmod>2026-01-10</lastmod>
+    <lastmod>2026-01-17</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://sell-your-scrap.lovable.app/kn-traders-logo.png</image:loc>
-      <image:title>KN Traders Logo</image:title>
-      <image:caption>KN Traders - Best Scrap Buyers in Kerala</image:caption>
+      <image:title>KN Traders - Sell Scrap Online Kerala</image:title>
+      <image:caption>KN Traders - Best scrap buyers in Kerala. Sell copper, aluminium, iron at best rates.</image:caption>
     </image:image>
   </url>
+  
+  <!-- Live Scrap Rates Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/rates</loc>
-    <lastmod>2026-01-10</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-01-17</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.95</priority>
   </url>
+  
+  <!-- Book Scrap Pickup Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/book</loc>
-    <lastmod>2026-01-10</lastmod>
+    <lastmod>2026-01-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
   </url>
+  
+  <!-- About Us Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/about</loc>
-    <lastmod>2026-01-10</lastmod>
+    <lastmod>2026-01-17</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
+  
+  <!-- Contact Us Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/contact</loc>
-    <lastmod>2026-01-10</lastmod>
+    <lastmod>2026-01-17</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
+  
+  <!-- Order History / Track Order Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/order-history</loc>
-    <lastmod>2026-01-10</lastmod>
+    <lastmod>2026-01-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+  </url>
+  
+  <!-- Booking Confirmation Page -->
+  <url>
+    <loc>https://sell-your-scrap.lovable.app/booking/confirmation</loc>
+    <lastmod>2026-01-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
   </url>
 </urlset>

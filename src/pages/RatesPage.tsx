@@ -43,10 +43,10 @@ export default function RatesPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   useDocumentMeta({
-    title: "Current Scrap Rates - Metal, Copper, Aluminium Prices | KN Traders",
-    description: "Check today's live scrap prices for copper, aluminium, brass, steel, iron, paper, plastic, and electronics. Real-time AI-updated rates from KN Traders, Pattambi.",
-    keywords: "scrap rates today, copper price per kg, aluminium scrap rate, brass price kerala, steel scrap rate",
-    canonicalUrl: "https://kntraders.lovable.app/rates"
+    title: "Today's Scrap Rates in Kerala | Copper ₹750/kg, Aluminium ₹150/kg | Live Prices",
+    description: "Live scrap rates today: Copper ₹750/kg, Aluminium ₹150/kg, Brass ₹450/kg, Iron ₹35/kg. Check real-time scrap prices in Pattambi, Palakkad. Updated every 30 minutes. Best rates guaranteed!",
+    keywords: "scrap rate today kerala, copper price per kg today, aluminium scrap rate kerala, brass price today, iron scrap rate, newspaper rate per kg, raddi rate today, e-waste price, steel scrap price, metal scrap rates palakkad",
+    canonicalUrl: "https://sell-your-scrap.lovable.app/rates"
   });
 
   const { rates, isLoading, isAutoUpdating, lastUpdated, updateRatesWithAI, getTimeAgo } = useScrapRates();

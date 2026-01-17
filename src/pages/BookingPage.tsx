@@ -35,10 +35,10 @@ export default function BookingPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   useDocumentMeta({
-    title: "Book Free Scrap Pickup - Doorstep Collection | KN Traders",
-    description: "Schedule a free doorstep scrap pickup in Pattambi and Palakkad. Easy online booking, transparent pricing, instant confirmation. Best rates guaranteed.",
-    keywords: "book scrap pickup, free scrap collection, doorstep pickup kerala, schedule scrap pickup pattambi",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/booking"
+    title: "Book Free Scrap Pickup Online | Doorstep Collection Kerala | Same Day Service",
+    description: "Book FREE doorstep scrap pickup in 2 minutes! Sell copper, aluminium, iron, paper, e-waste from home. Same-day collection in Pattambi & Palakkad. Instant payment. No minimum order!",
+    keywords: "book scrap pickup online, free scrap collection near me, doorstep raddi pickup, kabadiwala home pickup, sell scrap from home, same day scrap pickup kerala, instant scrap payment",
+    canonicalUrl: "https://sell-your-scrap.lovable.app/book"
   });
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);

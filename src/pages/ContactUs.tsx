@@ -16,10 +16,10 @@ export default function ContactUs() {
   const navigate = useNavigate();
 
   useDocumentMeta({
-    title: "Contact KN Traders - Scrap Dealers in Pattambi, Palakkad",
-    description: "Get in touch with KN Traders for scrap pickup inquiries. Call +91 9497871067 or visit us in Pattambi, Palakkad, Kerala. Quick response guaranteed.",
-    keywords: "contact kn traders, scrap dealer phone number, pattambi scrap buyer contact, palakkad recycling center",
-    canonicalUrl: "https://kntraders.lovable.app/contact"
+    title: "Contact KN Traders | Call +91 9497871067 | Scrap Pickup Pattambi",
+    description: "Contact KN Traders for scrap pickup: Call +91 9497871067 or WhatsApp. Located in Pattambi, Palakkad, Kerala. Open 7 days, 10AM-10PM. Free pickup within 5km!",
+    keywords: "kn traders phone number, scrap dealer contact pattambi, scrap buyer whatsapp number, kabadiwala near me contact, palakkad scrap collector phone",
+    canonicalUrl: "https://sell-your-scrap.lovable.app/contact"
   });
   const [formData, setFormData] = useState({
     name: '',
