@@ -115,12 +115,18 @@ const handler = async (req: Request): Promise<Response> => {
         continue;
       }
 
-      // Get public URL
-      const { data: urlData } = supabase.storage
+      // Get signed URL (bucket is now private for security)
+      const { data: urlData, error: signError } = await supabase.storage
         .from("scrap-photos")
-        .getPublicUrl(data.path);
+        .createSignedUrl(data.path, 7200); // 2 hours validity
 
-      uploadedUrls.push(urlData.publicUrl);
+      if (signError || !urlData) {
+        console.error(`Failed to create signed URL for ${file.name}:`, signError);
+        errors.push(`${file.name}: Failed to create access URL`);
+        continue;
+      }
+
+      uploadedUrls.push(urlData.signedUrl);
       console.log(`Successfully uploaded: ${fileName}`);
 
       // Record upload for rate limiting

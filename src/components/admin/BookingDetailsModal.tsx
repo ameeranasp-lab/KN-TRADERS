@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Phone, Mail, MapPin, Calendar, Package, IndianRupee } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
@@ -39,6 +39,51 @@ interface BookingDetailsModalProps {
 export default function BookingDetailsModal({ booking, open, onClose, onUpdate }: BookingDetailsModalProps) {
   const [status, setStatus] = useState(booking?.status || 'pending');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [signedPhotoUrls, setSignedPhotoUrls] = useState<string[]>([]);
+  const [loadingPhotos, setLoadingPhotos] = useState(false);
+
+  // Generate signed URLs for photos (bucket is now private for security)
+  useEffect(() => {
+    const fetchSignedUrls = async () => {
+      if (!booking?.photo_urls || !Array.isArray(booking.photo_urls) || booking.photo_urls.length === 0) {
+        setSignedPhotoUrls([]);
+        return;
+      }
+
+      setLoadingPhotos(true);
+      const urls: string[] = [];
+
+      for (const url of booking.photo_urls) {
+        try {
+          // Extract path from URL
+          let path = url;
+          if (typeof url === 'string' && url.includes('/storage/v1/object/')) {
+            const match = url.match(/\/storage\/v1\/object\/(?:public|sign)\/scrap-photos\/(.+?)(?:\?|$)/);
+            if (match) {
+              path = decodeURIComponent(match[1]);
+            }
+          }
+
+          const { data, error } = await supabase.storage
+            .from('scrap-photos')
+            .createSignedUrl(path, 3600); // 1 hour validity
+
+          if (!error && data) {
+            urls.push(data.signedUrl);
+          }
+        } catch (e) {
+          console.error('Error generating signed URL:', e);
+        }
+      }
+
+      setSignedPhotoUrls(urls);
+      setLoadingPhotos(false);
+    };
+
+    if (open && booking) {
+      fetchSignedUrls();
+    }
+  }, [booking, open]);
 
   if (!booking) return null;
 
@@ -205,23 +250,29 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
               <Separator />
               <div>
                 <h3 className="font-semibold mb-3">Scrap Item Photos</h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {booking.photo_urls.map((url: string, index: number) => (
-                    <a 
-                      key={index} 
-                      href={url} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-lg border hover:border-primary transition-colors"
-                    >
-                      <img
-                        src={url}
-                        alt={`Scrap item ${index + 1}`}
-                        className="w-full h-32 object-cover"
-                      />
-                    </a>
-                  ))}
-                </div>
+                {loadingPhotos ? (
+                  <p className="text-muted-foreground">Loading photos...</p>
+                ) : signedPhotoUrls.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    {signedPhotoUrls.map((url: string, index: number) => (
+                      <a 
+                        key={index} 
+                        href={url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="block overflow-hidden rounded-lg border hover:border-primary transition-colors"
+                      >
+                        <img
+                          src={url}
+                          alt={`Scrap item ${index + 1}`}
+                          className="w-full h-32 object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground">Unable to load photos</p>
+                )}
               </div>
             </>
           )}
