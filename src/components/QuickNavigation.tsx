@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Calendar, TrendingUp, Phone, Clock, Building2 } from "lucide-react";
+import { Calendar, TrendingUp, Phone, Clock, Building2, FileText } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
@@ -27,6 +27,9 @@ export default function QuickNavigation() {
         break;
       case 'about':
         navigate('/about');
+        break;
+      case 'blog':
+        navigate('/blog');
         break;
       default:
         break;
@@ -68,6 +71,13 @@ export default function QuickNavigation() {
       description: "Learn about KN Traders",
       variant: "card" as const,
       action: "about"
+    },
+    {
+      icon: FileText,
+      title: "Tips & Blog",
+      description: "Scrap selling guides",
+      variant: "card" as const,
+      action: "blog"
     }
   ];
 
