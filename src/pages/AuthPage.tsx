@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { ArrowLeft, LogIn, UserPlus } from 'lucide-react';
-import logo from '@/assets/kn-traders-logo.png';
+import logo from '@/assets/kn-traders-logo-new.png';
 
 export default function AuthPage() {
   const navigate = useNavigate();
