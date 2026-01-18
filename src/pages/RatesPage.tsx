@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, Bell, RefreshCw, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import logo from "@/assets/kn-traders-logo.png";
+import logo from "@/assets/kn-traders-logo-new.png";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrapRates } from "@/hooks/useScrapRates";
