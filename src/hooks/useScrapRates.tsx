@@ -39,7 +39,7 @@ const defaultScrapRates: ScrapRate[] = [
   { id: "18", category: "Plastic", material: "HDPE", rate: 35, unit: "kg", trend: "up", description: "Drums, pipes, containers" },
   { id: "19", category: "Plastic", material: "PVC", rate: 25, unit: "kg", trend: "up", description: "Pipes, cables, profiles" },
   // Electronics - Premium Top Quality Rates
-  { id: "20", category: "Electronics", material: "Mobile Phones", rate: 250, unit: "piece", trend: "up", description: "Old smartphones, tablets" },
+  { id: "20", category: "Electronics", material: "Mobile Phones", rate: 599, unit: "piece", trend: "up", description: "Old smartphones, tablets" },
   { id: "21", category: "Electronics", material: "Laptops", rate: 1200, unit: "piece", trend: "up", description: "Old laptops, notebooks" },
   { id: "22", category: "Electronics", material: "Computer Scrap", rate: 65, unit: "kg", trend: "up", description: "CPUs, monitors, keyboards" },
   { id: "23", category: "Electronics", material: "PCB Boards", rate: 180, unit: "kg", trend: "up", description: "Circuit boards, motherboards" },
