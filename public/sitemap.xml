@@ -5,7 +5,7 @@
   <!-- Homepage - Sell Scrap Online -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -18,7 +18,7 @@
   <!-- Live Scrap Rates Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/rates</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -26,7 +26,7 @@
   <!-- Book Scrap Pickup Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/book</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -34,7 +34,7 @@
   <!-- About Us Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/about</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -42,7 +42,7 @@
   <!-- Contact Us Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/contact</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -50,7 +50,7 @@
   <!-- Order History / Track Order Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/order-history</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -58,7 +58,7 @@
   <!-- Booking Confirmation Page -->
   <url>
     <loc>https://sell-your-scrap.lovable.app/booking/confirmation</loc>
-    <lastmod>2026-01-17</lastmod>
+    <lastmod>2026-01-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
