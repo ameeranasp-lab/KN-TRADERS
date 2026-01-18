@@ -37,7 +37,7 @@ export const scrapRates = {
   },
   // Electronics rates (per piece/kg)
   Electronics: {
-    "Mobile Phones": 150,
+    "Mobile Phones": 599,
     Laptops: 800,
     "Computer Scrap": 40,
     "PCB Boards": 120,
