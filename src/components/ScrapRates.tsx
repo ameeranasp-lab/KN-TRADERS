@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, TrendingUp, TrendingDown, Minus, Sparkles, RefreshCw } from "lucide-react";
+import { Search, TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -41,7 +41,7 @@ export default function ScrapRates() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const navigate = useNavigate();
   
-  const { rates, isLoading, isAutoUpdating, lastUpdated, updateRatesWithAI, getTimeAgo } = useScrapRates();
+  const { rates } = useScrapRates();
 
   const handleSellNow = (item: typeof rates[0]) => {
     navigate("/booking", { 
@@ -81,8 +81,10 @@ export default function ScrapRates() {
   };
 
   return (
-    <section className="py-10 md:py-16 bg-background">
-      <div className="container mx-auto px-4">
+    <section className="relative py-10 md:py-16 overflow-hidden bg-background">
+      {/* Cinematic background aurora */}
+      <div className="aurora-bg" aria-hidden />
+      <div className="container mx-auto px-4 relative">
         <motion.div 
           className="text-center mb-8 md:mb-12"
           initial="hidden"
@@ -90,46 +92,15 @@ export default function ScrapRates() {
           variants={fadeInUp}
         >
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 md:mb-4">
-            <h2 className="text-2xl sm:text-3xl font-bold">Today's Scrap Rates</h2>
-            <motion.button
-              onClick={updateRatesWithAI}
-              disabled={isLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full bg-gradient-to-r from-primary/10 to-primary/20 text-primary hover:from-primary/20 hover:to-primary/30 transition-all disabled:opacity-50"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {isLoading ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
-              ) : (
-                <Sparkles className="w-4 h-4" />
-              )}
-              {isLoading ? 'Updating...' : 'AI Update'}
-            </motion.button>
+            <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Today's Scrap Rates</h2>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground mb-2 px-4">
-            Premium rates auto-updated with AI market analysis
+            Fixed, transparent prices — same on every screen
           </p>
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-4 md:mb-6">
-            {isAutoUpdating && (
-              <motion.span 
-                className="flex items-center gap-1 text-primary"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <RefreshCw className="w-3 h-3 animate-spin" />
-                Auto-updating...
-              </motion.span>
-            )}
-            {lastUpdated && !isAutoUpdating && (
-              <span>Last AI update: {getTimeAgo(lastUpdated)}</span>
-            )}
-            <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
-              <motion.span
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"
-              />
-              Live
+            <Badge variant="secondary" className="text-xs bg-success/10 text-success border border-success/20">
+              <ShieldCheck className="w-3 h-3 mr-1" />
+              Fixed Price Guarantee
             </Badge>
           </div>
           

@@ -27,6 +27,7 @@ export default function HeroSection() {
           loading="eager"
         />
         <div className="absolute inset-0 hero-gradient opacity-90" />
+        <div className="aurora-bg" aria-hidden />
       </div>
       
       {/* Content */}
@@ -40,11 +41,11 @@ export default function HeroSection() {
           <motion.img 
             src={logo} 
             alt="KN Traders Logo" 
-            className="h-20 sm:h-24 md:h-32 w-auto mx-auto"
+            className="h-20 sm:h-24 md:h-32 w-auto mx-auto float-y drop-shadow-2xl"
             variants={popIn}
           />
           <motion.h1 
-            className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight"
+            className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight reveal-mask"
             variants={fadeInUp}
           >
             Sell Scrap Online at Best Rates

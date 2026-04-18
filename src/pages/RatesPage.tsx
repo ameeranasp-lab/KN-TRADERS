@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, Bell, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -49,7 +49,7 @@ export default function RatesPage() {
     canonicalUrl: "https://sell-your-scrap.lovable.app/rates"
   });
 
-  const { rates, isLoading, isAutoUpdating, lastUpdated, updateRatesWithAI, getTimeAgo } = useScrapRates();
+  const { rates } = useScrapRates();
 
   const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
 
@@ -114,27 +114,9 @@ export default function RatesPage() {
                 transition={{ delay: 0.3 }}
               >
                 <h1 className="text-2xl font-bold text-orange-800">KN TRADERS</h1>
-                <p className="text-sm text-orange-600">AI-Powered Live Rates</p>
+                <p className="text-sm text-orange-600">Fixed Transparent Rates</p>
               </motion.div>
             </div>
-            <motion.div 
-              whileTap={{ scale: 0.95 }}
-              whileHover={{ scale: 1.05 }}
-            >
-              <Button 
-                variant="outline" 
-                onClick={updateRatesWithAI}
-                disabled={isLoading}
-                className="border-orange-400 text-orange-600 hover:bg-orange-50"
-              >
-                {isLoading ? (
-                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <Sparkles className="w-4 h-4 mr-2" />
-                )}
-                {isLoading ? 'Updating...' : 'AI Update'}
-              </Button>
-            </motion.div>
           </div>
         </div>
       </motion.header>
@@ -148,30 +130,11 @@ export default function RatesPage() {
             animate="visible"
           >
             <h2 className="text-3xl font-bold text-orange-800 mb-4">Current Scrap Rates</h2>
-            <p className="text-orange-700">Premium AI-powered real-time prices for all scrap materials</p>
+            <p className="text-orange-700">Fixed, transparent prices — same on every screen.</p>
             <div className="flex items-center justify-center gap-3 mt-3">
-              {isAutoUpdating && (
-                <motion.span 
-                  className="flex items-center gap-1 text-orange-600 text-sm"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                >
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                  Auto-updating...
-                </motion.span>
-              )}
-              {lastUpdated && !isAutoUpdating && (
-                <span className="text-sm text-orange-600">
-                  Last AI update: {getTimeAgo(lastUpdated)}
-                </span>
-              )}
-              <Badge className="bg-green-500 text-white">
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                  className="w-1.5 h-1.5 bg-white rounded-full mr-1.5"
-                />
-                Live Updates
+              <Badge className="bg-success text-success-foreground">
+                <ShieldCheck className="w-3 h-3 mr-1" />
+                Fixed Price Guarantee
               </Badge>
             </div>
           </motion.div>
@@ -275,11 +238,9 @@ export default function RatesPage() {
                         </div>
                         <p className="text-sm text-orange-700/80">{rate.description}</p>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-500">
-                            {rate.lastUpdated || (lastUpdated ? getTimeAgo(lastUpdated) : 'Recently')}
-                          </span>
-                          <span className={`font-medium ${getTrendColor(rate.trend)}`}>
-                            {rate.trend === "up" ? "↗ Rising" : rate.trend === "down" ? "↘ Falling" : "→ Stable"}
+                          <span className="text-gray-500">Fixed price</span>
+                          <span className="font-medium text-success">
+                            ✓ Guaranteed
                           </span>
                         </div>
                       </div>
@@ -324,11 +285,11 @@ export default function RatesPage() {
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  <Sparkles className="w-8 h-8 mx-auto mb-3 text-orange-500" />
+                  <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-success" />
                 </motion.div>
-                <h3 className="font-semibold text-orange-800 mb-2">AI-Powered Premium Rates</h3>
+                <h3 className="font-semibold text-orange-800 mb-2">Fixed Price Guarantee</h3>
                 <p className="text-sm text-orange-600">
-                  Rates are automatically updated every 5 minutes using AI market analysis. You're always getting the best prices!
+                  These rates are the same on every page — homepage, rates page, and at booking. No surprises, no fluctuations.
                 </p>
               </CardContent>
             </Card>
