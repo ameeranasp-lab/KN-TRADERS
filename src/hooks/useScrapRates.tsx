@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 export interface ScrapRate {
   id: string;
@@ -48,16 +48,30 @@ export const FIXED_SCRAP_RATES: ScrapRate[] = [
 
 export function useScrapRates() {
   const [rates] = useState<ScrapRate[]>(FIXED_SCRAP_RATES);
+  const [isLoading] = useState(false);
+  const [isAutoUpdating] = useState(false);
+  const [lastUpdated] = useState<Date | null>(null);
 
-  const noop = () => {};
-  const getTimeAgo = (_date: Date): string => 'Fixed rate';
+  // Clear any stale cached rates from previous AI-driven version (one-time cleanup)
+  useEffect(() => {
+    try {
+      localStorage.removeItem('ai_scrap_rates');
+      localStorage.removeItem('ai_scrap_rates_updated');
+    } catch {}
+  }, []);
+
+  const updateRatesWithAI = useCallback(() => {
+    // Rates are fixed — no-op
+  }, []);
+
+  const getTimeAgo = useCallback((_date: Date): string => 'Fixed rate', []);
 
   return {
     rates,
-    isLoading: false,
-    isAutoUpdating: false,
-    lastUpdated: null as Date | null,
-    updateRatesWithAI: noop,
+    isLoading,
+    isAutoUpdating,
+    lastUpdated,
+    updateRatesWithAI,
     getTimeAgo,
     defaultRates: FIXED_SCRAP_RATES
   };
