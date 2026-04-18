@@ -43,8 +43,8 @@ export default function RatesPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   useDocumentMeta({
-    title: "Today's Scrap Rates in Kerala | Copper ₹750/kg, Aluminium ₹150/kg | Live Prices",
-    description: "Live scrap rates today: Copper ₹750/kg, Aluminium ₹150/kg, Brass ₹450/kg, Iron ₹35/kg. Check real-time scrap prices in Pattambi, Palakkad. Updated every 30 minutes. Best rates guaranteed!",
+    title: "Today's Scrap Rates in Kerala | Copper ₹600/kg, Aluminium ₹140/kg | Fixed Prices",
+    description: "Fixed scrap rates: Copper ₹600/kg, Aluminium ₹140/kg, Brass ₹380/kg, Iron ₹28/kg. Transparent scrap prices in Pattambi, Palakkad. Same price guaranteed across all screens!",
     keywords: "scrap rate today kerala, copper price per kg today, aluminium scrap rate kerala, brass price today, iron scrap rate, newspaper rate per kg, raddi rate today, e-waste price, steel scrap price, metal scrap rates palakkad",
     canonicalUrl: "https://sell-your-scrap.lovable.app/rates"
   });

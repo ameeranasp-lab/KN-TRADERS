@@ -59,7 +59,7 @@ export default function HeroSection() {
             className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
             variants={fadeInUp}
           >
-            Get <strong>₹750/kg for Copper</strong>, <strong>₹150/kg for Aluminium</strong>. 
+            Get <strong>₹600/kg for Copper</strong>, <strong>₹140/kg for Aluminium</strong>. 
             FREE doorstep pickup in Pattambi & Palakkad. Instant payment. Book now!
           </motion.p>
           
