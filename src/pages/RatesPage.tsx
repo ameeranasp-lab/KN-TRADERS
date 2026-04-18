@@ -285,11 +285,11 @@ export default function RatesPage() {
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  <Sparkles className="w-8 h-8 mx-auto mb-3 text-orange-500" />
+                  <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-success" />
                 </motion.div>
-                <h3 className="font-semibold text-orange-800 mb-2">AI-Powered Premium Rates</h3>
+                <h3 className="font-semibold text-orange-800 mb-2">Fixed Price Guarantee</h3>
                 <p className="text-sm text-orange-600">
-                  Rates are automatically updated every 5 minutes using AI market analysis. You're always getting the best prices!
+                  These rates are the same on every page — homepage, rates page, and at booking. No surprises, no fluctuations.
                 </p>
               </CardContent>
             </Card>
