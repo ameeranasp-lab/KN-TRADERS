@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, Bell, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
