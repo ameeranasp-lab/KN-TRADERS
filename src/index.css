@@ -294,4 +294,33 @@ All colors MUST be HSL.
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+
+  /* Static aurora fallback — calm tint instead of blurred blobs */
+  .aurora-bg {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary) / 0.06) 0%,
+      hsl(var(--primary-glow) / 0.04) 50%,
+      hsl(var(--accent) / 0.03) 100%
+    );
+    filter: none;
+  }
+
+  /* Solid readable fallback for animated gradient text */
+  .gradient-text {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: hsl(var(--primary));
+  }
+
+  /* Remove shimmer overlay entirely */
+  .shimmer::after {
+    display: none;
+  }
+
+  /* Subtle static shadow instead of pulsing glow */
+  .animate-glow {
+    box-shadow: 0 0 12px hsl(var(--primary-glow) / 0.15);
+  }
 }
