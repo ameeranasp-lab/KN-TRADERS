@@ -68,7 +68,7 @@ const Index = () => {
               className="text-center"
               variants={fadeInUp}
             >
-              <h3 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Business Hours</h3>
+              <h2 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Business Hours</h2>
               <div className="space-y-2">
                 <motion.div 
                   className="flex items-center justify-center gap-2 md:gap-3"
