@@ -100,6 +100,7 @@ const Index = () => {
                     size="icon" 
                     className="text-primary-foreground hover:bg-primary-foreground/20 h-11 w-11"
                     onClick={() => window.open('https://www.facebook.com/kn.traders.2025?mibextid=ZbWKwL', '_blank')}
+                    aria-label="Follow KN Traders on Facebook"
                   >
                     <Facebook className="w-5 h-5" />
                   </Button>
