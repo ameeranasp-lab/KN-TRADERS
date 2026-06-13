@@ -129,6 +129,15 @@ const handler = async (req: Request): Promise<Response> => {
         continue;
       }
 
+      // Verify the file is actually an image by checking magic bytes
+      // (Content-Type header alone is spoofable)
+      const isRealImage = await verifyImageMagicBytes(file);
+      if (!isRealImage) {
+        errors.push(`${file.name}: File contents do not match a supported image format.`);
+        console.log(`Rejected file ${file.name}: magic byte mismatch`);
+        continue;
+      }
+
       // Generate unique filename with session prefix for organization
       const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const fileName = `${sessionId}/${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
