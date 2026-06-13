@@ -52,19 +52,20 @@ export default function BlogPage() {
               size="icon"
               onClick={() => navigate('/')}
               className="text-primary-foreground hover:bg-primary-foreground/20"
+              aria-label="Go back to home"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <Link to="/" className="flex items-center gap-2">
-              <img src={logo} alt="KN Traders" className="h-10 w-auto" />
+            <Link to="/" className="flex items-center gap-2" aria-label="KN Traders home">
+              <img src={logo} alt="KN Traders - Scrap Buyers in Kerala" className="h-10 w-auto" />
               <div>
-                <h1 className="text-lg font-bold">KN TRADERS</h1>
+                <span className="text-lg font-bold block">KN TRADERS</span>
                 <p className="text-xs opacity-90">Scrap Selling Tips</p>
               </div>
             </Link>
           </div>
           <Button 
-            onClick={() => navigate('/book')}
+            onClick={() => navigate('/booking')}
             className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
           >
             Sell Scrap
