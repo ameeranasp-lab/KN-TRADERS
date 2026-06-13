@@ -15,13 +15,14 @@ export default function BookingHeader() {
             size="icon" 
             onClick={() => navigate('/')}
             className="text-primary-foreground hover:bg-primary-foreground/20"
+            aria-label="Go back to home"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <img src={logo} alt="KN Traders Logo" className="h-12 w-auto" />
+          <img src={logo} alt="KN Traders - Scrap Buyers in Kerala" className="h-12 w-auto" />
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold leading-tight">KN TRADERS</h1>
-            <p className="text-sm opacity-90 leading-normal">Book Your Scrap Pickup</p>
+            <h1 className="text-2xl font-bold leading-tight">Book a Scrap Pickup</h1>
+            <p className="text-sm opacity-90 leading-normal">KN Traders — Pattambi, Kerala</p>
           </div>
         </div>
       </div>
