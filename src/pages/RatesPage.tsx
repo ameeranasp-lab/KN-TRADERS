@@ -96,13 +96,14 @@ export default function RatesPage() {
                   size="icon" 
                   onClick={() => navigate('/')}
                   className="text-orange-600 hover:bg-orange-100"
+                  aria-label="Go back to home"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </Button>
               </motion.div>
               <motion.img 
                 src={logo} 
-                alt="KN Traders Logo" 
+                alt="KN Traders - Scrap Buyers in Kerala" 
                 className="h-12 w-auto"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}

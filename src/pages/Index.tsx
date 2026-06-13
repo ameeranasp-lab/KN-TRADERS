@@ -10,18 +10,20 @@ import { fadeInUp, staggerContainer, mobileViewport, popIn } from "@/hooks/useMo
 
 const Index = () => {
   useDocumentMeta({
-    title: "Sell Scrap Online in Kerala | Best Scrap Rates Today | KN Traders Pattambi",
-    description: "Sell your scrap at best rates in Pattambi & Palakkad, Kerala. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Book pickup now! ₹750/kg copper, instant payment.",
-    keywords: "sell scrap online kerala, scrap buyer near me pattambi, copper scrap rate today, aluminium scrap price per kg, free scrap pickup palakkad, kabadiwala online, raddi dealer kerala, e-waste recycling kerala, scrap collection service, best scrap rates today, sell old newspaper, iron scrap buyer, brass scrap dealer",
+    title: "Sell Scrap Online in Kerala | KN Traders Pattambi",
+    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
+    keywords: "sell scrap online kerala, scrap buyer near me pattambi, copper scrap rate today, aluminium scrap price per kg, free scrap pickup palakkad, kabadiwala online, e-waste recycling kerala",
     canonicalUrl: "https://sell-your-scrap.lovable.app/"
   });
 
   return (
     <div className="min-h-screen">
-      {/* Main Content */}
-      <HeroSection />
-      <QuickNavigation />
-      <ScrapRates />
+      <main>
+        {/* Main Content */}
+        <HeroSection />
+        <QuickNavigation />
+        <ScrapRates />
+      </main>
       
       {/* Contact Section */}
       <section className="py-8 md:py-16 bg-primary text-primary-foreground">
@@ -37,7 +39,7 @@ const Index = () => {
               className="text-center"
               variants={fadeInUp}
             >
-              <h3 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Get In Touch</h3>
+              <h2 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Get In Touch</h2>
               <div className="space-y-2 md:space-y-3">
                 <motion.a 
                   href="tel:+919497871067" 
@@ -66,7 +68,7 @@ const Index = () => {
               className="text-center"
               variants={fadeInUp}
             >
-              <h3 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Business Hours</h3>
+              <h2 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Business Hours</h2>
               <div className="space-y-2">
                 <motion.div 
                   className="flex items-center justify-center gap-2 md:gap-3"
@@ -87,7 +89,7 @@ const Index = () => {
               className="text-center"
               variants={fadeInUp}
             >
-              <h3 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Follow Us</h3>
+              <h2 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Follow Us</h2>
               <div className="flex justify-center gap-4">
                 <motion.div
                   whileHover={{ scale: 1.2, rotate: 10 }}
@@ -98,6 +100,7 @@ const Index = () => {
                     size="icon" 
                     className="text-primary-foreground hover:bg-primary-foreground/20 h-11 w-11"
                     onClick={() => window.open('https://www.facebook.com/kn.traders.2025?mibextid=ZbWKwL', '_blank')}
+                    aria-label="Follow KN Traders on Facebook"
                   >
                     <Facebook className="w-5 h-5" />
                   </Button>
@@ -121,7 +124,7 @@ const Index = () => {
         <div className="container mx-auto px-4 text-center">
           <motion.img 
             src={logo} 
-            alt="KN Traders Logo" 
+            alt="KN Traders - Scrap Buyers in Kerala" 
             className="h-16 w-auto mx-auto mb-3"
             variants={popIn}
             initial="hidden"

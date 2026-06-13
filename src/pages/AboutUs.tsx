@@ -31,8 +31,8 @@ const AboutUs = () => {
   const navigate = useNavigate();
 
   useDocumentMeta({
-    title: "About KN Traders | Trusted Scrap Dealers Since 1975 | Palakkad, Kerala",
-    description: "KN Traders - Kerala's trusted scrap dealer with 40+ years experience. Professional recycling services in Pattambi, Palakkad. 5km free pickup, transparent pricing, instant payment.",
+    title: "About KN Traders | Scrap Dealers in Palakkad",
+    description: "KN Traders — Kerala's trusted scrap dealer since 1975. Free 5km pickup in Pattambi & Palakkad, transparent pricing, instant payment.",
     keywords: "kn traders pattambi, scrap dealer palakkad, trusted kabadiwala kerala, recycling company, raddi dealer near me, scrap buyer reviews, best scrap company kerala",
     canonicalUrl: "https://sell-your-scrap.lovable.app/about"
   });
