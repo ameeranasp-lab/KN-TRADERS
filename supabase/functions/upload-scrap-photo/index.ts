@@ -77,6 +77,21 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    // Per-session rate limiting (mitigates IP rotation/proxy abuse)
+    const { count: sessionCount } = await supabase
+      .from("upload_rate_limits")
+      .select("*", { count: "exact", head: true })
+      .eq("session_id", sessionId)
+      .gte("created_at", oneHourAgo);
+
+    if (sessionCount !== null && sessionCount >= MAX_UPLOADS_PER_SESSION_PER_HOUR) {
+      console.log(`Session rate limit exceeded for ${sessionId}: ${sessionCount}`);
+      return new Response(
+        JSON.stringify({ error: "Rate limit exceeded. Please try again later.", retryAfter: 3600 }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "3600" } }
+      );
+    }
+
     const formData = await req.formData();
     const files = formData.getAll("files") as File[];
 
