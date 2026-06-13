@@ -89,7 +89,7 @@ const Index = () => {
               className="text-center"
               variants={fadeInUp}
             >
-              <h3 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Follow Us</h3>
+              <h2 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Follow Us</h2>
               <div className="flex justify-center gap-4">
                 <motion.div
                   whileHover={{ scale: 1.2, rotate: 10 }}
