@@ -78,6 +78,20 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Require service role authorization — this function is only meant to be
+    // invoked internally by the database trigger (notify_new_booking), which
+    // calls it with the SUPABASE_SERVICE_ROLE_KEY as a Bearer token.
+    const authHeader = req.headers.get("Authorization") || "";
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const expected = `Bearer ${serviceRoleKey}`;
+    if (!serviceRoleKey || authHeader !== expected) {
+      console.warn("Unauthorized call to send-booking-notification");
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
     const rawBooking: BookingNotification = await req.json();
     
     // Sanitize all input data

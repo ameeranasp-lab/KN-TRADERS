@@ -122,15 +122,12 @@ const handler = async (req: Request): Promise<Response> => {
           );
         }
 
-        console.log(`OTP for ${cleanPhone}: ${otpCode}`);
-
-        const isDevelopment = Deno.env.get("ENVIRONMENT") !== "production";
+        console.log(`OTP generated for phone (length: ${otpCode.length})`);
 
         return new Response(
           JSON.stringify({ 
             success: true, 
-            message: "OTP sent to your phone",
-            ...(isDevelopment && { otp_for_testing: otpCode })
+            message: "OTP sent to your phone"
           }),
           { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
@@ -227,13 +224,10 @@ const handler = async (req: Request): Promise<Response> => {
           }
         }
 
-        const isDevelopment = Deno.env.get("ENVIRONMENT") !== "production";
-
         return new Response(
           JSON.stringify({ 
             success: true, 
-            message: "OTP sent to your email",
-            ...(isDevelopment && { otp_for_testing: otpCode })
+            message: "OTP sent to your email"
           }),
           { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
