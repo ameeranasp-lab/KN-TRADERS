@@ -205,7 +205,7 @@ export default function BlogArticlePage() {
                     </CardHeader>
                     <CardContent>
                       <span className="text-primary text-sm font-medium flex items-center gap-1">
-                        Read More <ChevronRight className="h-3 w-3" />
+                        Read the full guide <ChevronRight className="h-3 w-3" />
                       </span>
                     </CardContent>
                   </Card>
