@@ -18,10 +18,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Main Content */}
-      <HeroSection />
-      <QuickNavigation />
-      <ScrapRates />
+      <main>
+        {/* Main Content */}
+        <HeroSection />
+        <QuickNavigation />
+        <ScrapRates />
+      </main>
       
       {/* Contact Section */}
       <section className="py-8 md:py-16 bg-primary text-primary-foreground">
