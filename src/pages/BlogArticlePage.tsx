@@ -71,13 +71,14 @@ export default function BlogArticlePage() {
               size="icon"
               onClick={() => navigate('/blog')}
               className="text-primary-foreground hover:bg-primary-foreground/20"
+              aria-label="Back to all blog articles"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <Link to="/" className="flex items-center gap-2">
-              <img src={logo} alt="KN Traders" className="h-10 w-auto" />
+            <Link to="/" className="flex items-center gap-2" aria-label="KN Traders home">
+              <img src={logo} alt="KN Traders - Scrap Buyers in Kerala" className="h-10 w-auto" />
               <div className="hidden sm:block">
-                <h1 className="text-lg font-bold">KN TRADERS</h1>
+                <span className="text-lg font-bold block">KN TRADERS</span>
                 <p className="text-xs opacity-90">Blog</p>
               </div>
             </Link>
@@ -88,11 +89,12 @@ export default function BlogArticlePage() {
               size="icon"
               onClick={handleShare}
               className="text-primary-foreground hover:bg-primary-foreground/20"
+              aria-label="Share this article"
             >
               <Share2 className="h-5 w-5" />
             </Button>
             <Button 
-              onClick={() => navigate('/book')}
+              onClick={() => navigate('/booking')}
               className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
             >
               Sell Scrap
