@@ -10,6 +10,23 @@ const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "im
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_FILES_PER_REQUEST = 5;
 const MAX_UPLOADS_PER_HOUR = 20; // Rate limit: 20 uploads per IP per hour
+const MAX_UPLOADS_PER_SESSION_PER_HOUR = 15; // Per-session cap to limit proxy rotation abuse
+
+// Verify file content matches an allowed image type by inspecting magic bytes
+async function verifyImageMagicBytes(file: File): Promise<boolean> {
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (head.length < 4) return false;
+  // JPEG: FF D8 FF
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return true;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) return true;
+  // GIF: 47 49 46 38
+  if (head[0] === 0x47 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x38) return true;
+  // WEBP: RIFF....WEBP
+  if (head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 &&
+      head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50) return true;
+  return false;
+}
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight
