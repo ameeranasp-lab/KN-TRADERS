@@ -124,7 +124,7 @@ const Index = () => {
         <div className="container mx-auto px-4 text-center">
           <motion.img 
             src={logo} 
-            alt="KN Traders Logo" 
+            alt="KN Traders - Scrap Buyers in Kerala" 
             className="h-16 w-auto mx-auto mb-3"
             variants={popIn}
             initial="hidden"
