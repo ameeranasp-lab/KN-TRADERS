@@ -39,7 +39,7 @@ const Index = () => {
               className="text-center"
               variants={fadeInUp}
             >
-              <h3 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Get In Touch</h3>
+              <h2 className="text-lg md:text-2xl font-bold mb-3 md:mb-4">Get In Touch</h2>
               <div className="space-y-2 md:space-y-3">
                 <motion.a 
                   href="tel:+919497871067" 
