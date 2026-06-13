@@ -18,5 +18,3 @@ verify_jwt = false
 [functions.analyze-scrap-photo]
 verify_jwt = false
 
-[functions.update-scrap-rates]
-verify_jwt = false
