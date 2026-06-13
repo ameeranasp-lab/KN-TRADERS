@@ -61,9 +61,20 @@ serve(async (req) => {
   try {
     const { imageUrl } = await req.json();
 
-    if (!imageUrl) {
+    if (!imageUrl || typeof imageUrl !== 'string') {
       return new Response(
         JSON.stringify({ error: 'Image URL is required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Only accept signed URLs from our own Supabase scrap-photos bucket
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    const expectedPrefix = `${supabaseUrl}/storage/v1/object/sign/scrap-photos/`;
+    if (!supabaseUrl || !imageUrl.startsWith(expectedPrefix) || !imageUrl.includes('token=')) {
+      console.warn('Rejected non-Supabase imageUrl');
+      return new Response(
+        JSON.stringify({ error: 'Invalid image URL' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
