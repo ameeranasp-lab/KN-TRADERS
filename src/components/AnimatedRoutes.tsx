@@ -15,6 +15,7 @@ const ContactUs = lazy(() => import("@/pages/ContactUs"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
 const BlogPage = lazy(() => import("@/pages/BlogPage"));
 const BlogArticlePage = lazy(() => import("@/pages/BlogArticlePage"));
+const OAuthConsent = lazy(() => import("@/pages/OAuthConsent"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const wrap = (node: React.ReactNode) => <PageTransition>{node}</PageTransition>;
@@ -36,6 +37,7 @@ const AnimatedRoutes = () => {
           <Route path="/about" element={wrap(<AboutUs />)} />
           <Route path="/blog" element={wrap(<BlogPage />)} />
           <Route path="/blog/:slug" element={wrap(<BlogArticlePage />)} />
+          <Route path="/.lovable/oauth/consent" element={wrap(<OAuthConsent />)} />
           <Route path="*" element={wrap(<NotFound />)} />
         </Routes>
       </Suspense>
