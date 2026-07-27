@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "sdk_version": "0.24.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://vuseiucoppcabzietzyk.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "kn-traders-mcp",
+      "version": "0.1.0",
+      "title": "KN Traders MCP"
+    },
+    "tools": [
+      {
+        "name": "get_scrap_rates",
+        "title": "Get scrap rates",
+        "description": "List KN Traders' fixed scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Optionally filter by category or material.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "description": "Optional category filter: Metal, Industrial, Paper, Plastic or Electronics."
+            },
+            "material": {
+              "type": "string",
+              "description": "Optional material name filter, e.g. Copper."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_pickup_booking",
+        "title": "Create scrap pickup booking",
+        "description": "Book a free doorstep scrap pickup with KN Traders (Pattambi, Kerala). Requires customer name, phone, address, preferred date and time slot.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Customer full name."
+            },
+            "phone": {
+              "type": "string",
+              "description": "Contact phone number."
+            },
+            "email": {
+              "type": "string",
+              "description": "Optional contact email."
+            },
+            "address": {
+              "type": "string",
+              "description": "Full pickup address."
+            },
+            "city": {
+              "type": "string"
+            },
+            "pincode": {
+              "type": "string"
+            },
+            "preferred_date": {
+              "type": "string",
+              "description": "Preferred pickup date, YYYY-MM-DD."
+            },
+            "preferred_time": {
+              "type": "string",
+              "description": "Preferred time slot, e.g. '10:00 AM - 12:00 PM'."
+            },
+            "notes": {
+              "type": "string",
+              "description": "Any extra instructions."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "material": {
+                    "type": "string",
+                    "description": "Material name, e.g. Copper. Must match a KN Traders rate item."
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "Estimated quantity in kg (or pieces for phones/laptops)."
+                  }
+                },
+                "required": [
+                  "material",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Scrap items with estimated quantities."
+            }
+          },
+          "required": [
+            "name",
+            "phone",
+            "address",
+            "preferred_date",
+            "preferred_time",
+            "items"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_pickup_bookings",
+        "title": "List scrap pickup bookings",
+        "description": "List scrap pickup bookings visible to the signed-in user (admins see all bookings). Optionally filter by status.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Optional status filter: pending, accepted or declined."
+            },
+            "limit": {
+              "type": "number",
+              "description": "Maximum bookings to return (default 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
