@@ -3,8 +3,11 @@ import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { FIXED_SCRAP_RATES } from "../../../data/scrapRates";
 
-export function supabaseForUser(ctx: ToolContext) {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+export const env = (key: string): string =>
+  ((globalThis as any).process?.env?.[key] as string) ?? "";
+
+function supabaseForUser(ctx: ToolContext) {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
