@@ -43,3 +43,4 @@ export const FIXED_SCRAP_RATES: ScrapRate[] = [
   { id: "21", category: "Electronics", material: "Laptops", rate: 1000, unit: "piece", trend: "stable", description: "Old laptops, notebooks" },
   { id: "22", category: "Electronics", material: "Computer Scrap", rate: 50, unit: "kg", trend: "stable", description: "CPUs, monitors, keyboards" },
   { id: "23", category: "Electronics", material: "PCB Boards", rate: 150, unit: "kg", trend: "stable", description: "Circuit boards, motherboards" },
+];
