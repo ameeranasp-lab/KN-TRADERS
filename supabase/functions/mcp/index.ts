@@ -70,9 +70,9 @@ var get_scrap_rates_default = defineTool({
 import { createClient } from "npm:@supabase/supabase-js@^2.81.1";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z2 } from "npm:zod@^3.25.76";
-var env = (key) => globalThis.process?.env?.[key] ?? "";
+var env = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser(ctx) {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -102,43 +102,54 @@ var create_pickup_booking_default = defineTool2({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
-    const scrap_items = input.items.map((item) => {
-      const match = FIXED_SCRAP_RATES.find(
-        (r) => r.material.toLowerCase() === item.material.toLowerCase()
-      );
-      return {
-        material: match?.material ?? item.material,
-        quantity: item.quantity,
-        rate: match?.rate ?? 0,
-        unit: match?.unit ?? "kg"
+    try {
+      const scrap_items = input.items.map((item) => {
+        const match = FIXED_SCRAP_RATES.find(
+          (r) => r.material.toLowerCase() === item.material.toLowerCase()
+        );
+        return {
+          material: match?.material ?? item.material,
+          quantity: item.quantity,
+          rate: match?.rate ?? 0,
+          unit: match?.unit ?? "kg"
+        };
+      });
+      const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
+      const { error } = await supabaseForUser(ctx).from("bookings").insert({
+        name: input.name,
+        phone: input.phone,
+        email: input.email ?? null,
+        address: input.address,
+        city: input.city ?? null,
+        pincode: input.pincode ?? null,
+        preferred_date: input.preferred_date,
+        preferred_time: input.preferred_time,
+        notes: input.notes ?? null,
+        scrap_items,
+        total_estimate
+      });
+      if (error) {
+        return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
+      }
+      const summary = {
+        status: "pending",
+        preferred_date: input.preferred_date,
+        preferred_time: input.preferred_time,
+        scrap_items,
+        total_estimate
       };
-    });
-    const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
-    const { data, error } = await supabaseForUser(ctx).from("bookings").insert({
-      name: input.name,
-      phone: input.phone,
-      email: input.email ?? null,
-      address: input.address,
-      city: input.city ?? null,
-      pincode: input.pincode ?? null,
-      preferred_date: input.preferred_date,
-      preferred_time: input.preferred_time,
-      notes: input.notes ?? null,
-      scrap_items,
-      total_estimate
-    }).select("id, status, preferred_date, preferred_time, total_estimate").single();
-    if (error) {
-      return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Pickup booked for ${input.preferred_date}, ${input.preferred_time}. Estimated value: \u20B9${total_estimate}. KN Traders will confirm shortly.`
+          }
+        ],
+        structuredContent: { booking: summary }
+      };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Booking failed: ${e.message}` }], isError: true };
     }
-    return {
-      content: [
-        {
-          type: "text",
-          text: `Booking created (id ${data.id}). Status: ${data.status}. Estimated value: \u20B9${total_estimate}.`
-        }
-      ],
-      structuredContent: { booking: data }
-    };
   }
 });
 
@@ -146,9 +157,9 @@ var create_pickup_booking_default = defineTool2({
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1";
 import { z as z3 } from "npm:zod@^3.25.76";
-var env2 = (key) => globalThis.process?.env?.[key] ?? "";
+var env2 = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser2(ctx) {
-  return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY"), {
+  return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY") || env2("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -166,17 +177,24 @@ var list_pickup_bookings_default = defineTool3({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
-    let query = supabaseForUser2(ctx).from("bookings").select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at").order("created_at", { ascending: false }).limit(Math.min(limit ?? 20, 100));
-    if (status) query = query.eq("status", status);
-    const { data, error } = await query;
-    if (error) {
-      return { content: [{ type: "text", text: `Could not load bookings: ${error.message}` }], isError: true };
+    try {
+      let query = supabaseForUser2(ctx).from("bookings").select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at").order("created_at", { ascending: false }).limit(Math.min(limit ?? 20, 100));
+      if (status) query = query.eq("status", status);
+      const { data, error } = await query;
+      if (error) {
+        return { content: [{ type: "text", text: `Could not load bookings: ${error.message}` }], isError: true };
+      }
+      const bookings = data ?? [];
+      const text = bookings.length ? bookings.map(
+        (b) => `${b.preferred_date} ${b.preferred_time} \u2014 ${b.name} (${b.status}) \u2014 \u20B9${b.total_estimate ?? 0} \u2014 ${b.address}`
+      ).join("\n") : "No bookings visible for this account.";
+      return { content: [{ type: "text", text }], structuredContent: { bookings } };
+    } catch (e) {
+      return {
+        content: [{ type: "text", text: `Could not load bookings: ${e.message}` }],
+        isError: true
+      };
     }
-    const bookings = data ?? [];
-    const text = bookings.length ? bookings.map(
-      (b) => `${b.preferred_date} ${b.preferred_time} \u2014 ${b.name} (${b.status}) \u2014 \u20B9${b.total_estimate ?? 0} \u2014 ${b.address}`
-    ).join("\n") : "No bookings visible for this account.";
-    return { content: [{ type: "text", text }], structuredContent: { bookings } };
   }
 });
 

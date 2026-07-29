@@ -3,10 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 const env = (key: string): string =>
-  ((globalThis as any).process?.env?.[key] as string) ?? "";
+  ((globalThis as any).Deno?.env?.get?.(key) as string) ??
+  ((globalThis as any).process?.env?.[key] as string) ??
+  "";
 
 function supabaseForUser(ctx: ToolContext) {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -26,6 +28,9 @@ export default defineTool({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
+
+    try {
+
 
     let query = supabaseForUser(ctx)
       .from("bookings")
@@ -51,6 +56,12 @@ export default defineTool({
           .join("\n")
       : "No bookings visible for this account.";
 
-    return { content: [{ type: "text", text }], structuredContent: { bookings } };
+      return { content: [{ type: "text", text }], structuredContent: { bookings } };
+    } catch (e) {
+      return {
+        content: [{ type: "text", text: `Could not load bookings: ${(e as Error).message}` }],
+        isError: true,
+      };
+    }
   },
 });

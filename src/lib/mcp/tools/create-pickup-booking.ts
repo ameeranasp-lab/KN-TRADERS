@@ -4,10 +4,12 @@ import { z } from "zod";
 import { FIXED_SCRAP_RATES } from "../../../data/scrapRates";
 
 export const env = (key: string): string =>
-  ((globalThis as any).process?.env?.[key] as string) ?? "";
+  ((globalThis as any).Deno?.env?.get?.(key) as string) ??
+  ((globalThis as any).process?.env?.[key] as string) ??
+  "";
 
 function supabaseForUser(ctx: ToolContext) {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -41,50 +43,62 @@ export default defineTool({
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
 
-    const scrap_items = input.items.map((item) => {
-      const match = FIXED_SCRAP_RATES.find(
-        (r) => r.material.toLowerCase() === item.material.toLowerCase(),
-      );
-      return {
-        material: match?.material ?? item.material,
-        quantity: item.quantity,
-        rate: match?.rate ?? 0,
-        unit: match?.unit ?? "kg",
-      };
-    });
+    try {
+      const scrap_items = input.items.map((item) => {
+        const match = FIXED_SCRAP_RATES.find(
+          (r) => r.material.toLowerCase() === item.material.toLowerCase(),
+        );
+        return {
+          material: match?.material ?? item.material,
+          quantity: item.quantity,
+          rate: match?.rate ?? 0,
+          unit: match?.unit ?? "kg",
+        };
+      });
 
-    const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
+      const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
 
-    const { data, error } = await supabaseForUser(ctx)
-      .from("bookings")
-      .insert({
-        name: input.name,
-        phone: input.phone,
-        email: input.email ?? null,
-        address: input.address,
-        city: input.city ?? null,
-        pincode: input.pincode ?? null,
+      // Booking rows are only readable by admins, so insert without a RETURNING
+      // clause — requesting the row back would be blocked by row-level security.
+      const { error } = await supabaseForUser(ctx)
+        .from("bookings")
+        .insert({
+          name: input.name,
+          phone: input.phone,
+          email: input.email ?? null,
+          address: input.address,
+          city: input.city ?? null,
+          pincode: input.pincode ?? null,
+          preferred_date: input.preferred_date,
+          preferred_time: input.preferred_time,
+          notes: input.notes ?? null,
+          scrap_items,
+          total_estimate,
+        });
+
+      if (error) {
+        return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
+      }
+
+      const summary = {
+        status: "pending",
         preferred_date: input.preferred_date,
         preferred_time: input.preferred_time,
-        notes: input.notes ?? null,
         scrap_items,
         total_estimate,
-      })
-      .select("id, status, preferred_date, preferred_time, total_estimate")
-      .single();
+      };
 
-    if (error) {
-      return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Pickup booked for ${input.preferred_date}, ${input.preferred_time}. Estimated value: ₹${total_estimate}. KN Traders will confirm shortly.`,
+          },
+        ],
+        structuredContent: { booking: summary },
+      };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Booking failed: ${(e as Error).message}` }], isError: true };
     }
-
-    return {
-      content: [
-        {
-          type: "text",
-          text: `Booking created (id ${data.id}). Status: ${data.status}. Estimated value: ₹${total_estimate}.`,
-        },
-      ],
-      structuredContent: { booking: data },
-    };
   },
 });
