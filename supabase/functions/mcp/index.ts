@@ -70,7 +70,7 @@ var get_scrap_rates_default = defineTool({
 import { createClient } from "npm:@supabase/supabase-js@^2.81.1";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z2 } from "npm:zod@^3.25.76";
-var env = (key) => globalThis.process?.env?.[key] ?? "";
+var env = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser(ctx) {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },

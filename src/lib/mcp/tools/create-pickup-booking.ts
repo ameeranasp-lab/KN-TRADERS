@@ -4,7 +4,9 @@ import { z } from "zod";
 import { FIXED_SCRAP_RATES } from "../../../data/scrapRates";
 
 export const env = (key: string): string =>
-  ((globalThis as any).process?.env?.[key] as string) ?? "";
+  ((globalThis as any).Deno?.env?.get?.(key) as string) ??
+  ((globalThis as any).process?.env?.[key] as string) ??
+  "";
 
 function supabaseForUser(ctx: ToolContext) {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
