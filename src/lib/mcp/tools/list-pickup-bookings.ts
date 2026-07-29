@@ -56,6 +56,12 @@ export default defineTool({
           .join("\n")
       : "No bookings visible for this account.";
 
-    return { content: [{ type: "text", text }], structuredContent: { bookings } };
+      return { content: [{ type: "text", text }], structuredContent: { bookings } };
+    } catch (e) {
+      return {
+        content: [{ type: "text", text: `Could not load bookings: ${(e as Error).message}` }],
+        isError: true,
+      };
+    }
   },
 });

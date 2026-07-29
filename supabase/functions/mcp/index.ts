@@ -166,17 +166,24 @@ var list_pickup_bookings_default = defineTool3({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
-    let query = supabaseForUser2(ctx).from("bookings").select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at").order("created_at", { ascending: false }).limit(Math.min(limit ?? 20, 100));
-    if (status) query = query.eq("status", status);
-    const { data, error } = await query;
-    if (error) {
-      return { content: [{ type: "text", text: `Could not load bookings: ${error.message}` }], isError: true };
+    try {
+      let query = supabaseForUser2(ctx).from("bookings").select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at").order("created_at", { ascending: false }).limit(Math.min(limit ?? 20, 100));
+      if (status) query = query.eq("status", status);
+      const { data, error } = await query;
+      if (error) {
+        return { content: [{ type: "text", text: `Could not load bookings: ${error.message}` }], isError: true };
+      }
+      const bookings = data ?? [];
+      const text = bookings.length ? bookings.map(
+        (b) => `${b.preferred_date} ${b.preferred_time} \u2014 ${b.name} (${b.status}) \u2014 \u20B9${b.total_estimate ?? 0} \u2014 ${b.address}`
+      ).join("\n") : "No bookings visible for this account.";
+      return { content: [{ type: "text", text }], structuredContent: { bookings } };
+    } catch (e) {
+      return {
+        content: [{ type: "text", text: `Could not load bookings: ${e.message}` }],
+        isError: true
+      };
     }
-    const bookings = data ?? [];
-    const text = bookings.length ? bookings.map(
-      (b) => `${b.preferred_date} ${b.preferred_time} \u2014 ${b.name} (${b.status}) \u2014 \u20B9${b.total_estimate ?? 0} \u2014 ${b.address}`
-    ).join("\n") : "No bookings visible for this account.";
-    return { content: [{ type: "text", text }], structuredContent: { bookings } };
   }
 });
 
