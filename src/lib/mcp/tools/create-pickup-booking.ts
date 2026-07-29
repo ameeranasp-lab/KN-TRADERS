@@ -43,50 +43,54 @@ export default defineTool({
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
 
-    const scrap_items = input.items.map((item) => {
-      const match = FIXED_SCRAP_RATES.find(
-        (r) => r.material.toLowerCase() === item.material.toLowerCase(),
-      );
+    try {
+      const scrap_items = input.items.map((item) => {
+        const match = FIXED_SCRAP_RATES.find(
+          (r) => r.material.toLowerCase() === item.material.toLowerCase(),
+        );
+        return {
+          material: match?.material ?? item.material,
+          quantity: item.quantity,
+          rate: match?.rate ?? 0,
+          unit: match?.unit ?? "kg",
+        };
+      });
+
+      const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
+
+      const { data, error } = await supabaseForUser(ctx)
+        .from("bookings")
+        .insert({
+          name: input.name,
+          phone: input.phone,
+          email: input.email ?? null,
+          address: input.address,
+          city: input.city ?? null,
+          pincode: input.pincode ?? null,
+          preferred_date: input.preferred_date,
+          preferred_time: input.preferred_time,
+          notes: input.notes ?? null,
+          scrap_items,
+          total_estimate,
+        })
+        .select("id, status, preferred_date, preferred_time, total_estimate")
+        .single();
+
+      if (error) {
+        return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
+      }
+
       return {
-        material: match?.material ?? item.material,
-        quantity: item.quantity,
-        rate: match?.rate ?? 0,
-        unit: match?.unit ?? "kg",
+        content: [
+          {
+            type: "text",
+            text: `Booking created (id ${data.id}). Status: ${data.status}. Estimated value: ₹${total_estimate}.`,
+          },
+        ],
+        structuredContent: { booking: data },
       };
-    });
-
-    const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
-
-    const { data, error } = await supabaseForUser(ctx)
-      .from("bookings")
-      .insert({
-        name: input.name,
-        phone: input.phone,
-        email: input.email ?? null,
-        address: input.address,
-        city: input.city ?? null,
-        pincode: input.pincode ?? null,
-        preferred_date: input.preferred_date,
-        preferred_time: input.preferred_time,
-        notes: input.notes ?? null,
-        scrap_items,
-        total_estimate,
-      })
-      .select("id, status, preferred_date, preferred_time, total_estimate")
-      .single();
-
-    if (error) {
-      return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
+    } catch (e) {
+      return { content: [{ type: "text", text: `Booking failed: ${(e as Error).message}` }], isError: true };
     }
-
-    return {
-      content: [
-        {
-          type: "text",
-          text: `Booking created (id ${data.id}). Status: ${data.status}. Estimated value: ₹${total_estimate}.`,
-        },
-      ],
-      structuredContent: { booking: data },
-    };
   },
 });
