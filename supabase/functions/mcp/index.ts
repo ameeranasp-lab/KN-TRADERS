@@ -72,7 +72,7 @@ import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z2 } from "npm:zod@^3.25.76";
 var env = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser(ctx) {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -152,7 +152,7 @@ import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1
 import { z as z3 } from "npm:zod@^3.25.76";
 var env2 = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser2(ctx) {
-  return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY"), {
+  return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY") || env2("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
