@@ -146,7 +146,7 @@ var create_pickup_booking_default = defineTool2({
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1";
 import { z as z3 } from "npm:zod@^3.25.76";
-var env2 = (key) => globalThis.process?.env?.[key] ?? "";
+var env2 = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser2(ctx) {
   return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
