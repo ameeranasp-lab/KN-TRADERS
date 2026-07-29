@@ -58,7 +58,9 @@ export default defineTool({
 
       const total_estimate = scrap_items.reduce((sum, i) => sum + i.rate * i.quantity, 0);
 
-      const { data, error } = await supabaseForUser(ctx)
+      // Booking rows are only readable by admins, so insert without a RETURNING
+      // clause — requesting the row back would be blocked by row-level security.
+      const { error } = await supabaseForUser(ctx)
         .from("bookings")
         .insert({
           name: input.name,
@@ -72,22 +74,28 @@ export default defineTool({
           notes: input.notes ?? null,
           scrap_items,
           total_estimate,
-        })
-        .select("id, status, preferred_date, preferred_time, total_estimate")
-        .single();
+        });
 
       if (error) {
         return { content: [{ type: "text", text: `Booking failed: ${error.message}` }], isError: true };
       }
 
+      const summary = {
+        status: "pending",
+        preferred_date: input.preferred_date,
+        preferred_time: input.preferred_time,
+        scrap_items,
+        total_estimate,
+      };
+
       return {
         content: [
           {
             type: "text",
-            text: `Booking created (id ${data.id}). Status: ${data.status}. Estimated value: ₹${total_estimate}.`,
+            text: `Pickup booked for ${input.preferred_date}, ${input.preferred_time}. Estimated value: ₹${total_estimate}. KN Traders will confirm shortly.`,
           },
         ],
-        structuredContent: { booking: data },
+        structuredContent: { booking: summary },
       };
     } catch (e) {
       return { content: [{ type: "text", text: `Booking failed: ${(e as Error).message}` }], isError: true };
