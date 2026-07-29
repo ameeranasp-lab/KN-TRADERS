@@ -29,6 +29,9 @@ export default defineTool({
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
 
+    try {
+
+
     let query = supabaseForUser(ctx)
       .from("bookings")
       .select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at")
