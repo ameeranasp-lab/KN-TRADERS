@@ -19,7 +19,7 @@
       {
         "name": "get_scrap_rates",
         "title": "Get scrap rates",
-        "description": "List KN Traders' fixed scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Optionally filter by category or material.",
+        "description": "List KN Traders' current scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Rates are AI-managed against today's market. Optionally filter by category or material.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,

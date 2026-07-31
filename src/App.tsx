@@ -7,6 +7,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import AnimatedRoutes from "./components/AnimatedRoutes";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import MobileNavBar from "./components/MobileNavBar";
+import PriceChat from "./components/PriceChat";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,7 @@ const App = () => (
           <div className="pb-16 md:pb-0">
             <AnimatedRoutes />
           </div>
+          <PriceChat />
           <MobileNavBar />
         </BrowserRouter>
       </TooltipProvider>

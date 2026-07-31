@@ -8,6 +8,7 @@ import { toast } from '@/hooks/use-toast';
 import { LogOut, ArrowLeft } from 'lucide-react';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
+import RateManager from '@/components/admin/RateManager';
 import logo from '@/assets/kn-traders-logo-new.png';
 
 interface Booking {
@@ -174,6 +175,8 @@ export default function AdminDashboard() {
           todayPickups={stats.todayPickups}
           totalRevenue={stats.totalRevenue}
         />
+
+        <RateManager />
 
         <Card>
           <CardHeader>

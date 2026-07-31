@@ -1,12 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { FIXED_SCRAP_RATES } from "../../../data/scrapRates";
+import { env, getLiveRates } from "../rates";
 
-export const env = (key: string): string =>
-  ((globalThis as any).Deno?.env?.get?.(key) as string) ??
-  ((globalThis as any).process?.env?.[key] as string) ??
-  "";
+export { env };
 
 function supabaseForUser(ctx: ToolContext) {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
@@ -44,8 +41,9 @@ export default defineTool({
     }
 
     try {
+      const liveRates = await getLiveRates();
       const scrap_items = input.items.map((item) => {
-        const match = FIXED_SCRAP_RATES.find(
+        const match = liveRates.find(
           (r) => r.material.toLowerCase() === item.material.toLowerCase(),
         );
         return {

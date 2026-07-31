@@ -115,6 +115,54 @@ export type Database = {
         }
         Relationships: []
       }
+      live_scrap_rates: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          margin_percent: number | null
+          market_rate: number | null
+          material: string
+          rate: number
+          sort_order: number
+          trend: string
+          unit: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string
+          id?: string
+          margin_percent?: number | null
+          market_rate?: number | null
+          material: string
+          rate: number
+          sort_order?: number
+          trend?: string
+          unit?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          margin_percent?: number | null
+          market_rate?: number | null
+          material?: string
+          rate?: number
+          sort_order?: number
+          trend?: string
+          unit?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       order_tracking_otp: {
         Row: {
           attempts: number
@@ -142,6 +190,78 @@ export type Database = {
           otp_code?: string
           phone?: string
           verified_at?: string | null
+        }
+        Relationships: []
+      }
+      rate_settings: {
+        Row: {
+          auto_apply: boolean
+          id: boolean
+          last_run_at: string | null
+          target_margin_percent: number
+          updated_at: string
+        }
+        Insert: {
+          auto_apply?: boolean
+          id?: boolean
+          last_run_at?: string | null
+          target_margin_percent?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_apply?: boolean
+          id?: boolean
+          last_run_at?: string | null
+          target_margin_percent?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      rate_suggestions: {
+        Row: {
+          batch_id: string
+          category: string
+          created_at: string
+          current_rate: number | null
+          id: string
+          margin_percent: number
+          market_rate: number
+          material: string
+          reasoning: string | null
+          reviewed_at: string | null
+          status: string
+          suggested_rate: number
+          unit: string
+        }
+        Insert: {
+          batch_id: string
+          category: string
+          created_at?: string
+          current_rate?: number | null
+          id?: string
+          margin_percent: number
+          market_rate: number
+          material: string
+          reasoning?: string | null
+          reviewed_at?: string | null
+          status?: string
+          suggested_rate: number
+          unit?: string
+        }
+        Update: {
+          batch_id?: string
+          category?: string
+          created_at?: string
+          current_rate?: number | null
+          id?: string
+          margin_percent?: number
+          market_rate?: number
+          material?: string
+          reasoning?: string | null
+          reviewed_at?: string | null
+          status?: string
+          suggested_rate?: number
+          unit?: string
         }
         Relationships: []
       }
