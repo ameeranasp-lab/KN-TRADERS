@@ -9,6 +9,9 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z } from "npm:zod@^3.25.76";
 
+// src/lib/mcp/rates.ts
+import { createClient } from "npm:@supabase/supabase-js@^2.81.1";
+
 // src/data/scrapRates.ts
 var FIXED_SCRAP_RATES = [
   // Metal
@@ -41,38 +44,61 @@ var FIXED_SCRAP_RATES = [
   { id: "23", category: "Electronics", material: "PCB Boards", rate: 150, unit: "kg", trend: "stable", description: "Circuit boards, motherboards" }
 ];
 
-// src/lib/mcp/tools/get-scrap-rates.ts
-var get_scrap_rates_default = defineTool({
-  name: "get_scrap_rates",
-  title: "Get scrap rates",
-  description: "List KN Traders' fixed scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Optionally filter by category or material.",
-  inputSchema: {
-    category: z.string().optional().describe("Optional category filter: Metal, Industrial, Paper, Plastic or Electronics."),
-    material: z.string().optional().describe("Optional material name filter, e.g. Copper.")
-  },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: ({ category, material }) => {
-    const rates = FIXED_SCRAP_RATES.filter(
-      (r) => (!category || r.category.toLowerCase() === category.toLowerCase()) && (!material || r.material.toLowerCase().includes(material.toLowerCase()))
-    ).map((r) => ({
+// src/lib/mcp/rates.ts
+var env = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
+function supabaseAnon() {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+}
+async function getLiveRates() {
+  try {
+    const { data, error } = await supabaseAnon().from("live_scrap_rates").select("category, material, rate, unit, description").order("sort_order");
+    if (error || !data?.length) throw error ?? new Error("no rates");
+    return data.map((r) => ({
+      category: r.category,
+      material: r.material,
+      rate: Number(r.rate),
+      unit: r.unit,
+      description: r.description ?? ""
+    }));
+  } catch {
+    return FIXED_SCRAP_RATES.map((r) => ({
       category: r.category,
       material: r.material,
       rate: r.rate,
       unit: r.unit,
       description: r.description
     }));
+  }
+}
+
+// src/lib/mcp/tools/get-scrap-rates.ts
+var get_scrap_rates_default = defineTool({
+  name: "get_scrap_rates",
+  title: "Get scrap rates",
+  description: "List KN Traders' current scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Rates are AI-managed against today's market. Optionally filter by category or material.",
+  inputSchema: {
+    category: z.string().optional().describe("Optional category filter: Metal, Industrial, Paper, Plastic or Electronics."),
+    material: z.string().optional().describe("Optional material name filter, e.g. Copper.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ category, material }) => {
+    const live = await getLiveRates();
+    const rates = live.filter(
+      (r) => (!category || r.category.toLowerCase() === category.toLowerCase()) && (!material || r.material.toLowerCase().includes(material.toLowerCase()))
+    );
     const text = rates.length ? rates.map((r) => `${r.material} (${r.category}): \u20B9${r.rate}/${r.unit} \u2014 ${r.description}`).join("\n") : "No matching scrap rates found.";
     return { content: [{ type: "text", text }], structuredContent: { rates } };
   }
 });
 
 // src/lib/mcp/tools/create-pickup-booking.ts
-import { createClient } from "npm:@supabase/supabase-js@^2.81.1";
+import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z2 } from "npm:zod@^3.25.76";
-var env = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser(ctx) {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
+  return createClient2(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -103,8 +129,9 @@ var create_pickup_booking_default = defineTool2({
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
     try {
+      const liveRates = await getLiveRates();
       const scrap_items = input.items.map((item) => {
-        const match = FIXED_SCRAP_RATES.find(
+        const match = liveRates.find(
           (r) => r.material.toLowerCase() === item.material.toLowerCase()
         );
         return {
@@ -155,11 +182,11 @@ var create_pickup_booking_default = defineTool2({
 
 // src/lib/mcp/tools/list-pickup-bookings.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1";
+import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.81.1";
 import { z as z3 } from "npm:zod@^3.25.76";
 var env2 = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseForUser2(ctx) {
-  return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY") || env2("SUPABASE_ANON_KEY"), {
+  return createClient3(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY") || env2("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });

@@ -1,14 +1,34 @@
-import { FIXED_SCRAP_RATES } from "@/hooks/useScrapRates";
+import { FIXED_SCRAP_RATES, type ScrapRate } from "@/data/scrapRates";
 
-// Build rates object from the SINGLE SOURCE OF TRUTH (useScrapRates)
-// This guarantees prices are identical across every screen.
 type RatesMap = Record<string, Record<string, number>>;
 
-export const scrapRates: RatesMap = FIXED_SCRAP_RATES.reduce((acc, item) => {
-  if (!acc[item.category]) acc[item.category] = {};
-  acc[item.category][item.material] = item.rate;
-  return acc;
-}, {} as RatesMap);
+const buildMap = (items: ScrapRate[]): RatesMap =>
+  items.reduce((acc, item) => {
+    if (!acc[item.category]) acc[item.category] = {};
+    acc[item.category][item.material] = item.rate;
+    return acc;
+  }, {} as RatesMap);
+
+/**
+ * Live rates map — seeded with the fallback list and replaced with the
+ * AI-managed rates from the database as soon as they load (useScrapRates
+ * calls setLiveRates). Exported as `let` so importers always read the
+ * current values.
+ */
+export let scrapRates: RatesMap = buildMap(FIXED_SCRAP_RATES);
+
+let unitsByMaterial: Record<string, string> = FIXED_SCRAP_RATES.reduce(
+  (acc, i) => ({ ...acc, [i.material]: i.unit }),
+  {} as Record<string, string>,
+);
+
+export const setLiveRates = (items: ScrapRate[]) => {
+  if (!items.length) return;
+  scrapRates = buildMap(items);
+  unitsByMaterial = items.reduce((acc, i) => ({ ...acc, [i.material]: i.unit }), {} as Record<string, string>);
+};
+
+export const getRateUnit = (material: string): string => unitsByMaterial[material] ?? "kg";
 
 // Calculate estimated value for a scrap item
 export const calculateItemValue = (category: string, material: string, quantity: string): number => {

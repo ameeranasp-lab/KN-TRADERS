@@ -1,56 +1,32 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Scrap rates for price estimation
-const scrapRates: Record<string, Record<string, number>> = {
-  Metal: {
-    Aluminium: 160,
-    Copper: 480,
-    Brass: 320,
-    Steel: 35,
-    Iron: 22,
-    "Mixed Metal": 40
-  },
-  Industrial: {
-    "MS Scrap": 28,
-    Transformers: 45,
-    "Machinery Scrap": 32,
-    "Industrial Cables": 180,
-    Motors: 55,
-    Radiators: 85,
-    "Lead Batteries": 65
-  },
-  Paper: {
-    Newspaper: 12,
-    Cardboard: 8,
-    Books: 10,
-    "Office Paper": 14,
-    Magazines: 6,
-    "Mixed Paper": 10
-  },
-  Plastic: {
-    "PET Bottles": 18,
-    HDPE: 22,
-    PVC: 15,
-    Containers: 12,
-    Bags: 8,
-    "Electronics Cases": 18,
-    "Mixed Plastic": 12
-  },
-  Electronics: {
-    "Mobile Phones": 599,
-    Laptops: 800,
-    "Computer Scrap": 40,
-    "PCB Boards": 120,
-    TVs: 1500,
-    Cables: 50,
-    "Mixed Electronics": 100
+// Live AI-managed buying rates (single source of truth: live_scrap_rates table)
+async function loadRates() {
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const { data, error } = await supabase
+    .from('live_scrap_rates')
+    .select('category, material, rate, unit')
+    .order('sort_order');
+  if (error || !data?.length) throw new Error('Could not load current rates');
+
+  const map: Record<string, Record<string, number>> = {};
+  for (const r of data) {
+    map[r.category] ??= {};
+    map[r.category][r.material] = Number(r.rate);
   }
-};
+  return { map, list: data };
+}
+
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -90,6 +66,13 @@ serve(async (req) => {
 
     console.log('Analyzing scrap photo:', imageUrl.substring(0, 100) + '...');
 
+    const { map: scrapRates, list: rateList } = await loadRates();
+    const catalogue = Object.entries(scrapRates)
+      .map(([cat, items]) =>
+        `- ${cat}: ${Object.entries(items).map(([m, r]) => `${m} (₹${r}/${rateList.find((x) => x.material === m)?.unit ?? 'kg'})`).join(', ')}`,
+      )
+      .join('\n');
+
     // Call Lovable AI with vision capability
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -98,19 +81,26 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: 'openai/gpt-5.6-sol',
+        reasoning_effort: 'none',
+        response_format: { type: 'json_object' },
         messages: [
           {
             role: 'system',
-            content: `You are an expert scrap material analyzer for KN Traders, a scrap collection service in Kerala, India. 
+            content: `You are an expert scrap material analyzer for KN Traders, a scrap collection service in Pattambi, Kerala, India.
 Analyze images of scrap materials and provide accurate identification and weight estimation.
 
-Available categories and materials:
-- Metal: Aluminium, Copper, Brass, Steel, Iron, Mixed Metal
-- Industrial: MS Scrap, Transformers, Machinery Scrap, Industrial Cables, Motors, Radiators, Lead Batteries
-- Paper: Newspaper, Cardboard, Books, Office Paper, Magazines, Mixed Paper
-- Plastic: PET Bottles, HDPE, PVC, Containers, Bags, Electronics Cases, Mixed Plastic
-- Electronics: Mobile Phones, Laptops, Computer Scrap, PCB Boards, TVs, Cables, Mixed Electronics
+Available categories, materials and today's buying rates (use these material names EXACTLY):
+${catalogue}
+
+When analyzing, consider:
+1. Visual cues for material type (color, texture, shape)
+2. Common household/industrial items and their typical weights
+3. Quantity visible in the image
+4. Condition of the materials
+
+Be conservative with weight estimates — never overstate quantity. For per-piece items (phones, laptops) set estimatedWeight to the number of pieces.
+
 
 When analyzing, consider:
 1. Visual cues for material type (color, texture, shape)
