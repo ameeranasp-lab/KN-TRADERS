@@ -38,7 +38,9 @@ describe("festival boundary reverts the UI to the default theme", () => {
     localStorage.clear();
     FESTIVAL_TOKENS.forEach((t) => root().style.removeProperty(t));
     root().removeAttribute("data-festival");
-    vi.useFakeTimers();
+    // Keep requestAnimationFrame real so framer-motion's infinite animations
+    // don't stall the fake clock.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   });
 
   afterEach(() => {
@@ -62,7 +64,7 @@ describe("festival boundary reverts the UI to the default theme", () => {
     await act(async () => {
       vi.setSystemTime(new Date(2026, 7, 30, 0, 0, 1));
       // fires the scheduled midnight re-check
-      await vi.advanceTimersByTimeAsync(31 * 60 * 1000);
+      vi.advanceTimersByTime(31 * 60 * 1000);
     });
 
     // Data attribute gone
@@ -75,7 +77,7 @@ describe("festival boundary reverts the UI to the default theme", () => {
 
     // Banner gone (allow exit animation to settle)
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
+      vi.advanceTimersByTime(1000);
     });
     expect(screen.queryByRole("region", { name: /greeting/i })).toBeNull();
 
@@ -84,11 +86,7 @@ describe("festival boundary reverts the UI to the default theme", () => {
   });
 
   it("does not resurrect a ?festival= preview override after midnight", async () => {
-    const original = window.location.search;
-    Object.defineProperty(window, "location", {
-      writable: true,
-      value: { ...window.location, search: "?festival=diwali" },
-    });
+    window.history.replaceState({}, "", "/?festival=diwali");
     vi.setSystemTime(new Date(2026, 6, 10, 23, 59, 0)); // ordinary day
 
     render(<Shell />);
@@ -96,15 +94,12 @@ describe("festival boundary reverts the UI to the default theme", () => {
 
     await act(async () => {
       vi.setSystemTime(new Date(2026, 6, 11, 0, 0, 1));
-      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+      vi.advanceTimersByTime(5 * 60 * 1000);
     });
 
     // Pinned for the session: still diwali, and never mixed with the calendar
     expect(root().getAttribute("data-festival")).toBe("diwali");
 
-    Object.defineProperty(window, "location", {
-      writable: true,
-      value: { ...window.location, search: original },
-    });
+    window.history.replaceState({}, "", "/");
   });
 });
