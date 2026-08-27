@@ -1,16 +1,26 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getActiveFestival, FESTIVALS, type Festival } from "@/data/festivals";
+import { supabase } from "@/integrations/supabase/client";
+
+export type FestivalMode = "auto" | "forced" | "off";
+
+export interface FestivalSettings {
+  mode: FestivalMode;
+  forced_festival_id: string | null;
+}
 
 interface FestivalContextValue {
   festival: Festival | null;
   dismissed: boolean;
   dismissBanner: () => void;
+  settings: FestivalSettings;
 }
 
 const FestivalContext = createContext<FestivalContextValue>({
   festival: null,
   dismissed: false,
   dismissBanner: () => {},
+  settings: { mode: "auto", forced_festival_id: null },
 });
 
 /** ?festival=diwali lets you preview any theme without waiting for the date */
