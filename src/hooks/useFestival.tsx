@@ -122,7 +122,7 @@ export function FestivalProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, [override]);
+  }, [override, settings]);
 
   // Reset dismissal when the festival changes
   useEffect(() => {
