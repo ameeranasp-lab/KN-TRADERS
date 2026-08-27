@@ -115,6 +115,30 @@ export type Database = {
         }
         Relationships: []
       }
+      festival_settings: {
+        Row: {
+          created_at: string
+          forced_festival_id: string | null
+          id: boolean
+          mode: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          forced_festival_id?: string | null
+          id?: boolean
+          mode?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          forced_festival_id?: string | null
+          id?: boolean
+          mode?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       live_scrap_rates: {
         Row: {
           category: string
