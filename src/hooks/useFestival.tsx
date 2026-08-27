@@ -72,30 +72,45 @@ export function FestivalProvider({ children }: { children: React.ReactNode }) {
   // Apply festival design tokens onto the root element
   useEffect(() => {
     const root = document.documentElement;
-    const tokens: Array<[string, string]> = festival
-      ? [
-          ["--primary", festival.theme.primary],
-          ["--primary-glow", festival.theme.primaryGlow],
-          ["--accent", festival.theme.accent],
-          ["--accent-foreground", festival.theme.accentForeground],
-          ["--ring", festival.theme.primary],
-          ["--hero-gradient", festival.theme.heroGradient],
-          [
-            "--accent-gradient",
-            `linear-gradient(135deg, hsl(${festival.theme.primary}), hsl(${festival.theme.primaryGlow}))`,
-          ],
-        ]
-      : [];
+    const KEYS = [
+      "--primary",
+      "--primary-glow",
+      "--accent",
+      "--accent-foreground",
+      "--ring",
+      "--hero-gradient",
+      "--accent-gradient",
+    ];
 
-    tokens.forEach(([k, v]) => root.style.setProperty(k, v));
-    if (festival) root.setAttribute("data-festival", festival.id);
-    else root.removeAttribute("data-festival");
-
-    return () => {
-      tokens.forEach(([k]) => root.style.removeProperty(k));
+    const clear = () => {
+      KEYS.forEach((k) => root.style.removeProperty(k));
       root.removeAttribute("data-festival");
     };
+
+    if (!festival) {
+      // No festival today: return the site to the default white/blue look
+      clear();
+      return;
+    }
+
+    const tokens: Array<[string, string]> = [
+      ["--primary", festival.theme.primary],
+      ["--primary-glow", festival.theme.primaryGlow],
+      ["--accent", festival.theme.accent],
+      ["--accent-foreground", festival.theme.accentForeground],
+      ["--ring", festival.theme.primary],
+      ["--hero-gradient", festival.theme.heroGradient],
+      [
+        "--accent-gradient",
+        `linear-gradient(135deg, hsl(${festival.theme.primary}), hsl(${festival.theme.primaryGlow}))`,
+      ],
+    ];
+    tokens.forEach(([k, v]) => root.style.setProperty(k, v));
+    root.setAttribute("data-festival", festival.id);
+
+    return clear;
   }, [festival]);
+
 
   const value = useMemo<FestivalContextValue>(
     () => ({
