@@ -182,6 +182,7 @@ export function FestivalProvider({ children }: { children: React.ReactNode }) {
     () => ({
       festival,
       dismissed,
+      settings,
       dismissBanner: () => {
         if (festival) {
           localStorage.setItem(`festival_banner_dismissed_${festival.id}`, "1");
@@ -189,7 +190,7 @@ export function FestivalProvider({ children }: { children: React.ReactNode }) {
         setDismissed(true);
       },
     }),
-    [festival, dismissed]
+    [festival, dismissed, settings]
   );
 
   return <FestivalContext.Provider value={value}>{children}</FestivalContext.Provider>;
