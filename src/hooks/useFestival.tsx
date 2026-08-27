@@ -22,29 +22,52 @@ function getOverride(): Festival | null {
 }
 
 export function FestivalProvider({ children }: { children: React.ReactNode }) {
+  // Read ?festival= only once: a preview override must never resurrect itself
+  // on later re-checks (or after navigation drops the query string).
+  const [override] = useState<Festival | null>(() => getOverride());
   const [festival, setFestival] = useState<Festival | null>(
-    () => getOverride() ?? getActiveFestival()
+    () => override ?? getActiveFestival()
   );
   const [dismissed, setDismissed] = useState(false);
 
-  // Re-check periodically so the theme flips at midnight with no deploy needed
+  // Re-check exactly at the next local midnight so the theme reverts to the
+  // default look the moment a festival window ends — no reload needed.
   useEffect(() => {
-    const tick = () => setFestival(getOverride() ?? getActiveFestival());
-    const interval = window.setInterval(tick, 60 * 60 * 1000);
+    let timeout: number | undefined;
+    const tick = () => setFestival(override ?? getActiveFestival());
+
+    const scheduleMidnight = () => {
+      const now = new Date();
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 100);
+      timeout = window.setTimeout(() => {
+        tick();
+        scheduleMidnight();
+      }, next.getTime() - now.getTime());
+    };
+
+    scheduleMidnight();
+    // Safety net for devices that suspend timers (phones waking from sleep)
     const onFocus = () => tick();
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
     return () => {
-      window.clearInterval(interval);
+      if (timeout !== undefined) window.clearTimeout(timeout);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
-  }, []);
+  }, [override]);
 
   // Reset dismissal when the festival changes
   useEffect(() => {
-    if (!festival) return;
+    if (!festival) {
+      setDismissed(false);
+      return;
+    }
     const key = `festival_banner_dismissed_${festival.id}`;
     setDismissed(localStorage.getItem(key) === "1");
   }, [festival]);
+
 
   // Apply festival design tokens onto the root element
   useEffect(() => {
