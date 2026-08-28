@@ -9,6 +9,7 @@ import { LogOut, ArrowLeft } from 'lucide-react';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
 import RateManager from '@/components/admin/RateManager';
+import FestivalManager from '@/components/admin/FestivalManager';
 import logo from '@/assets/kn-traders-logo-new.png';
 
 interface Booking {
