@@ -119,21 +119,21 @@ export type Database = {
         Row: {
           created_at: string
           forced_festival_id: string | null
-          id: boolean
+          id: number
           mode: string
           updated_at: string
         }
         Insert: {
           created_at?: string
           forced_festival_id?: string | null
-          id?: boolean
+          id?: number
           mode?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           forced_festival_id?: string | null
-          id?: boolean
+          id?: number
           mode?: string
           updated_at?: string
         }
@@ -362,6 +362,13 @@ export type Database = {
     Functions: {
       cleanup_expired_otps: { Args: never; Returns: undefined }
       cleanup_old_rate_limits: { Args: never; Returns: undefined }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_admin: { Args: { user_id: string }; Returns: boolean }
     }
     Enums: {
