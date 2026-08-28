@@ -9,10 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { FESTIVALS, type FestivalMode } from '@/hooks/useFestival';
+import { FESTIVALS } from '@/data/festivals';
+import type { FestivalMode } from '@/hooks/useFestival';
 import { Sparkles, CalendarOff, CalendarDays } from 'lucide-react';
 
 const MODES: { value: FestivalMode; label: string; icon: React.ReactNode; desc: string }[] = [
