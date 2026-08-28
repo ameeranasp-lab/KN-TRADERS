@@ -179,6 +179,8 @@ export default function AdminDashboard() {
 
         <RateManager />
 
+        <FestivalManager />
+
         <Card>
           <CardHeader>
             <CardTitle>All Bookings</CardTitle>
