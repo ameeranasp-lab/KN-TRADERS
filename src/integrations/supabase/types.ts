@@ -145,6 +145,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_active: boolean
           margin_percent: number | null
           market_rate: number | null
           material: string
@@ -160,6 +161,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_active?: boolean
           margin_percent?: number | null
           market_rate?: number | null
           material: string
@@ -175,6 +177,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_active?: boolean
           margin_percent?: number | null
           market_rate?: number | null
           material?: string
@@ -310,6 +313,27 @@ export type Database = {
           rate?: number
           recorded_at?: string
           unit?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          features: Json
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          features?: Json
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          features?: Json
+          id?: number
+          updated_at?: string
         }
         Relationships: []
       }
