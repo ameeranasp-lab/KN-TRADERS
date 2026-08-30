@@ -1,14 +1,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useFestival } from "@/hooks/useFestival";
+import { useFeature } from "@/hooks/useSiteSettings";
 
 /** Slim celebratory strip shown at the top of the app during a festival */
 export default function FestivalBanner() {
   const { festival, dismissed, dismissBanner } = useFestival();
+  const festivalEnabled = useFeature("festivalTheme");
 
   return (
     <AnimatePresence>
-      {festival && !dismissed && (
+      {festival && festivalEnabled && !dismissed && (
         <motion.div
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}

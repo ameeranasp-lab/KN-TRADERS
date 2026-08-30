@@ -21,7 +21,9 @@ export function useScrapRates() {
     const { data, error } = await supabase
       .from("live_scrap_rates")
       .select("id, category, material, rate, unit, description, trend, updated_at")
+      .eq("is_active", true)
       .order("sort_order", { ascending: true });
+
 
     if (!error && data && data.length > 0) {
       const mapped: ScrapRate[] = data.map((r) => ({
