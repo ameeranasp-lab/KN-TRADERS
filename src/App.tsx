@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { FestivalProvider } from "@/hooks/useFestival";
+import { SiteSettingsProvider, useFeature } from "@/hooks/useSiteSettings";
 import AnimatedRoutes from "./components/AnimatedRoutes";
 import FestivalBanner from "./components/FestivalBanner";
 import FestivalOverlay from "./components/FestivalOverlay";
@@ -14,25 +15,36 @@ import PriceChat from "./components/PriceChat";
 
 const queryClient = new QueryClient();
 
+/** Customer-facing widgets that admins can switch off from /admin */
+const GatedWidgets = () => (
+  <>
+    {useFeature("priceChat") && <PriceChat />}
+  </>
+);
+
+const GatedWhatsApp = () => (useFeature("whatsappButton") ? <FloatingWhatsApp /> : null);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <FestivalProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner position="top-center" />
-          <FestivalOverlay />
-          <FloatingWhatsApp />
-          <BrowserRouter>
-            <FestivalBanner />
-            <div className="pb-16 md:pb-0">
-              <AnimatedRoutes />
-            </div>
-            <PriceChat />
-            <MobileNavBar />
-          </BrowserRouter>
-        </TooltipProvider>
-      </FestivalProvider>
+      <SiteSettingsProvider>
+        <FestivalProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner position="top-center" />
+            <FestivalOverlay />
+            <GatedWhatsApp />
+            <BrowserRouter>
+              <FestivalBanner />
+              <div className="pb-16 md:pb-0">
+                <AnimatedRoutes />
+              </div>
+              <GatedWidgets />
+              <MobileNavBar />
+            </BrowserRouter>
+          </TooltipProvider>
+        </FestivalProvider>
+      </SiteSettingsProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

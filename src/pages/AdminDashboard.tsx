@@ -9,6 +9,8 @@ import { LogOut, ArrowLeft } from 'lucide-react';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
 import RateManager from '@/components/admin/RateManager';
+import LiveRatesEditor from '@/components/admin/LiveRatesEditor';
+import FeatureManager from '@/components/admin/FeatureManager';
 import FestivalManager from '@/components/admin/FestivalManager';
 import logo from '@/assets/kn-traders-logo-new.png';
 
@@ -177,7 +179,11 @@ export default function AdminDashboard() {
           totalRevenue={stats.totalRevenue}
         />
 
+        <LiveRatesEditor />
+
         <RateManager />
+
+        <FeatureManager />
 
         <FestivalManager />
 
