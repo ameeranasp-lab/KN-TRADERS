@@ -92,7 +92,7 @@ export default function LiveRatesEditor() {
       rate: Number(draft.rate),
       unit: draft.unit.trim() || "kg",
       description: draft.description.trim(),
-      sort_order: (rows.at(-1)?.sort_order ?? 0) + 1,
+      sort_order: (rows[rows.length - 1]?.sort_order ?? 0) + 1,
       updated_by: "admin",
     } as never);
     if (error) return toast.error("Could not add item");
