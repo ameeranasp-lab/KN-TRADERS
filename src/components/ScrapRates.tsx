@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrapRates } from "@/hooks/useScrapRates";
+import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
 
 // Animation variants
@@ -42,6 +43,8 @@ export default function ScrapRates() {
   const navigate = useNavigate();
   
   const { rates } = useScrapRates();
+  const showRates = useFeature("showRates");
+  const showChart = useFeature("rateHistoryChart");
 
   const handleSellNow = (item: typeof rates[0]) => {
     navigate("/booking", { 
@@ -219,11 +222,13 @@ export default function ScrapRates() {
         )}
 
         {/* Rate History Chart */}
-        <div className="mt-8 md:mt-12">
-          <RateHistoryChart 
-            availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
-          />
-        </div>
+        {showChart && (
+          <div className="mt-8 md:mt-12">
+            <RateHistoryChart 
+              availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
+            />
+          </div>
+        )}
       </div>
     </section>
   );

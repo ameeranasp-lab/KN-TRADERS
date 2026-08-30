@@ -9,6 +9,7 @@ import logo from "@/assets/kn-traders-logo-new.png";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrapRates } from "@/hooks/useScrapRates";
+import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
 
 const fadeInUp = {
@@ -50,6 +51,7 @@ export default function RatesPage() {
   });
 
   const { rates } = useScrapRates();
+  const showChart = useFeature("rateHistoryChart");
 
   const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
 
@@ -267,11 +269,13 @@ export default function RatesPage() {
           )}
 
           {/* Rate History Chart */}
-          <div className="max-w-6xl mx-auto mt-8">
-            <RateHistoryChart 
-              availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
-            />
-          </div>
+          {showChart && (
+            <div className="max-w-6xl mx-auto mt-8">
+              <RateHistoryChart 
+                availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
+              />
+            </div>
+          )}
 
           {/* Rate Update Notice */}
           <motion.div 
