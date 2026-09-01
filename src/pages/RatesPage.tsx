@@ -52,6 +52,8 @@ export default function RatesPage() {
 
   const { rates } = useScrapRates();
   const showChart = useFeature("rateHistoryChart");
+  const showRates = useFeature("showRates");
+
 
   const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
 
@@ -124,6 +126,21 @@ export default function RatesPage() {
         </div>
       </motion.header>
 
+      {!showRates ? (
+        <section className="py-16">
+          <div className="container mx-auto px-4 max-w-2xl">
+            <Card className="bg-white/90 border-orange-200 shadow-medium">
+              <CardContent className="p-8 text-center space-y-2">
+                <ShieldCheck className="w-8 h-8 mx-auto text-orange-500" />
+                <h2 className="text-xl font-semibold text-orange-800">Rates are temporarily unavailable</h2>
+                <p className="text-sm text-orange-600">
+                  We're updating our price list. Call or WhatsApp +91 94978 71067 for today's rates.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      ) : (
       <section className="py-8">
         <div className="container mx-auto px-4">
           <motion.div 
@@ -301,6 +318,8 @@ export default function RatesPage() {
           </motion.div>
         </div>
       </section>
+      )}
+
     </div>
   );
 }

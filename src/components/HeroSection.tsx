@@ -9,9 +9,13 @@ import {
   staggerContainer, 
   popIn
 } from "@/hooks/useMobileAnimations";
+import { useFeature } from "@/hooks/useSiteSettings";
 
 export default function HeroSection() {
   const navigate = useNavigate();
+  const cinematic = useFeature("cinematicAnimations");
+  
+
   
   return (
     <section className="relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top" aria-label="Sell Scrap Online - KN Traders Hero">
@@ -21,31 +25,31 @@ export default function HeroSection() {
           src={heroImage} 
           alt="Sell scrap online - Professional scrap collection service in Kerala with free doorstep pickup"
           className="w-full h-full object-cover"
-          initial={{ scale: 1.1 }}
-          animate={{ scale: 1 }}
+          initial={cinematic ? { scale: 1.1 } : false}
+          animate={cinematic ? { scale: 1 } : undefined}
           transition={{ duration: 1.2, ease: "easeOut" }}
           loading="eager"
         />
         <div className="absolute inset-0 hero-gradient opacity-90" />
-        <div className="aurora-bg" aria-hidden />
+        {cinematic && <div className="aurora-bg" aria-hidden />}
       </div>
       
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 sm:px-6 text-center text-primary-foreground">
         <motion.div
           variants={staggerContainer}
-          initial="hidden"
+          initial={cinematic ? "hidden" : false}
           animate="visible"
           className="space-y-3 md:space-y-4"
         >
           <motion.img 
             src={logo} 
             alt="KN Traders Logo" 
-            className="h-20 sm:h-24 md:h-32 w-auto mx-auto float-y drop-shadow-2xl"
+            className={`h-20 sm:h-24 md:h-32 w-auto mx-auto drop-shadow-2xl ${cinematic ? "float-y" : ""}`}
             variants={popIn}
           />
           <motion.h1 
-            className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight reveal-mask"
+            className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight ${cinematic ? "reveal-mask" : ""}`}
             variants={fadeInUp}
           >
             Sell Scrap Online at Best Rates

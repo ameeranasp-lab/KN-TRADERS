@@ -45,6 +45,8 @@ export default function ScrapRates() {
   const { rates } = useScrapRates();
   const showRates = useFeature("showRates");
   const showChart = useFeature("rateHistoryChart");
+  const cinematic = useFeature("cinematicAnimations");
+
 
   const handleSellNow = (item: typeof rates[0]) => {
     navigate("/booking", { 
@@ -83,10 +85,12 @@ export default function ScrapRates() {
     }
   };
 
+  if (!showRates) return null;
+
   return (
     <section className="relative py-10 md:py-16 overflow-hidden bg-background">
       {/* Cinematic background aurora */}
-      <div className="aurora-bg" aria-hidden />
+      {cinematic && <div className="aurora-bg" aria-hidden />}
       <div className="container mx-auto px-4 relative">
         <motion.div 
           className="text-center mb-8 md:mb-12"

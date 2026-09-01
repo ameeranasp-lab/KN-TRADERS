@@ -19,6 +19,9 @@ import { scrapRates } from "@/utils/pricingCalculator";
 import TermsAcceptance from "@/components/TermsAcceptance";
 import { bookingFormSchema } from "@/lib/validationSchemas";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
+import { useFeature } from "@/hooks/useSiteSettings";
+import { Phone, MessageCircle } from "lucide-react";
+
 
 interface ScrapItem {
   id: string;
@@ -30,6 +33,9 @@ interface ScrapItem {
 
 export default function BookingPage() {
   const navigate = useNavigate();
+  const bookingsOpen = useFeature("bookingsOpen");
+  const photoUploadEnabled = useFeature("photoUpload");
+
   const location = useLocation();
   const [date, setDate] = useState<Date>();
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -132,8 +138,17 @@ export default function BookingPage() {
   };
 
   const handleSubmit = async () => {
+    if (!bookingsOpen) {
+      toast({
+        title: "Pickups Paused",
+        description: "We're not accepting new pickup requests right now. Please call us instead.",
+        variant: "destructive",
+      });
+      return;
+    }
     // Clear previous validation errors
     setValidationErrors({});
+
     
     // Validate form data using Zod
     const validationResult = bookingFormSchema.safeParse({
@@ -278,6 +293,40 @@ export default function BookingPage() {
     <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
       <BookingHeader />
 
+      {!bookingsOpen ? (
+        <section className="py-16">
+          <div className="container mx-auto px-4 max-w-2xl">
+            <Card className="shadow-medium">
+              <CardContent className="p-8 text-center space-y-4">
+                <Calendar className="w-10 h-10 mx-auto text-primary" />
+                <h2 className="text-2xl font-bold leading-tight">Pickups are paused right now</h2>
+                <p className="text-muted-foreground">
+                  We're not accepting new pickup requests at the moment. Call or message us and we'll
+                  arrange your collection as soon as we reopen.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                  <Button asChild variant="hero" size="lg">
+                    <a href="tel:+919497871067">
+                      <Phone className="mr-2 h-4 w-4" />
+                      Call +91 94978 71067
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" size="lg">
+                    <a
+                      href="https://wa.me/919497871067?text=Hi%20KN%20Traders%2C%20I%20want%20to%20sell%20scrap."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="mr-2 h-4 w-4" />
+                      WhatsApp us
+                    </a>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      ) : (
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12 animate-fade-in space-y-2">
@@ -332,11 +381,14 @@ export default function BookingPage() {
                   address={formData.address}
                 />
 
-                <PhotoUpload 
-                  photos={photos}
-                  onPhotosChange={setPhotos}
-                  onAddItemsToBooking={handleAddAIItems}
-                />
+                {photoUploadEnabled && (
+                  <PhotoUpload
+                    photos={photos}
+                    onPhotosChange={setPhotos}
+                    onAddItemsToBooking={handleAddAIItems}
+                  />
+                )}
+
 
                 <div className="space-y-2">
                   <Label htmlFor="notes">Additional Notes (Optional)</Label>
@@ -367,7 +419,7 @@ export default function BookingPage() {
                   size="xl" 
                   className="w-full"
                   onClick={handleSubmit}
-                  disabled={isSubmitting || !termsAccepted}
+                  disabled={isSubmitting || !termsAccepted || !bookingsOpen}
                 >
                   <Calendar className="mr-2" />
                   {isSubmitting ? "Submitting..." : "Confirm Booking"}
@@ -377,6 +429,7 @@ export default function BookingPage() {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }
