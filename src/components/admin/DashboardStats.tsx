@@ -55,7 +55,10 @@ export default function DashboardStats({
           <TrendingUp className="h-4 w-4 text-success" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">₹{totalRevenue.toLocaleString()}</div>
+          <div className="text-2xl font-bold truncate" title={`₹${totalRevenue.toLocaleString('en-IN')}`}>
+            ₹{new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 2 }).format(totalRevenue)}
+          </div>
+
           <p className="text-xs text-muted-foreground">Estimated payout</p>
         </CardContent>
       </Card>
