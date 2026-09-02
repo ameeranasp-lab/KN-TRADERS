@@ -12,7 +12,7 @@ import logo from '@/assets/kn-traders-logo-new.png';
 
 export default function AuthPage() {
   const navigate = useNavigate();
-  const { user, signIn, signUp } = useAuth();
+  const { user, loading, signIn, signUp } = useAuth();
   const nextParam = new URLSearchParams(window.location.search).get('next');
   const safeNext = nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : null;
   const [isLoading, setIsLoading] = useState(false);
@@ -21,14 +21,14 @@ export default function AuthPage() {
 
   // Redirect if already logged in
   useEffect(() => {
-    if (user) {
+    if (!loading && user) {
       if (safeNext) {
-        window.location.href = safeNext;
+        navigate(safeNext, { replace: true });
       } else {
-        navigate('/');
+        navigate('/', { replace: true });
       }
     }
-  }, [user, navigate, safeNext]);
+  }, [user, loading, navigate, safeNext]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,11 +47,6 @@ export default function AuthPage() {
         title: 'Welcome back!',
         description: 'You have successfully logged in.',
       });
-      if (safeNext) {
-        window.location.href = safeNext;
-      } else {
-        navigate('/');
-      }
     }
 
     setIsLoading(false);

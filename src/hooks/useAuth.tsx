@@ -26,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const resolve = async (session: Session | null) => {
       if (!active) return;
+      setLoading(true);
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -39,8 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
+        // Keep protected routes in their loading state until the role lookup
+        // completes. Publishing the user first briefly made them look like a
+        // signed-in non-admin and caused an incorrect access-denied redirect.
+        setLoading(true);
         // Defer async work out of the callback
         setTimeout(() => { void resolve(session); }, 0);
       }
@@ -66,6 +69,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .eq('role', 'admin')
         .maybeSingle();
 
+      if (error) {
+        console.error('Error checking admin status:', error);
+      }
       setIsAdmin(!!data && !error);
     } catch (error) {
       console.error('Error checking admin status:', error);
