@@ -128,13 +128,24 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleViewDetails(booking)}
-                    >
-                      <Eye className="w-4 h-4" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleViewDetails(booking)}
+                        aria-label="View booking details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate(`/admin/pickup/${booking.id}`)}
+                      >
+                        <CheckCircle2 className="w-4 h-4 mr-1" />
+                        Confirm
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
