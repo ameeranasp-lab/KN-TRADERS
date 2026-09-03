@@ -34,6 +34,7 @@ interface BookingsTableProps {
 }
 
 export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps) {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
