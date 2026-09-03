@@ -10,6 +10,7 @@ const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"));
 const RatesPage = lazy(() => import("@/pages/RatesPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const AdminPickupConfirmation = lazy(() => import("@/pages/AdminPickupConfirmation"));
 const OrderHistory = lazy(() => import("@/pages/OrderHistory"));
 const ContactUs = lazy(() => import("@/pages/ContactUs"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
@@ -32,6 +33,7 @@ const AnimatedRoutes = () => {
           <Route path="/rates" element={wrap(<RatesPage />)} />
           <Route path="/auth" element={wrap(<AuthPage />)} />
           <Route path="/admin" element={wrap(<AdminDashboard />)} />
+          <Route path="/admin/pickup/:id" element={wrap(<AdminPickupConfirmation />)} />
           <Route path="/order-history" element={wrap(<OrderHistory />)} />
           <Route path="/contact" element={wrap(<ContactUs />)} />
           <Route path="/about" element={wrap(<AboutUs />)} />

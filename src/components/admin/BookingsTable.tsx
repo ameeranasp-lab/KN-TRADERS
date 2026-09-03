@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, Search } from 'lucide-react';
+import { CheckCircle2, Eye, Search } from 'lucide-react';
 import BookingDetailsModal from './BookingDetailsModal';
 
 interface Booking {
@@ -33,6 +34,7 @@ interface BookingsTableProps {
 }
 
 export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps) {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -128,13 +130,24 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleViewDetails(booking)}
-                    >
-                      <Eye className="w-4 h-4" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleViewDetails(booking)}
+                        aria-label="View booking details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate(`/admin/pickup/${booking.id}`)}
+                      >
+                        <CheckCircle2 className="w-4 h-4 mr-1" />
+                        Confirm
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
