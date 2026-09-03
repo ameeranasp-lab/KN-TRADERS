@@ -26,6 +26,7 @@ interface CustomerNotification {
     status: string;
   };
   status: string;
+  customMessage?: string;
 }
 
 // Sanitize HTML to prevent XSS attacks
@@ -106,7 +107,7 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const { booking, status }: CustomerNotification = await req.json();
+    const { booking, status, customMessage }: CustomerNotification = await req.json();
 
     if (!booking.email) {
       console.log("No email address provided for customer");
@@ -130,9 +131,12 @@ const handler = async (req: Request): Promise<Response> => {
 
     const statusColor = status === "accepted" ? "#10b981" : "#ef4444";
     const statusText = status === "accepted" ? "ACCEPTED" : "DECLINED";
-    const statusMessage = status === "accepted" 
+    const defaultMessage = status === "accepted" 
       ? "Great news! Your scrap pickup booking has been accepted. Our team will contact you soon to confirm the pickup details."
       : "We regret to inform you that we cannot proceed with your scrap pickup booking at this time. Please contact us if you have any questions.";
+
+    const trimmedCustom = typeof customMessage === "string" ? customMessage.trim().slice(0, 1200) : "";
+    const statusMessage = (trimmedCustom ? escapeHtml(trimmedCustom) : defaultMessage).replace(/\n/g, "<br />");
 
     const scrapItemsHtml = booking.scrap_items
       .map(
