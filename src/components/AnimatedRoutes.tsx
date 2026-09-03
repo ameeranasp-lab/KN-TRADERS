@@ -33,6 +33,7 @@ const AnimatedRoutes = () => {
           <Route path="/rates" element={wrap(<RatesPage />)} />
           <Route path="/auth" element={wrap(<AuthPage />)} />
           <Route path="/admin" element={wrap(<AdminDashboard />)} />
+          <Route path="/admin/pickup/:id" element={wrap(<AdminPickupConfirmation />)} />
           <Route path="/order-history" element={wrap(<OrderHistory />)} />
           <Route path="/contact" element={wrap(<ContactUs />)} />
           <Route path="/about" element={wrap(<AboutUs />)} />
