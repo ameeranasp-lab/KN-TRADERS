@@ -10,6 +10,7 @@ const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"));
 const RatesPage = lazy(() => import("@/pages/RatesPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const AdminPickupConfirmation = lazy(() => import("@/pages/AdminPickupConfirmation"));
 const OrderHistory = lazy(() => import("@/pages/OrderHistory"));
 const ContactUs = lazy(() => import("@/pages/ContactUs"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
