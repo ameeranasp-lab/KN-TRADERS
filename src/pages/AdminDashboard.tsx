@@ -47,12 +47,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
-      toast({
-        title: 'Access Denied',
-        description: user ? 'This account does not have admin access.' : 'Please sign in to continue.',
-        variant: 'destructive',
-      });
-      navigate('/auth?next=/admin');
+      navigate('/auth?next=/admin', { replace: true });
     }
   }, [user, isAdmin, loading, navigate]);
 
