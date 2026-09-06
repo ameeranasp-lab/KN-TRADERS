@@ -13,7 +13,7 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const { user, isAdmin, loading, signIn } = useAuth();
   const nextParam = new URLSearchParams(window.location.search).get('next');
-  const safeNext = nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : '/admin';
+  const safeNext = nextParam?.startsWith('/admin') ? nextParam : '/admin';
   const [isLoading, setIsLoading] = useState(false);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
 
@@ -39,9 +39,8 @@ export default function AuthPage() {
     } else {
       toast({
         title: 'Welcome back!',
-        description: 'Opening the admin panel.',
+        description: 'Verifying access and opening the admin panel.',
       });
-      navigate(safeNext, { replace: true });
     }
 
     setIsLoading(false);
