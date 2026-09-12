@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { FestivalProvider } from "@/hooks/useFestival";
 import { SiteSettingsProvider, useFeature } from "@/hooks/useSiteSettings";
@@ -22,7 +22,10 @@ const GatedWidgets = () => (
   </>
 );
 
-const GatedWhatsApp = () => (useFeature("whatsappButton") ? <FloatingWhatsApp /> : null);
+const GatedWhatsApp = () => {
+  const location = useLocation();
+  return useFeature("whatsappButton") && !location.pathname.startsWith('/admin') ? <FloatingWhatsApp /> : null;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -33,8 +36,8 @@ const App = () => (
             <Toaster />
             <Sonner position="top-center" />
             <FestivalOverlay />
-            <GatedWhatsApp />
             <BrowserRouter>
+              <GatedWhatsApp />
               <FestivalBanner />
               <div className="pb-16 md:pb-0">
                 <AnimatedRoutes />

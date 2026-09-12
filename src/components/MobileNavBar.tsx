@@ -14,6 +14,8 @@ export default function MobileNavBar() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  if (location.pathname.startsWith('/admin')) return null;
+
   return (
     <motion.nav 
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-lg border-t border-border shadow-lg safe-area-bottom"
