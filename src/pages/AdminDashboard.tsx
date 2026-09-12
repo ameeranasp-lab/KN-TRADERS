@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { LogOut, ArrowLeft } from 'lucide-react';
+import { LogOut, ArrowLeft, ClipboardList, IndianRupee, SlidersHorizontal, Sparkles } from 'lucide-react';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
 import RateManager from '@/components/admin/RateManager';
@@ -13,6 +14,7 @@ import LiveRatesEditor from '@/components/admin/LiveRatesEditor';
 import FeatureManager from '@/components/admin/FeatureManager';
 import FestivalManager from '@/components/admin/FestivalManager';
 import logo from '@/assets/kn-traders-logo-new.png';
+import NotificationSettings from '@/components/admin/NotificationSettings';
 
 interface Booking {
   id: string;
@@ -66,8 +68,17 @@ export default function AdminDashboard() {
             schema: 'public',
             table: 'bookings'
           },
-          () => {
+          (payload) => {
             fetchBookings();
+            if (payload.eventType === 'INSERT' && document.visibilityState === 'visible' && 'Notification' in window && Notification.permission === 'granted') {
+              const record = payload.new as Booking;
+              const alert = new Notification('New pickup request', {
+                body: `${record.name} • ${record.preferred_date} • ₹${record.total_estimate || 0}`,
+                icon: '/admin-icon-192.png',
+                tag: record.id,
+              });
+              alert.onclick = () => navigate(`/admin/pickup/${record.id}`);
+            }
           }
         )
         .subscribe();
@@ -136,7 +147,7 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground py-4 shadow-lg">
+      <header className="sticky top-0 z-30 bg-primary text-primary-foreground py-3 shadow-lg safe-area-top">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -148,10 +159,10 @@ export default function AdminDashboard() {
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
-              <img src={logo} alt="KN Traders Logo" className="h-12 w-auto" />
+              <img src={logo} alt="KN Traders Logo" className="hidden h-11 w-auto sm:block" />
               <div>
                 <h1 className="text-2xl font-bold">KN TRADERS</h1>
-                <p className="text-sm opacity-90">Admin Dashboard</p>
+                <p className="text-xs opacity-90 sm:text-sm">Admin</p>
               </div>
             </div>
             <Button
@@ -159,15 +170,15 @@ export default function AdminDashboard() {
               onClick={handleLogout}
               className="text-primary-foreground hover:bg-primary-foreground/20"
             >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout
+              <LogOut className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-8">
+      <main className="container mx-auto space-y-4 px-3 py-4 sm:space-y-6 sm:px-4 sm:py-8">
         <DashboardStats
           totalBookings={stats.totalBookings}
           pendingBookings={stats.pendingBookings}
@@ -175,23 +186,22 @@ export default function AdminDashboard() {
           totalRevenue={stats.totalRevenue}
         />
 
-        <LiveRatesEditor />
-
-        <RateManager />
-
-        <FeatureManager />
-
-        <FestivalManager />
-
-        <Card>
-          <CardHeader>
-            <CardTitle>All Bookings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <BookingsTable bookings={bookings} onUpdate={fetchBookings} />
-          </CardContent>
-        </Card>
-      </div>
+        <NotificationSettings />
+        <Tabs defaultValue="bookings" className="space-y-4">
+          <TabsList className="grid h-auto w-full grid-cols-4 gap-1 p-1">
+            <TabsTrigger value="bookings" className="min-h-11 px-1"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Bookings</span></TabsTrigger>
+            <TabsTrigger value="rates" className="min-h-11 px-1"><IndianRupee className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Rates</span></TabsTrigger>
+            <TabsTrigger value="controls" className="min-h-11 px-1"><SlidersHorizontal className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Controls</span></TabsTrigger>
+            <TabsTrigger value="festivals" className="min-h-11 px-1"><Sparkles className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Festivals</span></TabsTrigger>
+          </TabsList>
+          <TabsContent value="bookings">
+            <Card><CardHeader className="p-4 sm:p-6"><CardTitle>Pickup requests</CardTitle></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><BookingsTable bookings={bookings} onUpdate={fetchBookings} /></CardContent></Card>
+          </TabsContent>
+          <TabsContent value="rates" className="space-y-4"><LiveRatesEditor /><RateManager /></TabsContent>
+          <TabsContent value="controls"><FeatureManager /></TabsContent>
+          <TabsContent value="festivals"><FestivalManager /></TabsContent>
+        </Tabs>
+      </main>
     </div>
   );
 }

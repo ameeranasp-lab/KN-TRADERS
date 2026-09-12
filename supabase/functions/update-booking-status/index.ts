@@ -13,7 +13,12 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const url = new URL(req.url);
-    const token = url.searchParams.get("token");
+    let token = url.searchParams.get("token");
+    if (!token && req.method === 'POST') {
+      const form = await req.formData();
+      const submittedToken = form.get('token');
+      token = typeof submittedToken === 'string' ? submittedToken : null;
+    }
 
     // Token is required for security
     if (!token) {
@@ -64,6 +69,13 @@ const handler = async (req: Request): Promise<Response> => {
 
     const bookingId = tokenData.booking_id;
     const newStatus = tokenData.action;
+
+    if (req.method !== 'POST') {
+      return new Response(generateConfirmationHtml(token, newStatus), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
+    }
 
     // Mark token as used first to prevent race conditions
     const { error: updateTokenError } = await supabase
@@ -196,6 +208,12 @@ function generateHtmlResponse(type: "success" | "error" | "warning", title: stri
       </body>
     </html>
   `;
+}
+
+function generateConfirmationHtml(token: string, action: string): string {
+  const safeAction = action === 'accepted' ? 'Accept' : 'Decline';
+  const color = action === 'accepted' ? '#10b981' : '#ef4444';
+  return `<!DOCTYPE html><html><head><title>Confirm ${safeAction}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f3f4f6}.card{background:#fff;padding:2rem;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.12);max-width:440px;margin:1rem;text-align:center}button{min-height:48px;width:100%;border:0;border-radius:6px;background:${color};color:#fff;font-size:1rem;font-weight:700;padding:.75rem 1rem}p{color:#6b7280;line-height:1.5}</style></head><body><main class="card"><h1>${safeAction} pickup?</h1><p>This action will update the request and notify the customer. It cannot be undone from this link.</p><form method="post"><input type="hidden" name="token" value="${token}"><button type="submit">Confirm ${safeAction}</button></form></main></body></html>`;
 }
 
 serve(handler);

@@ -54,11 +54,6 @@ export default function AdminPickupConfirmation() {
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
-      toast({
-        title: 'Access Denied',
-        description: user ? 'This account does not have admin access.' : 'Please sign in to continue.',
-        variant: 'destructive',
-      });
       navigate(`/auth?next=/admin/pickup/${id ?? ''}`);
     }
   }, [user, isAdmin, loading, navigate, id]);
@@ -175,7 +170,7 @@ export default function AdminPickupConfirmation() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 grid gap-6 lg:grid-cols-2">
+      <main className="container mx-auto px-4 py-5 sm:py-8 grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
