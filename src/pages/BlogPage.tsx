@@ -28,8 +28,8 @@ export default function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   useDocumentMeta({
-    title: "Scrap Selling Tips & Guides | KN Traders Blog",
-    description: "Expert tips on selling scrap metal, e-waste, paper, and industrial scrap in Kerala. Learn how to get best rates for copper, aluminium, iron, and more.",
+    title: "Blog | KN TRADERS",
+    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
     keywords: "scrap selling tips, copper scrap guide, e-waste recycling kerala, metal scrap rates, paper scrap tips, industrial scrap collection",
     canonicalUrl: "https://sell-your-scrap.lovable.app/blog"
   });

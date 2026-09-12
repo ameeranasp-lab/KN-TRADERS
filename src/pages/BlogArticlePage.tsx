@@ -22,8 +22,8 @@ export default function BlogArticlePage() {
   const relatedArticles = getRelatedArticles(slug || "", 3);
 
   useDocumentMeta({
-    title: article ? `${article.title} | KN Traders Blog` : "Article Not Found",
-    description: article?.excerpt || "Article not found",
+    title: article ? `${article.title} | KN TRADERS` : "Article Not Found | KN TRADERS",
+    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
     keywords: article?.keywords.join(", ") || "",
     canonicalUrl: `https://sell-your-scrap.lovable.app/blog/${slug}`,
     ogType: "article",

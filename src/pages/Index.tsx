@@ -10,7 +10,7 @@ import { fadeInUp, staggerContainer, mobileViewport, popIn } from "@/hooks/useMo
 
 const Index = () => {
   useDocumentMeta({
-    title: "Sell Scrap Online in Kerala | KN Traders Pattambi",
+    title: "KN TRADERS",
     description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
     keywords: "sell scrap online kerala, scrap buyer near me pattambi, copper scrap rate today, aluminium scrap price per kg, free scrap pickup palakkad, kabadiwala online, e-waste recycling kerala",
     canonicalUrl: "https://sell-your-scrap.lovable.app/"

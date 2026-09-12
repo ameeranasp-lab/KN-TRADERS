@@ -41,8 +41,8 @@ export default function BookingPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   useDocumentMeta({
-    title: "Book Free Scrap Pickup Online | Doorstep Collection Kerala | Same Day Service",
-    description: "Book FREE doorstep scrap pickup in 2 minutes! Sell copper, aluminium, iron, paper, e-waste from home. Same-day collection in Pattambi & Palakkad. Instant payment. No minimum order!",
+    title: "Sell Scrap | KN TRADERS",
+    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
     keywords: "book scrap pickup online, free scrap collection near me, doorstep raddi pickup, kabadiwala home pickup, sell scrap from home, same day scrap pickup kerala, instant scrap payment",
     canonicalUrl: "https://sell-your-scrap.lovable.app/book"
   });
