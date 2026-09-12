@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CheckCircle2, Eye, Search } from 'lucide-react';
+import { CheckCircle2, Eye, Search, Phone, MessageCircle, MapPin, CalendarDays } from 'lucide-react';
 import BookingDetailsModal from './BookingDetailsModal';
 
 interface Booking {
@@ -49,14 +49,17 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
     const matchesStatus = statusFilter === 'all' || booking.status === statusFilter;
     
     return matchesSearch && matchesStatus;
+  }).sort((a, b) => {
+    if (a.status === 'pending' && b.status !== 'pending') return -1;
+    if (a.status !== 'pending' && b.status === 'pending') return 1;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-warning/20 text-warning-foreground';
-      case 'confirmed': return 'bg-primary/20 text-primary';
-      case 'completed': return 'bg-success/20 text-success';
-      case 'cancelled': return 'bg-destructive/20 text-destructive';
+      case 'accepted': return 'bg-success/20 text-success';
+      case 'declined': return 'bg-destructive/20 text-destructive';
       default: return 'bg-muted';
     }
   };
@@ -86,15 +89,42 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="confirmed">Confirmed</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
+            <SelectItem value="accepted">Accepted</SelectItem>
+            <SelectItem value="declined">Declined</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      {/* Table */}
-      <div className="border rounded-lg">
+      <div className="space-y-3 md:hidden">
+        {filteredBookings.length === 0 ? (
+          <div className="rounded-md border py-10 text-center text-muted-foreground">No bookings found</div>
+        ) : filteredBookings.map((booking) => {
+          const digits = booking.phone.replace(/\D/g, '');
+          const phone = digits.length === 10 ? `91${digits}` : digits;
+          const message = encodeURIComponent(`Hi ${booking.name}, this is KN TRADERS regarding your scrap pickup request.`);
+          return (
+            <article key={booking.id} className="rounded-md border bg-card p-4 shadow-soft">
+              <div className="flex items-start justify-between gap-3">
+                <div><h3 className="font-semibold">{booking.name}</h3><p className="text-sm text-muted-foreground">₹{booking.total_estimate || 0} estimate</p></div>
+                <Badge className={getStatusColor(booking.status)}>{booking.status}</Badge>
+              </div>
+              <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />{new Date(booking.preferred_date).toLocaleDateString('en-IN')} • {booking.preferred_time}</p>
+                <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span className="line-clamp-2">{booking.address}</span></p>
+              </div>
+              <div className="mt-4 grid grid-cols-4 gap-2">
+                <Button variant="outline" size="icon" onClick={() => handleViewDetails(booking)} aria-label={`View ${booking.name}'s booking`}><Eye className="h-4 w-4" /></Button>
+                <Button asChild variant="outline" size="icon"><a href={`tel:${booking.phone}`} aria-label={`Call ${booking.name}`}><Phone className="h-4 w-4" /></a></Button>
+                <Button asChild variant="outline" size="icon"><a href={`https://wa.me/${phone}?text=${message}`} target="_blank" rel="noreferrer" aria-label={`Message ${booking.name} on WhatsApp`}><MessageCircle className="h-4 w-4" /></a></Button>
+                <Button size="icon" onClick={() => navigate(`/admin/pickup/${booking.id}`)} aria-label={`Manage ${booking.name}'s booking`}><CheckCircle2 className="h-4 w-4" /></Button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto rounded-lg border md:block">
         <Table>
           <TableHeader>
             <TableRow>

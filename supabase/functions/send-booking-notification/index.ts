@@ -4,6 +4,46 @@ import { Resend } from "npm:resend@2.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
+async function sendPushNotifications(supabase: ReturnType<typeof createClient>, booking: BookingNotification) {
+  if (!booking.id) return;
+  const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
+  const connectionApiKey = Deno.env.get('FIREBASE_MESSAGING_API_KEY');
+  if (!lovableApiKey || !connectionApiKey) return;
+
+  const { data: subscriptions, error } = await supabase
+    .from('admin_push_subscriptions')
+    .select('id, device_token')
+    .eq('is_active', true);
+  if (error || !subscriptions?.length) return;
+
+  const path = `/admin/pickup/${booking.id}`;
+  await Promise.allSettled(subscriptions.map(async (subscription) => {
+    const response = await fetch('https://connector-gateway.lovable.dev/firebase_messaging/v1/projects/_/messages:send', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${lovableApiKey}`,
+        'X-Connection-Api-Key': connectionApiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        message: {
+          token: subscription.device_token,
+          notification: { title: 'New pickup request', body: `${booking.name} • ${booking.preferred_date} • ₹${booking.total_estimate}` },
+          data: { path, bookingId: booking.id },
+          webpush: { fcm_options: { link: path }, notification: { icon: '/admin-icon-192.png' } },
+        },
+      }),
+    });
+    if (!response.ok) {
+      const details = await response.text();
+      console.error(`FCM send failed [${response.status}]: ${details}`);
+      if (response.status === 404 || response.status === 400) {
+        await supabase.from('admin_push_subscriptions').update({ is_active: false }).eq('id', subscription.id);
+      }
+    }
+  }));
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -240,6 +280,8 @@ const handler = async (req: Request): Promise<Response> => {
         ${booking.notes ? `<h2>Additional Notes</h2><p>${booking.notes}</p>` : ""}
       </div>
     `;
+
+    await sendPushNotifications(supabase, booking);
 
     const emailResponse = await resend.emails.send({
       from: "KN Traders <onboarding@resend.dev>",
