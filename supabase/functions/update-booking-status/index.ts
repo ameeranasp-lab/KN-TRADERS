@@ -13,7 +13,12 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const url = new URL(req.url);
-    const token = url.searchParams.get("token");
+    let token = url.searchParams.get("token");
+    if (!token && req.method === 'POST') {
+      const form = await req.formData();
+      const submittedToken = form.get('token');
+      token = typeof submittedToken === 'string' ? submittedToken : null;
+    }
 
     // Token is required for security
     if (!token) {

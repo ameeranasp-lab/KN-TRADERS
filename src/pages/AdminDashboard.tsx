@@ -70,7 +70,7 @@ export default function AdminDashboard() {
           },
           (payload) => {
             fetchBookings();
-            if (payload.eventType === 'INSERT' && document.visibilityState === 'visible' && Notification.permission === 'granted') {
+            if (payload.eventType === 'INSERT' && document.visibilityState === 'visible' && 'Notification' in window && Notification.permission === 'granted') {
               const record = payload.new as Booking;
               const alert = new Notification('New pickup request', {
                 body: `${record.name} • ${record.preferred_date} • ₹${record.total_estimate || 0}`,
