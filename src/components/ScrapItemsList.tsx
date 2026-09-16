@@ -35,7 +35,10 @@ export default function ScrapItemsList({
   onUpdateItem, 
   onRemoveItem 
 }: ScrapItemsListProps) {
-  const totalEstimatedValue = scrapItems.reduce((total, item) => total + item.estimatedValue, 0);
+  const totalEstimatedValue = scrapItems.reduce(
+    (total, item) => total + (Number(item.estimatedValue) || 0),
+    0,
+  );
 
   const handleItemUpdate = (id: string, field: keyof ScrapItem, value: string) => {
     onUpdateItem(id, field, value);

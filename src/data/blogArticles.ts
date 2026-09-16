@@ -57,7 +57,7 @@ Copper prices fluctuate with global markets. Monitor trends and sell when prices
 
 KN Traders offers the best copper rates in Pattambi and Palakkad areas with free doorstep pickup. We pay ₹720-750/kg for quality copper scrap with instant payment via cash or UPI.
 
-**Ready to sell your copper scrap?** [Book a free pickup today](/book) and get paid instantly!
+**Ready to sell your copper scrap?** [Sell your scrap today](/booking) and get paid instantly!
     `
   },
   {
@@ -120,7 +120,7 @@ We follow environmentally responsible practices:
 - Proper disposal of hazardous materials
 - Maximum value extraction for sellers
 
-**Have old electronics lying around?** [Schedule a free pickup](/book) and turn your e-waste into cash!
+**Have old electronics lying around?** [Sell your e-waste](/booking) and turn it into cash!
     `
   },
   {
@@ -182,7 +182,7 @@ Average household generates 5-10 kg paper waste monthly. That's ₹100-200/month
 
 **Businesses and Offices**: Large quantities of office paper? We offer scheduled pickups with premium rates. [Contact us](/contact) for bulk deals.
 
-**Ready to clear your paper pile?** [Book a pickup now](/book) and get instant payment!
+**Ready to clear your paper pile?** [Sell your paper scrap now](/booking) and get instant payment!
     `
   },
   {
@@ -253,7 +253,7 @@ Keep cast aluminium separate from sheet and extruded types.
 | Steel | ₹48 | Yes |
 | Iron | ₹32 | Yes |
 
-**Have aluminium scrap to sell?** [Get a free pickup](/book) from KN Traders with instant payment at best market rates!
+**Have aluminium scrap to sell?** [Sell it to KN Traders](/booking) with instant payment at best market rates!
     `
   },
   {
@@ -329,7 +329,7 @@ We offer scheduled collection contracts for factories with:
 - Dedicated account manager
 - Volume-based pricing
 
-**Factory or business looking for scrap collection?** [Contact us](/contact) to discuss a partnership or [schedule your first pickup](/book)!
+**Factory or business looking for scrap collection?** [Contact us](/contact) to discuss a partnership or [sell your first load](/booking)!
     `
   }
 ];

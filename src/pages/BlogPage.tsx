@@ -186,8 +186,8 @@ export default function BlogPage() {
             Get the best rates in Kerala with free doorstep pickup. Instant payment guaranteed!
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Button size="lg" onClick={() => navigate('/book')}>
-              Book Free Pickup
+            <Button size="lg" onClick={() => navigate('/booking')}>
+              Sell Scrap
             </Button>
             <Button size="lg" variant="outline" onClick={() => navigate('/rates')}>
               View Current Rates

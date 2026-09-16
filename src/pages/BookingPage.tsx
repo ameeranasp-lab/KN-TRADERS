@@ -101,7 +101,9 @@ export default function BookingPage() {
   const updateScrapItem = (id: string, field: keyof ScrapItem, value: string) => {
     setScrapItems(items => 
       items.map(item => 
-        item.id === id ? { ...item, [field]: value } : item
+        item.id === id
+          ? { ...item, [field]: field === "estimatedValue" ? Number(value) || 0 : value }
+          : item
       )
     );
   };
@@ -220,7 +222,7 @@ export default function BookingPage() {
     // Calculate totals
     const distance = estimateDistance(formData.address);
     const pickupFee = calculatePickupFee(distance);
-    const itemsTotal = scrapItems.reduce((sum, item) => sum + (item.estimatedValue || 0), 0);
+    const itemsTotal = scrapItems.reduce((sum, item) => sum + (Number(item.estimatedValue) || 0), 0);
     const totalEstimate = itemsTotal - pickupFee;
 
     const bookingData = {

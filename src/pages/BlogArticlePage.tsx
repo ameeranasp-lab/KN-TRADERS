@@ -173,8 +173,8 @@ export default function BlogArticlePage() {
               Instant payment via Cash or UPI!
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={() => navigate('/book')}>
-                Book Free Pickup
+              <Button onClick={() => navigate('/booking')}>
+                Sell Scrap
               </Button>
               <Button variant="outline" onClick={() => navigate('/rates')}>
                 View Current Rates
