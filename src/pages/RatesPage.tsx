@@ -118,7 +118,7 @@ export default function RatesPage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <h1 className="text-2xl font-bold text-orange-800">KN TRADERS</h1>
+                <h1 className="text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates Kerala</h1>
                 <p className="text-sm text-orange-600">Fixed Transparent Rates</p>
               </motion.div>
             </div>
