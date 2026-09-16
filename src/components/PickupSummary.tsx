@@ -17,7 +17,10 @@ interface PickupSummaryProps {
 }
 
 export default function PickupSummary({ scrapItems, address }: PickupSummaryProps) {
-  const totalItemValue = scrapItems.reduce((total, item) => total + item.estimatedValue, 0);
+  const totalItemValue = scrapItems.reduce(
+    (total, item) => total + (Number(item.estimatedValue) || 0),
+    0,
+  );
   const estimatedDistance = estimateDistance(address);
   const pickupFee = calculatePickupFee(estimatedDistance);
   const finalAmount = totalItemValue - pickupFee;
