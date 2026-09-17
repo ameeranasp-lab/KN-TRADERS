@@ -15,7 +15,7 @@ interface MetaOptions {
 
 const BASE_URL = 'https://sell-your-scrap.lovable.app';
 const DEFAULT_IMAGE = `${BASE_URL}/kn-traders-logo.png`;
-const SITE_NAME = 'KN Traders';
+const SITE_NAME = 'KN TRADERS';
 const DEFAULT_TITLE = 'KN TRADERS';
 
 export const useDocumentMeta = ({
