@@ -22,7 +22,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 z-0">
         <motion.img 
           src={heroImage} 
-          alt="Sell scrap online - Professional scrap collection service in Kerala with free doorstep pickup"
+          alt="Sell scrap online - Metal and industrial scrap enquiries across India"
           className="w-full h-full object-cover"
           initial={cinematic ? { scale: 1.1 } : false}
           animate={cinematic ? { scale: 1 } : undefined}
@@ -52,7 +52,7 @@ export default function HeroSection() {
             className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight ${cinematic ? "reveal-mask" : ""}`}
             variants={fadeInUp}
           >
-            Scrap Buyers in Pattambi & Palakkad
+            Scrap Buyers Across India
           </motion.h1>
           <motion.p 
             className="text-base sm:text-lg md:text-2xl font-medium"
@@ -64,7 +64,7 @@ export default function HeroSection() {
             className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
             variants={fadeInUp}
           >
-            Sell copper, aluminium, iron, steel and industrial scrap. Share your material details for a quote and confirm pickup availability with our Pattambi team.
+            Sell copper, aluminium, iron, steel and industrial scrap. Share your material details for a quote and confirm pickup availability with our team across India.
           </motion.p>
           
           <motion.div 

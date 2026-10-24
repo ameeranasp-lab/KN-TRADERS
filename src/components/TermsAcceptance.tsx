@@ -67,8 +67,7 @@ export default function TermsAcceptance({ accepted, onAcceptChange, error }: Ter
                     <section>
                       <h3 className="font-semibold text-base mb-2">2. Service Description</h3>
                       <p className="text-muted-foreground leading-relaxed">
-                        KN Traders provides doorstep scrap collection services in Pattambi and surrounding 
-                        areas within Palakkad district. We buy various types of scrap materials including 
+                        KN Traders accepts scrap enquiries across India. Pickup availability, transport charges and scheduling require confirmation by our team. We buy various types of scrap materials including 
                         metals, paper, plastic, and electronics.
                       </p>
                     </section>
@@ -234,3 +233,4 @@ export default function TermsAcceptance({ accepted, onAcceptChange, error }: Ter
     </div>
   );
 }
+

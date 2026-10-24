@@ -133,7 +133,7 @@ const AboutUs = () => {
     {
       icon: CheckCircle,
       title: "Reliability",
-      description: "When we commit to a pickup time, we honor it. Our reliable service has earned the trust of thousands of customers across the region."
+      description: "When we commit to a pickup time, we honor it. Our reliable service has earned the trust of thousands of customers across India."
     },
     {
       icon: Shield,
@@ -174,7 +174,7 @@ const AboutUs = () => {
             About KN TRADERS
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            Your trusted partner for scrap collection and recycling services in Kerala
+            Your trusted partner for scrap collection and recycling enquiries across India
           </p>
           <div className="flex items-center justify-center gap-2 mt-6 text-primary animate-fade-in" style={{ animationDelay: '0.2s' }}>
             <MapPin className="w-5 h-5" />
@@ -194,11 +194,11 @@ const AboutUs = () => {
             
             <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground">
               <p className="text-base md:text-lg leading-relaxed">
-                <strong className="text-foreground">KN TRADERS</strong> is a professionally managed scrap trading company headquartered in <strong className="text-foreground">Pattambi, Palakkad District, Kerala</strong>. With years of experience in the recycling industry, we have established ourselves as a reliable name in the collection, purchase, and processing of various scrap materials across the region.
+                <strong className="text-foreground">KN TRADERS</strong> is a professionally managed scrap trading company headquartered in <strong className="text-foreground">Pattambi, Palakkad District, Kerala</strong>. With years of experience in the recycling industry, we have established ourselves as a reliable name in the collection, purchase, and processing of various scrap materials across India.
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
-                Our operations are centered around our Pattambi location, from where we serve customers throughout Palakkad and surrounding areas. We take pride in offering doorstep pickup services that make scrap selling convenient and hassle-free for households, businesses, and industries alike.
+                Our operations are centered around our Pattambi location, from where we serve customers across India, with collection subject to confirmation. We take pride in offering doorstep pickup services that make scrap selling convenient and hassle-free for households, businesses, and industries alike.
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
@@ -426,7 +426,7 @@ const AboutUs = () => {
                     <h3 className="text-xl font-bold text-foreground">Our Vision</h3>
                   </div>
                   <p className="text-muted-foreground leading-relaxed">
-                    To become Kerala's most trusted scrap trading company, known for our integrity, customer-centric approach, and commitment to environmental responsibility. We envision a future where every recyclable item finds its way back into the production cycle, creating a cleaner and greener world.
+                    To become India’s most trusted scrap trading company, known for our integrity, customer-centric approach, and commitment to environmental responsibility. We envision a future where every recyclable item finds its way back into the production cycle, creating a cleaner and greener world.
                   </p>
                 </CardContent>
               </Card>
@@ -467,7 +467,7 @@ const AboutUs = () => {
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-2xl md:text-4xl font-bold mb-4">Ready to Sell Your Scrap?</h2>
           <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-            Experience the easiest way to sell scrap in Kerala. Book your free doorstep pickup today and get the best rates for your recyclables.
+            Experience the easiest way to sell scrap across India. Book your free doorstep pickup today and get the best rates for your recyclables.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 

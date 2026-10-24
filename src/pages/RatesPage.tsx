@@ -100,7 +100,7 @@ export default function RatesPage() {
               </motion.div>
               <motion.img 
                 src={logo} 
-                alt="KN Traders - Scrap Buyers in Kerala" 
+                alt="KN Traders - Scrap Buyers Across India" 
                 className="h-12 w-auto"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -111,7 +111,7 @@ export default function RatesPage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <h1 className="text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates Kerala</h1>
+                <h1 className="text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates India</h1>
                 <p className="text-sm text-orange-600">Material Buying Rates</p>
               </motion.div>
             </div>
