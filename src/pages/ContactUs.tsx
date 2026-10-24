@@ -60,7 +60,7 @@ export default function ContactUs() {
             </motion.div>
             <motion.img 
               src={logo} 
-              alt="KN Traders - Scrap Buyers in Kerala" 
+              alt="KN Traders - Scrap Buyers Across India"
               className="h-10 w-auto"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}

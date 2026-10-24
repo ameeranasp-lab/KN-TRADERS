@@ -68,7 +68,7 @@ export default function BlogArticlePage() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <Link to="/" className="flex items-center gap-2" aria-label="KN Traders home">
-              <img src={logo} alt="KN Traders - Scrap Buyers in Kerala" className="h-10 w-auto" />
+              <img src={logo} alt="KN Traders - Scrap Buyers Across India" className="h-10 w-auto" />
               <div className="hidden sm:block">
                 <span className="text-lg font-bold block">KN TRADERS</span>
                 <p className="text-xs opacity-90">Blog</p>
@@ -147,8 +147,8 @@ export default function BlogArticlePage() {
           <div className="mt-10 p-6 bg-primary/10 rounded-xl border border-primary/20">
             <h3 className="text-xl font-bold mb-3">Ready to Sell Your Scrap?</h3>
             <p className="text-muted-foreground mb-4">
-              Get the best rates in Kerala with free doorstep pickup from KN Traders. 
-              Instant payment via Cash or UPI!
+              Contact KN Traders for scrap buying enquiries across India.
+              Confirm pricing, transport and payment terms with our team.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => navigate('/booking')}>

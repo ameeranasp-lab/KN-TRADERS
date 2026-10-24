@@ -10,10 +10,11 @@ export default defineMcp({
   title: "KN Traders MCP",
   version: "0.1.0",
   instructions:
-    "Tools for KN Traders, a scrap collection service in Pattambi, Kerala. Use `get_scrap_rates` to look up fixed buying rates, `create_pickup_booking` to schedule a free doorstep scrap pickup, and `list_pickup_bookings` to review bookings visible to the signed-in account.",
+    "Tools for KN Traders, a scrap trading business accepting enquiries across India. Use `get_scrap_rates` to look up listed buying rates, `create_pickup_booking` to request a scrap pickup subject to team confirmation of availability and transport charges, and `list_pickup_bookings` to review bookings visible to the signed-in account.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
   tools: [getScrapRatesTool, createPickupBookingTool, listPickupBookingsTool],
 });
+

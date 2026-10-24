@@ -43,21 +43,12 @@ export const calculateItemValue = (category: string, material: string, quantity:
   return Math.round(rate * numQuantity);
 };
 
-// Distance-based pickup fee calculation
-export const calculatePickupFee = (distance: number): number => {
-  if (distance <= 5) return 0; // Free for 5km
-  const extraDistance = distance - 5;
-  const feePerKm = 10; // ₹10 per km beyond 5km
-  return Math.round(extraDistance * feePerKm);
-};
-
-// Estimate distance from address (simplified - in real app would use Maps API)
-export const estimateDistance = (address: string): number => {
-  if (!address) return 0;
-  const lowerAddress = address.toLowerCase();
-  if (lowerAddress.includes('city center') || lowerAddress.includes('central')) return 2;
-  if (lowerAddress.includes('nearby') || lowerAddress.includes('close')) return 3;
-  if (lowerAddress.includes('suburb') || lowerAddress.includes('outskirts')) return 8;
-  if (lowerAddress.includes('far') || lowerAddress.includes('distant')) return 12;
-  return Math.min(15, Math.max(3, address.length / 10));
-};
+/** Transport needs a real quote; never infer kilometres from address text. */
+export const getPickupEstimate = (items: { estimatedValue: number }[]) => ({
+  distance: null,
+  pickup_fee: null,
+  total_estimate: items.reduce((sum, item) => {
+    const value = Number(item.estimatedValue);
+    return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+  }, 0),
+});

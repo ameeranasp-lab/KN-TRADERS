@@ -21,13 +21,14 @@ export default defineTool({
   name: "create_pickup_booking",
   title: "Create scrap pickup booking",
   description:
-    "Book a free doorstep scrap pickup with KN Traders (Pattambi, Kerala). Requires customer name, phone, address, preferred date and time slot.",
+    "Request a scrap pickup with KN Traders anywhere in India. Collection, transport charges and timing require team confirmation. Requires customer name, phone, address, preferred date and time slot.",
   inputSchema: {
     name: z.string().describe("Customer full name."),
     phone: z.string().describe("Contact phone number."),
     email: z.string().optional().describe("Optional contact email."),
     address: z.string().describe("Full pickup address."),
     city: z.string().optional(),
+    state: z.string().optional().describe("Indian state or union territory."),
     pincode: z.string().optional(),
     preferred_date: z.string().describe("Preferred pickup date, YYYY-MM-DD."),
     preferred_time: z.string().describe("Preferred time slot, e.g. '10:00 AM - 12:00 PM'."),
@@ -66,6 +67,10 @@ export default defineTool({
           email: input.email ?? null,
           address: input.address,
           city: input.city ?? null,
+          state: input.state ?? null,
+          distance: null,
+          pickup_fee: null,
+          status: "pending",
           pincode: input.pincode ?? null,
           preferred_date: input.preferred_date,
           preferred_time: input.preferred_time,
@@ -90,7 +95,7 @@ export default defineTool({
         content: [
           {
             type: "text",
-            text: `Pickup booked for ${input.preferred_date}, ${input.preferred_time}. Estimated value: ₹${total_estimate}. KN Traders will confirm shortly.`,
+            text: `Pickup request received for ${input.preferred_date}, ${input.preferred_time}. Material estimate before transport: ₹${total_estimate}. KN Traders will confirm availability, charges and timing.`,
           },
         ],
         structuredContent: { booking: summary },
@@ -100,3 +105,4 @@ export default defineTool({
     }
   },
 });
+

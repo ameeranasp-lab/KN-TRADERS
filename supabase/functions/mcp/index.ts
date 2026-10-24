@@ -110,13 +110,14 @@ var itemSchema = z2.object({
 var create_pickup_booking_default = defineTool2({
   name: "create_pickup_booking",
   title: "Create scrap pickup booking",
-  description: "Book a free doorstep scrap pickup with KN Traders (Pattambi, Kerala). Requires customer name, phone, address, preferred date and time slot.",
+  description: "Request a scrap pickup with KN Traders anywhere in India. Collection, transport charges and timing require team confirmation. Requires customer name, phone, address, preferred date and time slot.",
   inputSchema: {
     name: z2.string().describe("Customer full name."),
     phone: z2.string().describe("Contact phone number."),
     email: z2.string().optional().describe("Optional contact email."),
     address: z2.string().describe("Full pickup address."),
     city: z2.string().optional(),
+    state: z2.string().optional().describe("Indian state or union territory."),
     pincode: z2.string().optional(),
     preferred_date: z2.string().describe("Preferred pickup date, YYYY-MM-DD."),
     preferred_time: z2.string().describe("Preferred time slot, e.g. '10:00 AM - 12:00 PM'."),
@@ -148,6 +149,10 @@ var create_pickup_booking_default = defineTool2({
         email: input.email ?? null,
         address: input.address,
         city: input.city ?? null,
+        state: input.state ?? null,
+        distance: null,
+        pickup_fee: null,
+        status: "pending",
         pincode: input.pincode ?? null,
         preferred_date: input.preferred_date,
         preferred_time: input.preferred_time,
@@ -169,7 +174,7 @@ var create_pickup_booking_default = defineTool2({
         content: [
           {
             type: "text",
-            text: `Pickup booked for ${input.preferred_date}, ${input.preferred_time}. Estimated value: \u20B9${total_estimate}. KN Traders will confirm shortly.`
+            text: `Pickup request received for ${input.preferred_date}, ${input.preferred_time}. Material estimate before transport: \u20B9${total_estimate}. KN Traders will confirm availability, charges and timing.`
           }
         ],
         structuredContent: { booking: summary }
@@ -231,7 +236,7 @@ var mcp_default = defineMcp({
   name: "kn-traders-mcp",
   title: "KN Traders MCP",
   version: "0.1.0",
-  instructions: "Tools for KN Traders, a scrap collection service in Pattambi, Kerala. Use `get_scrap_rates` to look up fixed buying rates, `create_pickup_booking` to schedule a free doorstep scrap pickup, and `list_pickup_bookings` to review bookings visible to the signed-in account.",
+  instructions: "Tools for KN Traders, a scrap trading business accepting enquiries across India. Use `get_scrap_rates` to look up listed buying rates, `create_pickup_booking` to request a scrap pickup subject to team confirmation of availability and transport charges, and `list_pickup_bookings` to review bookings visible to the signed-in account.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

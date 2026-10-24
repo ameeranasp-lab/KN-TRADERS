@@ -67,9 +67,9 @@ export default function BookingConfirmation() {
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mb-4">
                 <CheckCircle className="w-12 h-12 text-green-600" />
               </div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">Booking Confirmed!</h1>
+              <h1 className="text-3xl font-bold text-foreground mb-2">Request Received!</h1>
               <p className="text-muted-foreground">
-                Thank you for your booking. We'll contact you soon to confirm the pickup.
+                Thank you. Our team will confirm pickup availability, transport charges and timing for your location.
               </p>
             </div>
 
@@ -105,10 +105,10 @@ export default function BookingConfirmation() {
                   </div>
                 </div>
 
-                {/* Pickup Schedule */}
+                {/* Preferred Pickup Schedule */}
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                    Pickup Schedule
+                    Preferred Pickup Schedule
                   </h3>
                   <div className="grid gap-3">
                     <div className="flex items-center gap-3">
@@ -149,7 +149,7 @@ export default function BookingConfirmation() {
                     <span className="text-primary">₹{booking.total_estimate.toLocaleString()}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    *Final amount may vary based on actual weight and quality
+                    *Material estimate before transport. Final amount depends on weight, quality and agreed collection charges.
                   </p>
                 </div>
 

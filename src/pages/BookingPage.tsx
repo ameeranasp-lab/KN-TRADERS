@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { estimateDistance, calculatePickupFee } from "@/utils/pricingCalculator";
+import { getPickupEstimate } from "@/utils/pricingCalculator";
 import BookingHeader from "@/components/BookingHeader";
 import PersonalInfoForm from "@/components/PersonalInfoForm";
 import AddressForm from "@/components/AddressForm";
@@ -212,21 +213,18 @@ export default function BookingPage() {
 
     setIsSubmitting(true);
     
-    // Calculate totals
-    const distance = estimateDistance(formData.address);
-    const pickupFee = calculatePickupFee(distance);
-    const itemsTotal = scrapItems.reduce((sum, item) => sum + (Number(item.estimatedValue) || 0), 0);
-    const totalEstimate = itemsTotal - pickupFee;
+    // Nationwide transport is quoted after the team reviews the request.
+    const { distance, pickup_fee: pickupFee, total_estimate: totalEstimate } = getPickupEstimate(scrapItems);
 
     const bookingData = {
-      name: formData.name,
-      phone: formData.phone,
-      email: formData.email || null,
-      address: formData.address,
-      pincode: formData.pincode || null,
-      city: formData.city || null,
-      state: formData.state || null,
-      preferred_date: date.toISOString().split('T')[0],
+      name: validationResult.data.name,
+      phone: validationResult.data.phone,
+      email: validationResult.data.email || null,
+      address: validationResult.data.address,
+      pincode: validationResult.data.pincode || null,
+      city: validationResult.data.city || null,
+      state: validationResult.data.state || null,
+      preferred_date: format(date, "yyyy-MM-dd"),
       preferred_time: formData.timeSlot,
       scrap_items: scrapItems.map(item => ({
         category: item.category,
@@ -244,7 +242,8 @@ export default function BookingPage() {
     // Submit to backend (no .select() to avoid RLS requirements)
     const { error } = await supabase
       .from('bookings')
-      .insert([bookingData]);
+      .insert([bookingData])
+      .then(result => result, () => ({ error: new Error("Unable to submit pickup request") }));
 
     if (error) {
       toast({
@@ -267,7 +266,7 @@ export default function BookingPage() {
       city: formData.city,
       state: formData.state,
       pincode: formData.pincode,
-      preferred_date: date.toISOString().split('T')[0],
+      preferred_date: format(date, "yyyy-MM-dd"),
       preferred_time: formData.timeSlot,
       scrap_items: scrapItems.map(item => ({
         category: item.category,
@@ -325,8 +324,8 @@ export default function BookingPage() {
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12 animate-fade-in space-y-2">
-            <h2 className="text-3xl font-bold leading-tight">Schedule Your Pickup</h2>
-            <p className="text-muted-foreground leading-normal">Easy and convenient scrap collection service</p>
+            <h2 className="text-3xl font-bold leading-tight">Request Your Pickup</h2>
+            <p className="text-muted-foreground leading-normal">India-wide enquiries; pickup and transport confirmed by our team</p>
           </div>
 
           <div className="max-w-4xl mx-auto">
@@ -417,7 +416,7 @@ export default function BookingPage() {
                   disabled={isSubmitting || !termsAccepted || !bookingsOpen}
                 >
                   <Calendar className="mr-2" />
-                  {isSubmitting ? "Submitting..." : "Confirm Booking"}
+                  {isSubmitting ? "Submitting..." : "Submit Pickup Request"}
                 </Button>
               </CardContent>
             </Card>

@@ -16,14 +16,14 @@ export const blogArticles: BlogArticle[] = [
   {
     id: "1",
     slug: "how-to-get-best-price-for-scrap-copper-kerala",
-    title: "How to Get the Best Price for Scrap Copper in Kerala",
+    title: "How to Get the Best Price for Scrap Copper in India",
     excerpt: "Learn expert tips to maximize your earnings when selling copper scrap. From sorting techniques to timing your sale, discover how to get top rates.",
     category: "Metal Scrap",
     author: "KN Traders",
     publishedDate: "2026-01-15",
     readTime: "5 min read",
     image: "/kn-traders-logo.png",
-    keywords: ["copper scrap price kerala", "sell copper wire", "best copper rate", "scrap copper buyer"],
+    keywords: ["copper scrap price india", "sell copper wire", "best copper rate", "scrap copper buyer"],
     content: `
 ## Why Copper Scrap Commands Premium Prices
 
@@ -53,9 +53,9 @@ Larger quantities often get better per-kg rates. Consider accumulating before se
 **5. Time Your Sale**
 Copper prices fluctuate with global markets. Monitor trends and sell when prices peak.
 
-### Where to Sell Copper in Kerala
+### Where to Sell Copper in India
 
-Contact KN TRADERS in Pattambi with the copper grade, estimated weight and pickup location. Check the [rates page](/rates) and confirm your quote and collection terms with the team.
+Contact KN TRADERS with the copper grade, estimated weight and pickup location. Check the [rates page](/rates) and confirm your quote and collection terms with the team.
 
 **Ready to sell your copper scrap?** [Sell your scrap today](/booking) and get paid instantly!
     `
@@ -63,14 +63,14 @@ Contact KN TRADERS in Pattambi with the copper grade, estimated weight and picku
   {
     id: "2",
     slug: "complete-guide-selling-ewaste-kerala-2026",
-    title: "Complete Guide to Selling E-Waste in Kerala (2026)",
+    title: "Complete Guide to Selling E-Waste in India (2026)",
     excerpt: "Everything you need to know about selling old electronics, phones, laptops, and computer parts. Get the best e-waste rates with eco-friendly disposal.",
     category: "E-Waste",
     author: "KN Traders",
     publishedDate: "2026-01-12",
     readTime: "7 min read",
     image: "/kn-traders-logo.png",
-    keywords: ["e-waste buyer kerala", "sell old laptop", "mobile phone scrap rate", "computer scrap price"],
+    keywords: ["e-waste buyer india", "sell old laptop", "mobile phone scrap rate", "computer scrap price"],
     content: `
 ## What is E-Waste and Why Should You Sell It?
 
@@ -108,7 +108,7 @@ Leave devices intact unless you're an expert. Improper dismantling can reduce va
 **4. Separate by Type**
 Group similar items together for easier valuation.
 
-### Legal Requirements in Kerala
+### Legal Requirements in India
 
 E-waste disposal is regulated under E-Waste Management Rules, 2022. Ask the receiving facility to confirm its applicable authorisation and the handling arrangements for your specific equipment.
 
@@ -135,7 +135,7 @@ Contact the team to confirm accepted equipment and downstream handling arrangeme
 
 Paper recycling is essential for environmental sustainability. While individual rates may seem small, regular collection can generate significant income.
 
-### Current Paper Scrap Rates in Kerala
+### Current Paper Scrap Rates in India
 
 | Paper Type | Rate per kg |
 |------------|-------------|
@@ -191,7 +191,7 @@ Track your actual paper weight over time and request a current quote before arra
     publishedDate: "2026-01-08",
     readTime: "5 min read",
     image: "/kn-traders-logo.png",
-    keywords: ["aluminium scrap price kerala", "sell old aluminium", "aluminium utensil scrap", "aluminium rate per kg"],
+    keywords: ["aluminium scrap price india", "sell old aluminium", "aluminium utensil scrap", "aluminium rate per kg"],
     content: `
 ## Why Aluminium is Valuable Scrap
 
@@ -255,14 +255,14 @@ Keep cast aluminium separate from sheet and extruded types.
   {
     id: "5",
     slug: "industrial-scrap-collection-kerala-factories",
-    title: "Industrial Scrap Collection in Kerala: A Guide for Factories",
+    title: "Industrial Scrap Collection in India: A Guide for Factories",
     excerpt: "Factories and businesses generate valuable industrial scrap. Learn about MS scrap, machinery, transformers, and how to partner with scrap buyers.",
     category: "Industrial",
     author: "KN Traders",
     publishedDate: "2026-01-05",
     readTime: "6 min read",
     image: "/kn-traders-logo.png",
-    keywords: ["industrial scrap buyer kerala", "factory scrap collection", "MS scrap rate", "machinery scrap price"],
+    keywords: ["industrial scrap buyer india", "factory scrap collection", "MS scrap rate", "machinery scrap price"],
     content: `
 ## Industrial Scrap: An Overlooked Revenue Stream
 
