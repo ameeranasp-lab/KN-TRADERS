@@ -3,8 +3,12 @@ import React from 'react';
 /** The same helpful service overview is available in HTML and the interactive app. */
 export default function PublicSeoContent() {
   return <section className="container mx-auto px-4 py-10 max-w-4xl space-y-5" aria-label="Scrap buying information">
-    <h2 className="text-2xl font-bold">Metal and industrial scrap trading across India</h2>
-    <p>KN TRADERS accepts scrap enquiries from across India, with its business based in Pattambi, Palakkad, Kerala. Contact our team about copper, aluminium, brass, iron, steel and industrial scrap. Share the material type, estimated quantity and location for an assessment.</p>
+    <h2 className="text-2xl font-bold">Metal scrap dealer and industrial scrap buyers across India</h2>
+    <p>Looking for a metal scrap dealer in India? KN TRADERS is based in Pattambi, Palakkad, Kerala, and accepts metal and industrial scrap selling enquiries from across India. Share your material type, grade, approximate weight, photos and location so our team can assess the lot. Nationwide enquiries do not mean that pickup is available at every address.</p>
+    <h3 className="text-xl font-semibold">Which types of scrap do we assess?</h3>
+    <p>Our main focus is metal and industrial scrap, including copper wire and pipe, aluminium sections, brass, iron, mild steel (MS), structural steel and suitable machinery or factory scrap. For practical sorting advice, read our <a className="underline" href="/blog/how-to-get-best-price-for-scrap-copper-kerala">copper scrap guide</a>, <a className="underline" href="/blog/aluminium-scrap-selling-guide-best-rates">aluminium scrap guide</a> and <a className="underline" href="/blog/industrial-scrap-collection-kerala-factories">industrial scrap guide</a>. Please check with our team before including regulated or potentially hazardous materials.</p>
+    <h3 className="text-xl font-semibold">Do you work with scrap sellers across India?</h3>
+    <p>Yes, we accept enquiries from individuals, businesses, factories and bulk scrap sellers in different Indian states. Whether KN TRADERS can buy a particular lot depends on its material, quantity, condition, location and transport requirements. Collection, pricing and payment arrangements must be agreed with the team before any sale.</p>
     <h3 className="text-xl font-semibold">How to request a quote</h3>
     <ol className="list-decimal pl-6 space-y-2"><li>Separate materials by type and share clear photos where available.</li><li>Check the <a className="underline" href="/rates">scrap buying rates</a> and contact the team to confirm your material grade and quantity.</li><li><a className="underline" href="/contact">Discuss your scrap lot</a> with our team. Confirm the buying quote, weighing arrangements and transport before agreeing to a sale.</li></ol>
     <h3 className="text-xl font-semibold">How are scrap prices determined?</h3>

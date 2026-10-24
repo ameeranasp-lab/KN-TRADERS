@@ -16,6 +16,27 @@ describe('public HTML SEO', () => {
     expect(titles.size).toBe(publicPaths.length);
     expect(descriptions.size).toBe(publicPaths.length);
   });
+  it('targets scrap dealer searches with accurate nationwide service metadata', () => {
+    const home = getPageSeo('/')!;
+    expect(home.title.toLowerCase()).toContain('scrap dealer');
+    expect(home.description.toLowerCase()).toContain('across india');
+    const homeHtml = contentFor('/');
+    expect(homeHtml.toLowerCase()).toContain('metal scrap dealer');
+    expect(homeHtml).toContain('href="/blog/industrial-scrap-collection-kerala-factories"');
+    const service = schemaFor('/')!['@graph'].find(node => node['@type'] === 'Service');
+    expect(service).toBeDefined();
+    expect(JSON.stringify(service)).toContain('"India"');
+  });
+  it('gives non-home routes unique crawlable content without the repeated homepage overview', () => {
+    for (const path of ['/rates', '/booking', '/about', '/contact']) {
+      const html = contentFor(path);
+      expect(html).toContain('<h2');
+      expect(html).toContain('href=');
+      expect(html).not.toContain('Do you work with scrap sellers across India?');
+    }
+    expect(contentFor('/rates')).toContain('Understanding metal scrap buying rates');
+    expect(contentFor('/contact')).toContain('Speak with KN TRADERS');
+  });
   it('excludes private, transactional and missing routes from indexing', () => {
     for (const path of ['/auth', '/admin', '/admin/pickup/123', '/order-history', '/booking/confirmation', '/blog/missing', '/missing']) {
       expect(getPageSeo(path)).toBeUndefined();
