@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ArrowLeft, Mail, Phone, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import ContactVerification from '@/components/ContactVerification';
 import logo from '@/assets/kn-traders-logo-new.png';
 import { motion } from 'framer-motion';
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer, mobileViewport } from '@/hooks/useMobileAnimations';
@@ -22,19 +24,29 @@ export default function ContactUs() {
   });
   const [loading, setLoading] = useState(false);
 
+  const [token, setToken] = useState('');
+  const [verificationKey, setVerificationKey] = useState(0);
+  const [status, setStatus] = useState('');
+  const request = useRef<{fingerprint:string;id:string} | null>(null);
+  const emailEnabled = import.meta.env.VITE_CONTACT_EMAIL_ENABLED === 'true' && Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-
-    // Simulate submission
-    setTimeout(() => {
-      toast({
-        title: 'Message Sent!',
-        description: 'Thank you for contacting us. We will get back to you soon.',
-      });
+    if (!emailEnabled || !token || loading) return;
+    setLoading(true); setStatus('');
+    const fingerprint = JSON.stringify(formData);
+    if (request.current?.fingerprint !== fingerprint) request.current = {fingerprint,id:crypto.randomUUID()};
+    try {
+      const { data, error } = await supabase.functions.invoke('contact-enquiry', {body:{...formData, token, requestId:request.current.id}});
+      if (error || data?.accepted !== true) throw new Error('Submission not confirmed');
+      setStatus('Your enquiry has been accepted for email delivery. Our team will reply using your contact details.');
       setFormData({ name: '', email: '', phone: '', message: '' });
-      setLoading(false);
-    }, 1000);
+      request.current = null;
+    } catch {
+      setStatus('We could not confirm submission. Your message is still here. Please retry, call or WhatsApp our team.');
+      toast({title:'Submission not confirmed',description:'Please retry or contact us directly.',variant:'destructive'});
+    } finally {
+      setLoading(false);setToken('');setVerificationKey(value=>value+1);
+    }
   };
 
   return (
@@ -89,10 +101,11 @@ export default function ContactUs() {
             <Card className="shadow-medium">
               <CardHeader>
                 <CardTitle>Get In Touch</CardTitle>
-                <CardDescription>We'd love to hear from you. Send us a message!</CardDescription>
+                <CardDescription>Tell us about your scrap, quantity and location.</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <fieldset disabled={loading} className="space-y-4">
                   <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -101,6 +114,7 @@ export default function ContactUs() {
                     <Label htmlFor="name">Name</Label>
                     <Input
                       id="name"
+                      minLength={2} maxLength={100}
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
@@ -114,6 +128,7 @@ export default function ContactUs() {
                     <Label htmlFor="email">Email</Label>
                     <Input
                       id="email"
+                      maxLength={254}
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -128,6 +143,7 @@ export default function ContactUs() {
                     <Label htmlFor="phone">Phone</Label>
                     <Input
                       id="phone"
+                      maxLength={30}
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -142,6 +158,7 @@ export default function ContactUs() {
                     <Label htmlFor="message">Message</Label>
                     <Textarea
                       id="message"
+                      minLength={10} maxLength={5000}
                       rows={5}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -152,10 +169,14 @@ export default function ContactUs() {
                     whileTap={{ scale: 0.95 }}
                     whileHover={{ scale: 1.02 }}
                   >
-                    <Button type="submit" className="w-full" disabled={loading}>
-                      {loading ? 'Sending...' : 'Send Message'}
+                    {emailEnabled && <ContactVerification key={verificationKey} onToken={setToken} />}
+                    <Button type="submit" className="w-full" disabled={loading || !emailEnabled || !token}>
+                      {loading ? 'Submitting...' : 'Send Enquiry'}
                     </Button>
                   </motion.div>
+                  </fieldset>
+                  {!emailEnabled && <p className="text-sm text-muted-foreground">Email enquiries are being connected. Please <a className="underline" href="tel:+919497871067">call</a>, <a className="underline" href="https://wa.me/919497871067">WhatsApp</a> or <a className="underline" href="mailto:kntraders1975@gmail.com">email us directly</a>.</p>}
+                  {status && <p role="status" className="text-sm text-muted-foreground">{status}</p>}
                 </form>
               </CardContent>
             </Card>
@@ -181,8 +202,8 @@ export default function ContactUs() {
                     <Mail className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                     <div>
                       <p className="font-medium">Email</p>
-                      <a href="mailto:info@kntraders.com" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                        info@kntraders.com
+                      <a href="mailto:kntraders1975@gmail.com" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                        kntraders1975@gmail.com
                       </a>
                     </div>
                   </motion.div>
