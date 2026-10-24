@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import ReactMarkdown from "react-markdown";
+const ReactMarkdown = lazy(() => import("react-markdown"));
 import { Bot, Loader2, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -175,7 +175,7 @@ export default function PriceChat() {
                     {m.role === "assistant" ? (
                       m.content ? (
                         <div className="prose prose-sm max-w-none dark:prose-invert prose-p:my-1 prose-ul:my-1 prose-li:my-0">
-                          <ReactMarkdown>{m.content}</ReactMarkdown>
+                          <Suspense fallback={<p>{m.content}</p>}><ReactMarkdown>{m.content}</ReactMarkdown></Suspense>
                         </div>
                       ) : (
                         <Loader2 className="h-4 w-4 animate-spin" aria-label="Thinking" />
@@ -242,3 +242,4 @@ export default function PriceChat() {
     </>
   );
 }
+

@@ -1,19 +1,91 @@
 import React from 'react';
+import { ArrowRight, Layers3, MessageSquare, Scale, Phone } from 'lucide-react';
 
-/** The same helpful service overview is available in HTML and the interactive app. */
+const steps = [
+  { icon: Layers3, title: 'Share your materials', text: 'Tell us the metal type, approximate weight and location. Clear photos help us assess your lot.', href: '/contact', link: 'Discuss your scrap' },
+  { icon: Scale, title: 'Understand your quote', text: 'Explore buying rates for copper, aluminium, brass, iron and steel. Confirm the grade and quantity with our team.', href: '/rates', link: 'Explore scrap rates' },
+  { icon: MessageSquare, title: 'Agree on the details', text: 'Confirm the buying price, weighing arrangements, loading access and transport before agreeing to a sale.', href: '/booking', link: 'Send an enquiry' },
+];
+
+/** Shared by the crawlable HTML and interactive homepage. */
 export default function PublicSeoContent() {
-  return <section className="container mx-auto px-4 py-10 max-w-4xl space-y-5" aria-label="Scrap buying information">
-    <h2 className="text-2xl font-bold">Metal scrap dealer and industrial scrap buyers across India</h2>
-    <p>Looking for a metal scrap dealer in India? KN TRADERS is based in Pattambi, Palakkad, Kerala, and accepts metal and industrial scrap selling enquiries from across India. Share your material type, grade, approximate weight, photos and location so our team can assess the lot. Nationwide enquiries do not mean that pickup is available at every address.</p>
-    <h3 className="text-xl font-semibold">Which types of scrap do we assess?</h3>
-    <p>Our main focus is metal and industrial scrap, including copper wire and pipe, aluminium sections, brass, iron, mild steel (MS), structural steel and suitable machinery or factory scrap. For practical sorting advice, read our <a className="underline" href="/blog/how-to-get-best-price-for-scrap-copper-kerala">copper scrap guide</a>, <a className="underline" href="/blog/aluminium-scrap-selling-guide-best-rates">aluminium scrap guide</a> and <a className="underline" href="/blog/industrial-scrap-collection-kerala-factories">industrial scrap guide</a>. Please check with our team before including regulated or potentially hazardous materials.</p>
-    <h3 className="text-xl font-semibold">Do you work with scrap sellers across India?</h3>
-    <p>Yes, we accept enquiries from individuals, businesses, factories and bulk scrap sellers in different Indian states. Whether KN TRADERS can buy a particular lot depends on its material, quantity, condition, location and transport requirements. Collection, pricing and payment arrangements must be agreed with the team before any sale.</p>
-    <h3 className="text-xl font-semibold">How to request a quote</h3>
-    <ol className="list-decimal pl-6 space-y-2"><li>Separate materials by type and share clear photos where available.</li><li>Check the <a className="underline" href="/rates">scrap buying rates</a> and contact the team to confirm your material grade and quantity.</li><li><a className="underline" href="/contact">Discuss your scrap lot</a> with our team. Confirm the buying quote, weighing arrangements and transport before agreeing to a sale.</li></ol>
-    <h3 className="text-xl font-semibold">How are scrap prices determined?</h3>
-    <p>Scrap prices depend on the metal, grade, recoverable content, weight and current buyer demand. Clean copper, mixed aluminium and iron scrap are assessed separately; attachments, contamination and loading requirements can change the quote. Our listed rates are buying references, not a national exchange benchmark. For machinery or bulk lots, share dimensions, approximate weight and loading access with the team.</p>
-    <p>Call <a className="underline" href="tel:+919497871067">+91 9497871067</a> or <a className="underline" href="https://wa.me/919497871067">message KN TRADERS on WhatsApp</a> to confirm acceptance and pickup availability for your location.</p>
-    <nav aria-label="Business information" className="flex flex-wrap gap-5"><a className="underline" href="/about">About KN TRADERS</a><a className="underline" href="/contact">Contact our team</a><a className="underline" href="/blog">Scrap selling guides</a></nav>
-  </section>;
+  return (
+    <section className="py-8 md:py-16 bg-background" aria-labelledby="scrap-trading-heading">
+      <div className="container mx-auto px-4">
+        <div className="text-center max-w-3xl mx-auto mb-6 md:mb-12">
+          <span className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground mb-4">
+            <Layers3 className="h-4 w-4" aria-hidden="true" /> Metal &amp; Industrial Scrap
+          </span>
+          <h2 id="scrap-trading-heading" className="text-xl sm:text-2xl md:text-3xl font-bold mb-3 md:mb-4 text-foreground">
+            Scrap trading. <span className="text-primary">Across India.</span>
+          </h2>
+          <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+            From sorted metals to bulk industrial lots, talk to KN TRADERS about your next sale.
+            As a metal scrap dealer based in Pattambi, Kerala, we welcome enquiries from across India.
+          </p>
+        </div>
+
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 list-none">
+          {steps.map(({ icon: Icon, title, text, href, link }, index) => (
+            <li key={title} className="card-gradient rounded-xl border border-border/50 p-5 md:p-6 shadow-soft flex flex-col">
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex items-center justify-center h-11 w-11 rounded-xl bg-accent text-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-semibold text-muted-foreground" aria-hidden="true">0{index + 1}</span>
+              </div>
+              <h3 className="text-base md:text-lg font-bold text-foreground mb-2">{title}</h3>
+              <p className="text-sm md:text-base text-muted-foreground leading-relaxed mb-5">{text}</p>
+              <a href={href} className="mt-auto inline-flex items-center gap-2 self-start text-sm font-semibold text-accent-foreground py-2 hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {link}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-6 md:mt-8 rounded-xl bg-accent/30 border border-primary/10 p-5 md:p-8 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
+          <div>
+            <h3 className="text-base md:text-lg font-bold text-foreground mb-2">What shapes your scrap price?</h3>
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+              Metal grade, recoverable content, weight and buyer demand all matter. Contamination,
+              attachments and loading requirements can also affect your quote. Our listed buying rates
+              are references; confirm the final price with our team.
+            </p>
+          </div>
+          <div className="md:border-l md:border-border md:pl-8">
+            <h3 className="text-base md:text-lg font-bold text-foreground mb-2">Have a scrap lot to discuss?</h3>
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed mb-4">
+              Share the details. We’ll help confirm material acceptance and transport availability.
+            </p>
+            <a href="https://wa.me/919497871067" className="inline-flex items-center justify-center gap-2 rounded-md hero-gradient text-primary-foreground px-5 py-3 text-sm font-semibold shadow-soft hover:shadow-medium transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              Talk to KN TRADERS<ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href="tel:+919497871067" className="flex items-center gap-2 text-sm text-accent-foreground font-medium mt-4 py-1 hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Phone className="h-4 w-4" aria-hidden="true" /> +91 9497871067
+            </a>
+          </div>
+        </div>
+        <div className="mt-6 grid md:grid-cols-2 gap-4 md:gap-6">
+          <div className="rounded-xl border border-border/50 p-5 md:p-6">
+            <h3 className="text-base md:text-lg font-bold mb-2">Materials we assess</h3>
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">Copper wire and pipe, aluminium sections, brass, iron, mild steel, structural steel and suitable factory or machinery scrap. Check with our team before including regulated or potentially hazardous materials.</p>
+            <div className="flex flex-wrap gap-4 mt-3 text-sm font-semibold text-accent-foreground">
+              <a className="py-2 hover:underline" href="/blog/how-to-get-best-price-for-scrap-copper-kerala">Copper guide</a>
+              <a className="py-2 hover:underline" href="/blog/aluminium-scrap-selling-guide-best-rates">Aluminium guide</a>
+              <a className="py-2 hover:underline" href="/blog/industrial-scrap-collection-kerala-factories">Industrial scrap guide</a>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border/50 p-5 md:p-6">
+            <h3 className="text-base md:text-lg font-bold mb-2">Nationwide enquiries. Confirmed arrangements.</h3>
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">We welcome individuals, businesses, factories and bulk sellers. Acceptance depends on the material, quantity, condition and location. Nationwide enquiries do not guarantee pickup at every address; collection, pricing and payment must be agreed before a sale.</p>
+          </div>
+        </div>
+        <nav aria-label="Business information" className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-6 text-sm font-medium text-muted-foreground">
+          {[['/about', 'About KN TRADERS'], ['/contact', 'Contact our team'], ['/blog', 'Scrap selling guides']].map(([href, label]) => (
+            <a key={href} href={href} className="py-2 hover:text-accent-foreground hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{label}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+  );
 }
