@@ -288,11 +288,11 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span>Distance:</span>
-                <span>{booking.distance?.toFixed(1)} km</span>
+                <span>{booking.distance == null ? "To confirm" : `${booking.distance.toFixed(1)} km`}</span>
               </div>
               <div className="flex justify-between">
                 <span>Pickup Fee:</span>
-                <span>₹{booking.pickup_fee || 0}</span>
+                <span>{booking.pickup_fee == null ? "Quote pending" : `₹${booking.pickup_fee}`}</span>
               </div>
               <Separator />
               <div className="flex justify-between font-bold text-lg">
@@ -329,3 +329,4 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
     </Dialog>
   );
 }
+

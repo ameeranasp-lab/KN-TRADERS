@@ -77,7 +77,7 @@ export default function OAuthConsent() {
     <main className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-3">
-          <img src={logo} alt="KN Traders - Scrap Buyers in Kerala" className="h-12 mx-auto object-contain" />
+          <img src={logo} alt="KN Traders - Scrap Buyers Across India" className="h-12 mx-auto object-contain" />
           {error ? (
             <>
               <CardTitle>Authorization problem</CardTitle>
@@ -124,3 +124,4 @@ export default function OAuthConsent() {
     </main>
   );
 }
+

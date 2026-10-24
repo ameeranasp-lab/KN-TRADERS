@@ -100,7 +100,7 @@ export default function RatesPage() {
               </motion.div>
               <motion.img 
                 src={logo} 
-                alt="KN Traders - Scrap Buyers Across India" 
+                alt="KN Traders - Scrap Buyers Across India"
                 className="h-12 w-auto"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}

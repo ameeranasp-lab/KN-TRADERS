@@ -73,8 +73,8 @@ const AboutUs = () => {
     {
       step: 2,
       icon: Calculator,
-      title: "Automatic Distance Calculation",
-      description: "Our system automatically calculates the distance from our Pattambi location to your address. This determines whether you qualify for free pickup or if distance-based charges apply."
+      title: "Pickup Assessment",
+      description: "Our team reviews your location, materials and loading access before confirming pickup availability and transport charges."
     },
     {
       step: 3,
@@ -300,8 +300,8 @@ const AboutUs = () => {
                       <Truck className="w-8 h-8" />
                     </div>
                     <div>
-                      <h3 className="text-xl md:text-2xl font-bold">Free Doorstep Pickup</h3>
-                      <p className="opacity-90">Within 5 km radius from Pattambi</p>
+                      <h3 className="text-xl md:text-2xl font-bold">India-wide Pickup Enquiries</h3>
+                      <p className="opacity-90">Transport and timing confirmed for each request</p>
                     </div>
                   </div>
                 </div>
@@ -310,43 +310,43 @@ const AboutUs = () => {
                   <div className="space-y-4">
                     <h4 className="font-bold text-lg text-foreground flex items-center gap-2">
                       <CheckCircle className="w-5 h-5 text-green-600" />
-                      Free Pickup Zone (0-5 km)
+                      Enquiries Across India
                     </h4>
                     <p className="text-muted-foreground leading-relaxed">
-                      We offer <strong className="text-foreground">completely free doorstep pickup</strong> for all customers located within a 5 kilometer radius from our Pattambi location. There are no hidden charges or minimum order requirements for customers in this zone.
+                      We accept <strong className="text-foreground">scrap enquiries across India</strong> from households, businesses and industries. Share your city, state, PIN code and material details so our team can assess collection.
                     </p>
                   </div>
                   
                   <div className="space-y-4">
                     <h4 className="font-bold text-lg text-foreground flex items-center gap-2">
                       <Calculator className="w-5 h-5 text-primary" />
-                      Automatic Distance Calculation
+                      Pickup Assessment
                     </h4>
                     <p className="text-muted-foreground leading-relaxed">
-                      When you enter your address in our booking system, our platform <strong className="text-foreground">automatically calculates the distance</strong> from our Pattambi location to your address. This calculation is transparent and displayed clearly on your booking summary.
+                      When you submit your address, our team <strong className="text-foreground">reviews the collection requirements</strong> for your location. Transport charges remain pending until a quote is agreed with you.
                     </p>
                   </div>
                   
                   <div className="space-y-4">
                     <h4 className="font-bold text-lg text-foreground flex items-center gap-2">
                       <MapPin className="w-5 h-5 text-orange-500" />
-                      Beyond 5 km - Extended Pickup Zone
+                      Collection and Transport Terms
                     </h4>
                     <p className="text-muted-foreground leading-relaxed">
-                      If your address is located beyond the 5 km free pickup limit, you will receive a <strong className="text-foreground">clear message</strong> informing you that your location falls outside the free pickup range. In such cases:
+                      For each request, our team provides a <strong className="text-foreground">collection assessment</strong> based on location, material quantity and access. Before a pickup is confirmed:
                     </p>
                     <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                      <li>A nominal pickup fee of <strong className="text-foreground">₹10 per kilometer</strong> beyond 5 km may apply</li>
-                      <li>Alternatively, scrap rates may be adjusted to accommodate the additional transportation cost</li>
-                      <li>All charges are calculated and displayed transparently before you confirm your booking</li>
-                      <li>You can review the complete cost breakdown before finalizing your pickup request</li>
+                      <li>Any transport charges are <strong className="text-foreground">quoted for your request</strong> and agreed with you</li>
+                      <li>Material grades, estimated weight and loading arrangements are reviewed</li>
+                      <li>The team confirms applicable charges before collection is scheduled</li>
+                      <li>You can review the quote before accepting the collection arrangements</li>
                     </ul>
                   </div>
                   
                   <div className="bg-accent/50 rounded-xl p-5 mt-6">
                     <h4 className="font-bold text-foreground mb-2">Transparent Pricing Promise</h4>
                     <p className="text-muted-foreground text-sm">
-                      Our website automatically handles all distance calculations and displays appropriate messages about pickup charges or rate adjustments. You will always see the final estimated amount <strong className="text-foreground">before confirming your booking</strong>, ensuring complete transparency with no surprises.
+                      Website values are material estimates before transport. Our team will confirm the applicable quote and collection terms <strong className="text-foreground">before scheduling your pickup</strong>. Submitting a request does not guarantee collection.
                     </p>
                   </div>
                 </div>
@@ -467,7 +467,7 @@ const AboutUs = () => {
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-2xl md:text-4xl font-bold mb-4">Ready to Sell Your Scrap?</h2>
           <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-            Experience the easiest way to sell scrap across India. Book your free doorstep pickup today and get the best rates for your recyclables.
+            Experience the easiest way to sell scrap across India. Send your material details and location for a quote and pickup assessment.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
@@ -476,7 +476,7 @@ const AboutUs = () => {
               className="font-bold"
               onClick={() => navigate('/booking')}
             >
-              Book Free Pickup
+              Request Pickup
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
             <Button 

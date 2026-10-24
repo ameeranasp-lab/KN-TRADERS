@@ -147,7 +147,7 @@ export default function BlogArticlePage() {
           <div className="mt-10 p-6 bg-primary/10 rounded-xl border border-primary/20">
             <h3 className="text-xl font-bold mb-3">Ready to Sell Your Scrap?</h3>
             <p className="text-muted-foreground mb-4">
-              Contact KN Traders for scrap buying enquiries across India. 
+              Contact KN Traders for scrap buying enquiries across India.
               Confirm pricing, transport and payment terms with our team.
             </p>
             <div className="flex flex-wrap gap-3">

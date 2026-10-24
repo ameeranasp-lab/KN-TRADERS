@@ -33,5 +33,11 @@ No production deployment, database write, Search Console submission or Google Bu
 - Eight tests passed (six new SEO/navigation tests and two existing festival tests), using nonproduction placeholder Supabase environment values for the test run.
 - Generated-output validation passed for all eleven public pages and four utility pages.
 - ESLint passed for new SEO modules and the modified metadata hook; this is not a claim that the whole legacy application is lint-clean.
-- Full browser smoke testing was attempted but Chromium could not be downloaded in the execution environment. Visual layout and host routing must be checked on the preview before merging.
+- Browser testing was subsequently completed for the nationwide update below. Deployed host routing still requires verification.
 - Install/build verified with npm and package-lock.json. Existing Bun lockfiles were not regenerated; use npm for the review build, or regenerate the Bun lock with the project's normal Bun version before using a frozen Bun install.
+
+## Nationwide enquiry update
+
+Public copy and metadata now target India-wide enquiries while retaining the real Pattambi headquarters and existing article URLs. Pickup availability, transport charges and scheduling require team confirmation. Removed guessed address-based distance and the local free/₹10-per-kilometre calculation. New requests store null distance and pickup fee; customers and administrators see pending transport quotes, with material estimates shown before transport. Calendar dates use local calendar formatting, and rejected booking submissions restore the form. The generated MCP function is updated alongside its source; deploy that function through the normal backend release workflow.
+
+Validation: 16 automated tests, production build, generated HTML checks and application TypeScript checks passed. Browser checks covered six routes at 390px and 1440px with external services mocked: matching headline typography against the prior version, no horizontal overflow, and no JavaScript exceptions. Core stylesheet and Tailwind configuration files are unchanged. These checks do not exercise production database writes, notifications or host routing.

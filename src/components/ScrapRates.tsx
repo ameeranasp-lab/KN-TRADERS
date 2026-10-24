@@ -107,7 +107,7 @@ export default function ScrapRates() {
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-4 md:mb-6">
             <Badge variant="secondary" className="text-xs bg-success/10 text-success border border-success/20">
               <ShieldCheck className="w-3 h-3 mr-1" />
-              Fixed Price Guarantee
+              Confirm Current Quote
             </Badge>
           </div>
           
@@ -237,3 +237,4 @@ export default function ScrapRates() {
     </section>
   );
 }
+

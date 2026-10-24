@@ -243,7 +243,7 @@ export default function AdminPickupConfirmation() {
             <Separator />
 
             <div className="space-y-1 text-sm">
-              <div className="flex justify-between"><span>Pickup fee</span><span>₹{booking.pickup_fee || 0}</span></div>
+              <div className="flex justify-between"><span>Pickup fee</span><span>{booking.pickup_fee == null ? "Quote pending" : `₹${booking.pickup_fee}`}</span></div>
               <div className="flex justify-between font-bold text-base">
                 <span>Total estimate</span>
                 <span className="text-success">₹{booking.total_estimate || 0}</span>
@@ -314,3 +314,4 @@ export default function AdminPickupConfirmation() {
     </div>
   );
 }
+
