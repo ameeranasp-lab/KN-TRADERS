@@ -30,6 +30,37 @@ ${page ? `<link rel="canonical" href="${url}">` : ''}
 <meta name="twitter:image" content="${DEFAULT_IMAGE}">
 ${schema ? `<script type="application/ld+json" data-seo="page">${safeJson(schema)}</script>` : ''}`;
 }
+/** Unique, useful initial HTML for non-home public pages; React replaces this shell on load. */
+function PublicRouteInfo({ path }: { path: string }) {
+  switch (path) {
+    case '/rates':
+      return <section aria-label="Scrap rate information">
+        <h2 className="text-2xl font-bold">Understanding metal scrap buying rates</h2>
+        <p>KN TRADERS assesses copper, aluminium, brass, iron, steel and suitable industrial scrap by grade, cleanliness, quantity and current buying conditions. Listed rates are references, not fixed nationwide offers. Transport, loading and material inspection can affect a final purchase quote.</p>
+        <p>To discuss a material grade or bulk consignment, <a href="/contact">contact the team</a>. For preparation tips, see our <a href="/blog">scrap selling guides</a>.</p>
+      </section>;
+    case '/booking':
+      return <section aria-label="Scrap selling enquiry">
+        <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
+        <p>Tell KN TRADERS the scrap material, approximate weight, state, city and collection address. Photos and details of loading access can help the team assess metal and industrial scrap consignments. Requests can be submitted from across India; availability and transport charges are confirmed separately.</p>
+        <p>A request is not a confirmed pickup or guaranteed rate. You can also <a href="/contact">contact KN TRADERS</a> before arranging a bulk scrap sale.</p>
+      </section>;
+    case '/about':
+      return <section aria-label="Company information">
+        <h2 className="text-2xl font-bold">About our scrap trading business</h2>
+        <p>KN TRADERS is a metal and industrial scrap trading business based in Pattambi, Palakkad, Kerala. The team reviews enquiries from sellers across India for materials such as copper, aluminium, brass, iron, steel and industrial machinery scrap.</p>
+        <p>Customers can share material specifications, photos and approximate quantity to discuss a purchase. The team confirms acceptance, weighing, rates and transport based on the individual lot. <a href="/contact">Contact KN TRADERS</a> for business enquiries.</p>
+      </section>;
+    case '/contact':
+      return <section aria-label="Contact information">
+        <h2 className="text-2xl font-bold">Speak with KN TRADERS about your scrap</h2>
+        <p>KN TRADERS is located in Pattambi, Palakkad, Kerala, and receives enquiries about buying metal and industrial scrap from across India. For copper, aluminium, brass, mild steel, iron or bulk factory scrap, share your material grade, estimated weight and location.</p>
+        <p>Call <a href="tel:+919497871067">+91 9497871067</a> or <a href="https://wa.me/919497871067">send a WhatsApp message</a>. Ask the team to confirm pickup options, transport costs and current quotes before agreeing to a sale.</p>
+      </section>;
+    default:
+      return null;
+  }
+}
 export function contentFor(path: string) {
   const page = getPageSeo(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
@@ -37,7 +68,7 @@ export function contentFor(path: string) {
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{page?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article className="prose max-w-none"><p>By {article.author} · <time dateTime={article.publishedDate}>{article.publishedDate}</time></p><ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : page ? <PublicSeoContent /> : null}
+    {article ? <article className="prose max-w-none"><p>By {article.author} · <time dateTime={article.publishedDate}>{article.publishedDate}</time></p><ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <PublicSeoContent /> : page ? <PublicRouteInfo path={path} /> : null}
     {page && <noscript><p>Enable JavaScript for the interactive price list and booking form, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }
