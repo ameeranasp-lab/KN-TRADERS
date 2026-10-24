@@ -1,5 +1,5 @@
 import { AnimatePresence } from "framer-motion";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import PageTransition from "./PageTransition";
 import RouteLoader from "./RouteLoader";
@@ -28,6 +28,7 @@ const AnimatedRoutes = () => {
       <Suspense fallback={<RouteLoader />} key={location.pathname}>
         <Routes location={location}>
           <Route path="/" element={wrap(<Index />)} />
+          <Route path="/book" element={<Navigate to="/booking" replace />} />
           <Route path="/booking" element={wrap(<BookingPage />)} />
           <Route path="/booking/confirmation" element={wrap(<BookingConfirmation />)} />
           <Route path="/rates" element={wrap(<RatesPage />)} />
@@ -48,3 +49,4 @@ const AnimatedRoutes = () => {
 };
 
 export default AnimatedRoutes;
+

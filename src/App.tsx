@@ -13,6 +13,8 @@ import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import MobileNavBar from "./components/MobileNavBar";
 import PriceChat from "./components/PriceChat";
 
+import RouteSeo from "./components/RouteSeo";
+
 const queryClient = new QueryClient();
 
 /** Customer-facing widgets that admins can switch off from /admin */
@@ -37,6 +39,7 @@ const App = () => (
             <Sonner position="top-center" />
             <FestivalOverlay />
             <BrowserRouter>
+              <RouteSeo />
               <GatedWhatsApp />
               <FestivalBanner />
               <div className="pb-16 md:pb-0">
@@ -53,3 +56,4 @@ const App = () => (
 );
 
 export default App;
+

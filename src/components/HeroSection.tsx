@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Truck, Recycle, Phone, Calendar } from "lucide-react";
 import heroImage from "@/assets/hero-scrap-collection.jpg";
 import logo from "@/assets/kn-traders-logo-new.png";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   fadeInUp, 
@@ -12,7 +12,6 @@ import {
 import { useFeature } from "@/hooks/useSiteSettings";
 
 export default function HeroSection() {
-  const navigate = useNavigate();
   const cinematic = useFeature("cinematicAnimations");
   
 
@@ -29,6 +28,7 @@ export default function HeroSection() {
           animate={cinematic ? { scale: 1 } : undefined}
           transition={{ duration: 1.2, ease: "easeOut" }}
           loading="eager"
+          fetchPriority="high"
         />
         <div className="absolute inset-0 hero-gradient opacity-90" />
         {cinematic && <div className="aurora-bg" aria-hidden />}
@@ -52,20 +52,19 @@ export default function HeroSection() {
             className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight ${cinematic ? "reveal-mask" : ""}`}
             variants={fadeInUp}
           >
-            Sell Scrap Online at Best Rates
+            Scrap Buyers in Pattambi & Palakkad
           </motion.h1>
           <motion.p 
             className="text-base sm:text-lg md:text-2xl font-medium"
             variants={fadeInUp}
           >
-            KN TRADERS - Kerala's #1 Scrap Buyer
+            KN TRADERS — Metal & Industrial Scrap Trading
           </motion.p>
           <motion.p 
             className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
             variants={fadeInUp}
           >
-            Get <strong>₹600/kg for Copper</strong>, <strong>₹140/kg for Aluminium</strong>. 
-            FREE doorstep pickup in Pattambi & Palakkad. Instant payment. Book now!
+            Sell copper, aluminium, iron, steel and industrial scrap. Share your material details for a quote and confirm pickup availability with our Pattambi team.
           </motion.p>
           
           <motion.div 
@@ -81,10 +80,9 @@ export default function HeroSection() {
                 variant="accent" 
                 size="lg" 
                 className="animate-glow w-full sm:w-auto text-base py-6 sm:py-4"
-                onClick={() => navigate('/booking')}
+                asChild
               >
-                <Calendar className="mr-2 h-5 w-5" />
-                Sell Scrap Now
+                <Link to="/booking"><Calendar className="mr-2 h-5 w-5" />Sell Scrap Now</Link>
               </Button>
             </motion.div>
             <motion.div 
@@ -96,10 +94,9 @@ export default function HeroSection() {
                 variant="outline" 
                 size="lg" 
                 className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 w-full sm:w-auto text-base py-6 sm:py-4"
-                onClick={() => navigate('/rates')}
+                asChild
               >
-                <Phone className="mr-2 h-5 w-5" />
-                Check Rates
+                <Link to="/rates"><Phone className="mr-2 h-5 w-5" />Check Rates</Link>
               </Button>
             </motion.div>
           </motion.div>
@@ -110,10 +107,10 @@ export default function HeroSection() {
             variants={staggerContainer}
           >
             {[
-              { value: "1000+", label: "Happy Customers" },
-              { value: "24/7", label: "Service Available" },
-              { value: "₹50L+", label: "Paid to Customers" },
-              { value: "100%", label: "Eco-Friendly" }
+              { value: "Pattambi", label: "Our Location" },
+              { value: "Metals", label: "Scrap Enquiries" },
+              { value: "Bulk Lots", label: "Industrial Enquiries" },
+              { value: "Call Us", label: "Pickup Availability" }
             ].map((stat) => (
               <motion.div 
                 key={stat.label}
@@ -148,3 +145,4 @@ export default function HeroSection() {
     </section>
   );
 }
+

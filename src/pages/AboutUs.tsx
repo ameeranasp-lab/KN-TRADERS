@@ -25,17 +25,10 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
-import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 const AboutUs = () => {
   const navigate = useNavigate();
 
-  useDocumentMeta({
-    title: "About | KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: "kn traders pattambi, scrap dealer palakkad, trusted kabadiwala kerala, recycling company, raddi dealer near me, scrap buyer reviews, best scrap company kerala",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/about"
-  });
 
   const services = [
     {
@@ -561,3 +554,4 @@ const AboutUs = () => {
 };
 
 export default AboutUs;
+

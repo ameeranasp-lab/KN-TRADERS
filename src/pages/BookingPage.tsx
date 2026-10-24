@@ -18,7 +18,6 @@ import PhotoUpload, { AnalyzedItem } from "@/components/PhotoUpload";
 import { scrapRates } from "@/utils/pricingCalculator";
 import TermsAcceptance from "@/components/TermsAcceptance";
 import { bookingFormSchema } from "@/lib/validationSchemas";
-import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useFeature } from "@/hooks/useSiteSettings";
 import { Phone, MessageCircle } from "lucide-react";
 
@@ -40,12 +39,6 @@ export default function BookingPage() {
   const [date, setDate] = useState<Date>();
   const [termsAccepted, setTermsAccepted] = useState(false);
 
-  useDocumentMeta({
-    title: "Sell Scrap | KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: "book scrap pickup online, free scrap collection near me, doorstep raddi pickup, kabadiwala home pickup, sell scrap from home, same day scrap pickup kerala, instant scrap payment",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/book"
-  });
   const [scrapItems, setScrapItems] = useState<ScrapItem[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [formData, setFormData] = useState({

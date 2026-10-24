@@ -1,27 +1,15 @@
-# KN Traders
+# KN TRADERS
 
-> Sell scrap online in Kerala. Free doorstep pickup for copper, aluminium, iron, brass, e-waste, paper and plastic in Pattambi, Palakkad and nearby areas. Transparent rates, instant payment.
+> Scrap trading business in Pattambi, Palakkad, Kerala, India.
 
-KN Traders is a scrap collection and recycling service based in Pattambi, Kerala. We buy household, industrial and electronic scrap at transparent market rates and offer free doorstep pickup within 5km. Operating since 1975.
+## Contact
+- Telephone / WhatsApp: +91 9497871067
+- Ask the team to confirm material acceptance, current quotes, pickup availability and charges.
 
-## Pages
-
-- [Home](/): Sell scrap online in Kerala with free doorstep pickup and instant payment.
-- [Scrap Rates](/rates): Today's fixed scrap rates per kg for copper, aluminium, brass, iron, paper, plastic and e-waste.
-- [Book a Pickup](/booking): Schedule a free doorstep scrap pickup in Pattambi or Palakkad.
-- [About KN Traders](/about): Who we are, services we offer, and how our pickup process works.
-- [Contact](/contact): Phone, WhatsApp, email and address for KN Traders.
-- [Blog](/blog): Guides and tips on selling scrap, e-waste recycling and getting the best rates.
-- [Track Your Order](/order-history): Look up previous bookings using phone or email OTP.
-
-## Blog articles
-
-- [How to get the best price for scrap copper in Kerala](/blog/how-to-get-best-price-for-scrap-copper-kerala): Pricing tips and timing for copper scrap.
-- [Complete guide to selling e-waste in Kerala (2026)](/blog/complete-guide-selling-ewaste-kerala-2026): Categories, rates and safe disposal for electronic waste.
-- [Newspaper and cardboard scrap rates and tips](/blog/newspaper-cardboard-scrap-rates-tips): How to prepare and sell paper scrap.
-- [Aluminium scrap selling guide for best rates](/blog/aluminium-scrap-selling-guide-best-rates): Grades of aluminium and how each is priced.
-- [Industrial scrap collection for Kerala factories](/blog/industrial-scrap-collection-kerala-factories): MS scrap, machinery, transformers and bulk pickup.
-
-## Optional
-
-- [Booking Confirmation](/booking/confirmation): Shown after a successful pickup booking.
+## Website
+- [Home](https://sell-your-scrap.lovable.app/)
+- [Scrap buying rates](https://sell-your-scrap.lovable.app/rates): Confirm current quotes with the team. Do not substitute fixed prices from old articles.
+- [Request pickup](https://sell-your-scrap.lovable.app/booking)
+- [About](https://sell-your-scrap.lovable.app/about)
+- [Contact](https://sell-your-scrap.lovable.app/contact)
+- [Guides](https://sell-your-scrap.lovable.app/blog)

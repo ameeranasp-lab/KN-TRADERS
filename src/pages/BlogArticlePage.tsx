@@ -1,9 +1,10 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Calendar, Clock, ChevronRight, Share2, Phone } from "lucide-react";
-import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion } from "framer-motion";
 import { getArticleBySlug, getRelatedArticles } from "@/data/blogArticles";
 import logo from "@/assets/kn-traders-logo-new.png";
@@ -21,15 +22,6 @@ export default function BlogArticlePage() {
   const article = getArticleBySlug(slug || "");
   const relatedArticles = getRelatedArticles(slug || "", 3);
 
-  useDocumentMeta({
-    title: article ? `${article.title} | KN TRADERS` : "Article Not Found | KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: article?.keywords.join(", ") || "",
-    canonicalUrl: `https://sell-your-scrap.lovable.app/blog/${slug}`,
-    ogType: "article",
-    publishedTime: article?.publishedDate,
-    author: article?.author
-  });
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -149,21 +141,7 @@ export default function BlogArticlePage() {
               prose-table:border prose-table:border-border
               prose-th:bg-muted prose-th:p-3 prose-th:text-left prose-th:font-semibold
               prose-td:p-3 prose-td:border-t prose-td:border-border"
-            dangerouslySetInnerHTML={{ 
-              __html: article.content
-                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-                .replace(/## (.+)/g, '<h2>$1</h2>')
-                .replace(/### (.+)/g, '<h3>$1</h3>')
-                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-                .replace(/\n\n/g, '</p><p>')
-                .replace(/\| (.+) \|/g, (match) => {
-                  const cells = match.split('|').filter(c => c.trim());
-                  if (cells.some(c => c.includes('---'))) return '';
-                  const tag = match.includes('---') ? 'th' : 'td';
-                  return `<tr>${cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('')}</tr>`;
-                })
-            }}
-          />
+          ><ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown></div>
 
           {/* CTA Box */}
           <div className="mt-10 p-6 bg-primary/10 rounded-xl border border-primary/20">
@@ -233,32 +211,8 @@ export default function BlogArticlePage() {
         </div>
       </footer>
 
-      {/* Article Schema */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Article",
-          "headline": article.title,
-          "description": article.excerpt,
-          "author": {
-            "@type": "Organization",
-            "name": article.author
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": "KN Traders",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://sell-your-scrap.lovable.app/kn-traders-logo.png"
-            }
-          },
-          "datePublished": article.publishedDate,
-          "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": `https://sell-your-scrap.lovable.app/blog/${article.slug}`
-          }
-        })
-      }} />
+
     </div>
   );
 }
+

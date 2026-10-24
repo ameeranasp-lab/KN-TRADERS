@@ -27,7 +27,7 @@ export const blogArticles: BlogArticle[] = [
     content: `
 ## Why Copper Scrap Commands Premium Prices
 
-Copper is one of the most valuable scrap metals, fetching rates up to ₹750/kg in Kerala. Understanding what affects copper prices helps you maximize your earnings.
+Copper scrap value varies with grade, purity and market conditions. Understanding what affects copper prices helps you maximize your earnings.
 
 ### Types of Copper Scrap
 
@@ -55,7 +55,7 @@ Copper prices fluctuate with global markets. Monitor trends and sell when prices
 
 ### Where to Sell Copper in Kerala
 
-KN Traders offers the best copper rates in Pattambi and Palakkad areas with free doorstep pickup. We pay ₹720-750/kg for quality copper scrap with instant payment via cash or UPI.
+Contact KN TRADERS in Pattambi with the copper grade, estimated weight and pickup location. Check the [rates page](/rates) and confirm your quote and collection terms with the team.
 
 **Ready to sell your copper scrap?** [Sell your scrap today](/booking) and get paid instantly!
     `
@@ -80,11 +80,11 @@ Electronic waste (e-waste) includes old phones, computers, TVs, and appliances. 
 
 | Item | Average Rate |
 |------|--------------|
-| Mobile Phones | ₹599/piece |
-| Laptops | ₹1,200/piece |
-| Computer Scrap | ₹65/kg |
-| PCB Boards | ₹180/kg |
-| Old TVs | ₹1,500/piece |
+| Mobile Phones | Request current quote |
+| Laptops | Request current quote |
+| Computer Scrap | Request current quote |
+| PCB Boards | Request current quote |
+| Old TVs | Request current quote |
 
 ### Why E-Waste Recycling Matters
 
@@ -110,15 +110,11 @@ Group similar items together for easier valuation.
 
 ### Legal Requirements in Kerala
 
-E-waste disposal is regulated under E-Waste Management Rules, 2022. Selling to authorized recyclers like KN Traders ensures legal compliance and proper handling.
+E-waste disposal is regulated under E-Waste Management Rules, 2022. Ask the receiving facility to confirm its applicable authorisation and the handling arrangements for your specific equipment.
 
 ### How KN Traders Handles E-Waste
 
-We follow environmentally responsible practices:
-- Certified data destruction
-- Component-level recycling
-- Proper disposal of hazardous materials
-- Maximum value extraction for sellers
+Contact the team to confirm accepted equipment and downstream handling arrangements. Do not assume that a scrap purchase includes certified data destruction; arrange and verify any data-erasure service separately.
 
 **Have old electronics lying around?** [Sell your e-waste](/booking) and turn it into cash!
     `
@@ -143,11 +139,11 @@ Paper recycling is essential for environmental sustainability. While individual 
 
 | Paper Type | Rate per kg |
 |------------|-------------|
-| Newspaper | ₹18 |
-| Cardboard | ₹14 |
-| Books | ₹16 |
-| Office Paper | ₹22 |
-| Magazines | ₹12 |
+| Newspaper | Request current quote |
+| Cardboard | Request current quote |
+| Books | Request current quote |
+| Office Paper | Request current quote |
+| Magazines | Request current quote |
 
 ### Tips to Maximize Paper Scrap Earnings
 
@@ -178,7 +174,7 @@ Office paper and white paper fetch higher rates than mixed paper.
 
 ### Monthly Collection Strategy
 
-Average household generates 5-10 kg paper waste monthly. That's ₹100-200/month or ₹1,200-2,400/year!
+Track your actual paper weight over time and request a current quote before arranging collection.
 
 **Businesses and Offices**: Large quantities of office paper? We offer scheduled pickups with premium rates. [Contact us](/contact) for bulk deals.
 
@@ -199,7 +195,7 @@ Average household generates 5-10 kg paper waste monthly. That's ₹100-200/month
     content: `
 ## Why Aluminium is Valuable Scrap
 
-Aluminium is 100% recyclable and maintains its properties indefinitely. This makes it highly sought after by recyclers, commanding rates around ₹195/kg.
+Aluminium is 100% recyclable and maintains its properties indefinitely. This makes it highly sought after by recyclers, with buying quotes depending on grade, attachments and market conditions.
 
 ### Common Aluminium Scrap Sources
 
@@ -247,11 +243,11 @@ Keep cast aluminium separate from sheet and extruded types.
 
 | Metal | Rate/kg | Magnetic? |
 |-------|---------|-----------|
-| Aluminium | ₹195 | No |
-| Copper | ₹720 | No |
-| Brass | ₹450 | No |
-| Steel | ₹48 | Yes |
-| Iron | ₹32 | Yes |
+| Aluminium | Request current quote | No |
+| Copper | Request current quote | No |
+| Brass | Request current quote | No |
+| Steel | Request current quote | Yes |
+| Iron | Request current quote | Yes |
 
 **Have aluminium scrap to sell?** [Sell it to KN Traders](/booking) with instant payment at best market rates!
     `
@@ -276,13 +272,13 @@ Factories and manufacturing units generate significant scrap that often sits unu
 
 | Material | Rate |
 |----------|------|
-| MS Scrap | ₹38/kg |
-| Transformers | ₹65/kg |
-| Machinery Scrap | ₹48/kg |
-| Industrial Cables | ₹280/kg |
-| Motors | ₹85/kg |
-| Radiators | ₹125/kg |
-| Lead Batteries | ₹95/kg |
+| MS Scrap | Request current quote |
+| Transformers | Request current quote |
+| Machinery Scrap | Request current quote |
+| Industrial Cables | Request current quote |
+| Motors | Request current quote |
+| Radiators | Request current quote |
+| Lead Batteries | Request current quote |
 
 ### Benefits of Regular Scrap Collection
 
@@ -343,3 +339,4 @@ export const getRelatedArticles = (currentSlug: string, limit: number = 3): Blog
     .filter(article => article.slug !== currentSlug)
     .slice(0, limit);
 };
+

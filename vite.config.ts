@@ -4,6 +4,8 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
+import { seoPages } from "./build/seoPages";
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -12,6 +14,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    seoPages(),
     mcpPlugin(),
     mode === 'development' &&
     componentTagger(),
@@ -23,3 +26,4 @@ export default defineConfig(({ mode }) => ({
     },
   },
 }));
+
