@@ -2,11 +2,11 @@ import { blogArticles } from '../data/blogArticles';
 
 export const SITE_URL = 'https://sell-your-scrap.lovable.app';
 export const SITE_NAME = 'KN TRADERS';
-export const DEFAULT_IMAGE = `${SITE_URL}/kn-traders-logo.png`;
+export const DEFAULT_IMAGE = `${SITE_URL}/kn-traders-cobalt.jpeg`;
 export const INDEX_ROBOTS = 'index, follow, max-image-preview:large';
 export interface PageSeo { title: string; description: string; label: string }
 export const publicPages: Record<string, PageSeo> = {
-  '/': { title: 'Scrap Buyers Across India | KN TRADERS', label: 'Scrap Buyers Across India', description: 'Sell metal and industrial scrap to KN TRADERS across India. Contact our team for current buying rates, material assessment and pickup availability.' },
+  '/': { title: 'Scrap Buyers Across India | KN TRADERS', label: 'Scrap Buyers Across India', description: 'KN TRADERS buys metal and industrial scrap across India. Explore scrap rates, copper, aluminium, iron and steel selling guides, and request a bulk scrap quote.' },
   '/rates': { title: 'Scrap Buying Rates in India | KN TRADERS', label: 'Scrap Buying Rates', description: 'Check KN TRADERS scrap buying rates by material. Contact our team to confirm your material grade, quantity and current quote.' },
   '/booking': { title: 'Request Scrap Pickup Across India | KN TRADERS', label: 'Request Scrap Pickup', description: 'Request a scrap pickup from KN TRADERS. Share your materials, estimated quantity and location so our team can assess your enquiry anywhere in India.' },
   '/about': { title: 'About KN TRADERS | Scrap Trading Across India', label: 'About KN TRADERS', description: 'Learn about KN TRADERS, a scrap trading business in Pattambi, Palakkad, accepting metal and industrial scrap enquiries across India.' },
@@ -35,7 +35,7 @@ export function schemaFor(pathname: string) {
   if (path !== '/') crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: page.label, item: url });
   return { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME, url: canonicalFor('/'), logo: DEFAULT_IMAGE, telephone: '+919497871067', areaServed: { '@type': 'Country', name: 'India' } },
-    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, url: canonicalFor('/'), publisher: { '@id': `${SITE_URL}/#organization` } },
+    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, alternateName: 'KN Traders Scrap Solutions', url: canonicalFor('/'), publisher: { '@id': `${SITE_URL}/#organization` } },
     { '@type': article ? 'Article' : 'WebPage', '@id': `${url}#page`, url, name: page.label, description: page.description, isPartOf: { '@id': `${SITE_URL}/#website` }, ...(article ? { headline: article.title, datePublished: article.publishedDate, author: { '@type': 'Organization', name: article.author }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: url } : {}) },
     ...(path !== '/' ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs }] : []),
   ] };
