@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Calendar, Clock, ChevronRight, Search } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
-import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion } from "framer-motion";
 import { blogArticles } from "@/data/blogArticles";
 import logo from "@/assets/kn-traders-logo-new.png";
@@ -27,12 +26,6 @@ export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  useDocumentMeta({
-    title: "Blog | KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: "scrap selling tips, copper scrap guide, e-waste recycling kerala, metal scrap rates, paper scrap tips, industrial scrap collection",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/blog"
-  });
 
   const filteredArticles = blogArticles.filter(article => {
     const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -207,3 +200,4 @@ export default function BlogPage() {
     </div>
   );
 }
+

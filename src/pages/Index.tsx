@@ -1,20 +1,14 @@
+import PublicSeoContent from "@/components/PublicSeoContent";
 import HeroSection from "@/components/HeroSection";
 import QuickNavigation from "@/components/QuickNavigation";
 import ScrapRates from "@/components/ScrapRates";
 import { Button } from "@/components/ui/button";
 import { Phone, Mail, MapPin, Clock, Facebook } from "lucide-react";
 import logo from "@/assets/kn-traders-logo-new.png";
-import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion } from "framer-motion";
 import { fadeInUp, staggerContainer, mobileViewport, popIn } from "@/hooks/useMobileAnimations";
 
 const Index = () => {
-  useDocumentMeta({
-    title: "KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: "sell scrap online kerala, scrap buyer near me pattambi, copper scrap rate today, aluminium scrap price per kg, free scrap pickup palakkad, kabadiwala online, e-waste recycling kerala",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/"
-  });
 
   return (
     <div className="min-h-screen">
@@ -22,6 +16,7 @@ const Index = () => {
         {/* Main Content */}
         <HeroSection />
         <QuickNavigation />
+        <PublicSeoContent />
         <ScrapRates />
       </main>
       
@@ -77,7 +72,7 @@ const Index = () => {
                   <span className="text-xs md:text-base">Everyday: 10:00 AM - 10:10 PM</span>
                 </motion.div>
                 <div className="mt-3 md:mt-4 text-xs md:text-sm opacity-90">
-                  Website: <a href="https://dev-kntraders.pantheonsite.io/" className="underline hover:opacity-80">dev-kntraders.pantheonsite.io</a>
+                  Website: <a href="https://sell-your-scrap.lovable.app/" className="underline hover:opacity-80">sell-your-scrap.lovable.app</a>
                 </div>
                 <a href="https://wa.me/919497871067" target="_blank" rel="noopener noreferrer" className="text-xs md:text-sm opacity-90 hover:opacity-100 transition-opacity inline-block">
                   WhatsApp: +91 9497871067
@@ -140,3 +135,4 @@ const Index = () => {
 };
 
 export default Index;
+

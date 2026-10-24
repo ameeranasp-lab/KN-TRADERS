@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
-import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrapRates } from "@/hooks/useScrapRates";
 import { useFeature } from "@/hooks/useSiteSettings";
@@ -43,14 +42,8 @@ export default function RatesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  useDocumentMeta({
-    title: "Scrap Rates | KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: "scrap rate today kerala, copper price per kg today, aluminium scrap rate kerala, brass price today, iron scrap rate, newspaper rate per kg, raddi rate today, e-waste price, steel scrap price, metal scrap rates palakkad",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/rates"
-  });
 
-  const { rates } = useScrapRates();
+  const { rates, lastUpdated, isLoading } = useScrapRates();
   const showChart = useFeature("rateHistoryChart");
   const showRates = useFeature("showRates");
 
@@ -119,7 +112,7 @@ export default function RatesPage() {
                 transition={{ delay: 0.3 }}
               >
                 <h1 className="text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates Kerala</h1>
-                <p className="text-sm text-orange-600">Fixed Transparent Rates</p>
+                <p className="text-sm text-orange-600">Material Buying Rates</p>
               </motion.div>
             </div>
           </div>
@@ -150,11 +143,12 @@ export default function RatesPage() {
             animate="visible"
           >
             <h2 className="text-3xl font-bold text-orange-800 mb-4">Current Scrap Rates</h2>
-            <p className="text-orange-700">Fixed, transparent prices — same on every screen.</p>
+            <p className="text-orange-700">Check the listed buying rates and confirm your material grade and quantity with our team.</p>
+            <p className="text-sm text-orange-700 mt-2">{isLoading ? "Loading rates…" : lastUpdated ? <>Latest price-list update: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</time></> : "Reference prices shown. Contact the team to confirm current rates."}</p>
             <div className="flex items-center justify-center gap-3 mt-3">
               <Badge className="bg-success text-success-foreground">
                 <ShieldCheck className="w-3 h-3 mr-1" />
-                Fixed Price Guarantee
+                Confirm Your Quote
               </Badge>
             </div>
           </motion.div>
@@ -258,9 +252,9 @@ export default function RatesPage() {
                         </div>
                         <p className="text-sm text-orange-700/80">{rate.description}</p>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-500">Fixed price</span>
+                          <span className="text-gray-500">Listed rate</span>
                           <span className="font-medium text-success">
-                            ✓ Guaranteed
+                            Confirm with team
                           </span>
                         </div>
                       </div>
@@ -309,9 +303,9 @@ export default function RatesPage() {
                 >
                   <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-success" />
                 </motion.div>
-                <h3 className="font-semibold text-orange-800 mb-2">Fixed Price Guarantee</h3>
+                <h3 className="font-semibold text-orange-800 mb-2">Confirm Your Quote</h3>
                 <p className="text-sm text-orange-600">
-                  These rates are the same on every page — homepage, rates page, and at booking. No surprises, no fluctuations.
+                  Quotes depend on the material grade, weight and collection requirements. Confirm the applicable rate with our team before arranging pickup.
                 </p>
               </CardContent>
             </Card>
@@ -323,3 +317,4 @@ export default function RatesPage() {
     </div>
   );
 }
+

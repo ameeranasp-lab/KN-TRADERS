@@ -8,19 +8,12 @@ import { ArrowLeft, Mail, Phone, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import logo from '@/assets/kn-traders-logo-new.png';
-import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { motion } from 'framer-motion';
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer, mobileViewport } from '@/hooks/useMobileAnimations';
 
 export default function ContactUs() {
   const navigate = useNavigate();
 
-  useDocumentMeta({
-    title: "Contact | KN TRADERS",
-    description: "Sell scrap in Pattambi & Palakkad at best rates. Free doorstep pickup for copper, aluminium, iron, e-waste, paper & plastic. Instant payment.",
-    keywords: "kn traders phone number, scrap dealer contact pattambi, scrap buyer whatsapp number, kabadiwala near me contact, palakkad scrap collector phone",
-    canonicalUrl: "https://sell-your-scrap.lovable.app/contact"
-  });
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -276,3 +269,4 @@ export default function ContactUs() {
     </div>
   );
 }
+
