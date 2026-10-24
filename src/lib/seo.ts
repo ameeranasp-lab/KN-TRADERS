@@ -2,7 +2,7 @@ import { blogArticles } from '../data/blogArticles';
 
 export const SITE_URL = 'https://sell-your-scrap.lovable.app';
 export const SITE_NAME = 'KN TRADERS';
-export const DEFAULT_IMAGE = `${SITE_URL}/kn-traders-cobalt.jpeg`;
+export const DEFAULT_IMAGE = `${SITE_URL}/kn-traders-logo.png`;
 export const INDEX_ROBOTS = 'index, follow, max-image-preview:large';
 export interface PageSeo { title: string; description: string; label: string }
 export const publicPages: Record<string, PageSeo> = {
