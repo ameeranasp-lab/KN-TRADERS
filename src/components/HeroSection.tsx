@@ -64,7 +64,7 @@ export default function HeroSection() {
             className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
             variants={fadeInUp}
           >
-            Sell copper, aluminium, iron, steel and industrial scrap. Share your material details for a quote and confirm pickup availability with our team across India.
+            Sell copper, aluminium, iron, steel and industrial scrap. Explore buying rates and selling guides, or discuss bulk scrap trading with our team across India.
           </motion.p>
           
           <motion.div 
