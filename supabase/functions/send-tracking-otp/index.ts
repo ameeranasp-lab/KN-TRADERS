@@ -9,7 +9,9 @@ const corsHeaders = {
 
 // Generate a 6-digit OTP
 function generateOTP(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return (100000 + (buf[0] % 900000)).toString();
 }
 
 // Validate phone number format
@@ -98,8 +100,8 @@ const handler = async (req: Request): Promise<Response> => {
 
         if (!bookings || bookings.length === 0) {
           return new Response(
-            JSON.stringify({ error: "No bookings found for this phone number" }),
-            { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } }
+            JSON.stringify({ success: true, message: "OTP sent to your phone" }),
+            { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
           );
         }
 
@@ -166,8 +168,8 @@ const handler = async (req: Request): Promise<Response> => {
 
         if (!bookings || bookings.length === 0) {
           return new Response(
-            JSON.stringify({ error: "No bookings found for this email address" }),
-            { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } }
+            JSON.stringify({ success: true, message: "OTP sent to your email" }),
+            { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
           );
         }
 
@@ -217,7 +219,7 @@ const handler = async (req: Request): Promise<Response> => {
                 </div>
               `,
             });
-            console.log(`Email OTP sent to ${cleanEmail}: ${otpCode}`);
+            console.log("Email OTP sent");
           } catch (emailError) {
             console.error("Error sending email:", emailError);
             // Continue anyway - OTP is stored, just email failed
