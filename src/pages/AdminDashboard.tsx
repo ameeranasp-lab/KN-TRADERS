@@ -155,6 +155,7 @@ export default function AdminDashboard() {
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate('/')}
+                aria-label="Back to website"
                 className="text-primary-foreground hover:bg-primary-foreground/20"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -168,6 +169,7 @@ export default function AdminDashboard() {
             <Button
               variant="ghost"
               onClick={handleLogout}
+              aria-label="Logout"
               className="text-primary-foreground hover:bg-primary-foreground/20"
             >
               <LogOut className="w-4 h-4 sm:mr-2" />
@@ -189,10 +191,10 @@ export default function AdminDashboard() {
         <NotificationSettings />
         <Tabs defaultValue="bookings" className="space-y-4">
           <TabsList className="grid h-auto w-full grid-cols-4 gap-1 p-1">
-            <TabsTrigger value="bookings" className="min-h-11 px-1"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Bookings</span></TabsTrigger>
-            <TabsTrigger value="rates" className="min-h-11 px-1"><IndianRupee className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Rates</span></TabsTrigger>
-            <TabsTrigger value="controls" className="min-h-11 px-1"><SlidersHorizontal className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Controls</span></TabsTrigger>
-            <TabsTrigger value="festivals" className="min-h-11 px-1"><Sparkles className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Festivals</span></TabsTrigger>
+            <TabsTrigger value="bookings" aria-label="Bookings" className="min-h-11 flex-col gap-1 px-1 text-xs sm:flex-row sm:text-sm"><ClipboardList className="h-4 w-4" /><span>Bookings</span></TabsTrigger>
+            <TabsTrigger value="rates" aria-label="Rates" className="min-h-11 flex-col gap-1 px-1 text-xs sm:flex-row sm:text-sm"><IndianRupee className="h-4 w-4" /><span>Rates</span></TabsTrigger>
+            <TabsTrigger value="controls" aria-label="Controls" className="min-h-11 flex-col gap-1 px-1 text-xs sm:flex-row sm:text-sm"><SlidersHorizontal className="h-4 w-4" /><span>Controls</span></TabsTrigger>
+            <TabsTrigger value="festivals" aria-label="Festivals" className="min-h-11 flex-col gap-1 px-1 text-xs sm:flex-row sm:text-sm"><Sparkles className="h-4 w-4" /><span>Festivals</span></TabsTrigger>
           </TabsList>
           <TabsContent value="bookings">
             <Card><CardHeader className="p-4 sm:p-6"><CardTitle>Pickup requests</CardTitle></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><BookingsTable bookings={bookings} onUpdate={fetchBookings} /></CardContent></Card>

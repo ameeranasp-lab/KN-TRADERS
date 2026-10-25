@@ -95,7 +95,7 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
         </Select>
       </div>
 
-      <div className="space-y-3 md:hidden">
+      <div className="space-y-3 lg:hidden">
         {filteredBookings.length === 0 ? (
           <div className="rounded-md border py-10 text-center text-muted-foreground">No bookings found</div>
         ) : filteredBookings.map((booking) => {
@@ -103,9 +103,9 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
           const phone = digits.length === 10 ? `91${digits}` : digits;
           const message = encodeURIComponent(`Hi ${booking.name}, this is KN TRADERS regarding your scrap pickup request.`);
           return (
-            <article key={booking.id} className="rounded-md border bg-card p-4 shadow-soft">
+            <article key={booking.id} className="rounded-md border bg-card p-4 shadow-soft [overflow-wrap:anywhere] [&_button]:min-h-11 [&_button]:min-w-11 [&_a]:min-h-11 [&_a]:min-w-11">
               <div className="flex items-start justify-between gap-3">
-                <div><h3 className="font-semibold">{booking.name}</h3><p className="text-sm text-muted-foreground">₹{booking.total_estimate || 0} estimate</p></div>
+                <div className="min-w-0"><h3 className="font-semibold">{booking.name}</h3><p className="text-sm text-muted-foreground">₹{booking.total_estimate || 0} estimate</p></div>
                 <Badge className={getStatusColor(booking.status)}>{booking.status}</Badge>
               </div>
               <div className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -124,7 +124,7 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-x-auto rounded-lg border md:block">
+      <div className="hidden overflow-x-auto rounded-lg border lg:block">
         <Table>
           <TableHeader>
             <TableRow>

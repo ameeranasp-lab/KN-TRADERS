@@ -30,9 +30,10 @@ export default function RateManager() {
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const load = useCallback(async () => {
-    const [{ data: settings }, { data: pending }] = await Promise.all([
+    const [{ data: settings, error: settingsError }, { data: pending, error: pendingError }] = await Promise.all([
       supabase.from("rate_settings").select("*").maybeSingle(),
       supabase
         .from("rate_suggestions")
@@ -40,6 +41,7 @@ export default function RateManager() {
         .eq("status", "pending")
         .order("created_at", { ascending: false }),
     ]);
+    if (settingsError || pendingError) toast.error('Could not load pricing settings or suggestions');
 
     if (settings) {
       setMargin(Number(settings.target_margin_percent));
@@ -70,6 +72,7 @@ export default function RateManager() {
   };
 
   const runAI = async () => {
+    if (!Number.isFinite(margin) || margin < 5 || margin > 70) return toast.error('Profit margin must be between 5% and 70%');
     setRunning(true);
     try {
       const result = await callFunction({ margin });
@@ -101,26 +104,34 @@ export default function RateManager() {
   };
 
   const reject = async (ids: string[]) => {
+    if (applying || running || !ids.length) return;
+    setApplying(true);
     const { error } = await supabase
       .from("rate_suggestions")
       .update({ status: "rejected", reviewed_at: new Date().toISOString() })
       .in("id", ids);
+    setApplying(false);
     if (error) return toast.error("Could not reject suggestions");
     toast.success(ids.length > 1 ? "Suggestions discarded" : "Suggestion discarded");
     load();
   };
 
   const saveSettings = async (next: { margin?: number; auto?: boolean }) => {
+    if (savingSettings) return;
+    if (next.margin !== undefined && (!Number.isFinite(next.margin) || next.margin < 5 || next.margin > 70)) return toast.error('Profit margin must be between 5% and 70%');
+    setSavingSettings(true);
     const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (next.margin !== undefined) payload.target_margin_percent = next.margin;
     if (next.auto !== undefined) payload.auto_apply = next.auto;
     const { error } = await supabase.from("rate_settings").update(payload).eq("id", true);
+    setSavingSettings(false);
     if (error) return toast.error("Could not save settings");
+    if (next.auto !== undefined) setAutoApply(next.auto);
     toast.success("Pricing settings saved");
   };
 
   return (
-    <Card className="mb-8">
+    <Card className="mb-8 [overflow-wrap:anywhere] [&_button]:min-h-11 [&_input]:min-h-11">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
@@ -132,7 +143,7 @@ export default function RateManager() {
             {lastRun && ` Last run: ${new Date(lastRun).toLocaleString("en-IN")}`}
           </p>
         </div>
-        <Button onClick={runAI} disabled={running} className="min-h-[44px]">
+        <Button onClick={runAI} disabled={running || applying || loading || savingSettings} className="min-h-[44px] shrink-0">
           <RefreshCw className={`mr-2 h-4 w-4 ${running ? "animate-spin" : ""}`} />
           {running ? "Analysing market…" : "Run AI pricing"}
         </Button>
@@ -152,7 +163,7 @@ export default function RateManager() {
                 onChange={(e) => setMargin(Number(e.target.value))}
                 className="max-w-[120px]"
               />
-              <Button variant="outline" onClick={() => saveSettings({ margin })} className="min-h-[44px]">
+              <Button variant="outline" disabled={savingSettings || loading || running} onClick={() => saveSettings({ margin })} className="min-h-[44px]">
                 Save
               </Button>
             </div>
@@ -167,8 +178,8 @@ export default function RateManager() {
               <Switch
                 id="auto"
                 checked={autoApply}
+                disabled={savingSettings || loading || running || applying}
                 onCheckedChange={(v) => {
-                  setAutoApply(v);
                   saveSettings({ auto: v });
                 }}
               />
@@ -202,6 +213,7 @@ export default function RateManager() {
                 size="sm"
                 variant="outline"
                 onClick={() => reject(suggestions.map((s) => s.id))}
+                disabled={applying || running}
                 className="min-h-[36px]"
               >
                 <X className="mr-1 h-4 w-4" /> Discard all
@@ -223,7 +235,7 @@ export default function RateManager() {
                         <span className="font-semibold">{s.material}</span>
                         <Badge variant="outline">{s.category}</Badge>
                         {changed && (
-                          <span className={`flex items-center gap-1 text-xs ${up ? "text-emerald-600" : "text-red-600"}`}>
+                          <span className={`flex items-center gap-1 text-xs ${up ? "text-success" : "text-destructive"}`}>
                             {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                             {up ? "+" : ""}
                             {current ? Math.round(((s.suggested_rate - current) / current) * 100) : 0}%
@@ -242,10 +254,10 @@ export default function RateManager() {
                       {s.reasoning && <p className="mt-1 text-xs text-muted-foreground">{s.reasoning}</p>}
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" onClick={() => applyAll([s.id])} disabled={applying} className="min-h-[36px]">
+                      <Button size="sm" aria-label={`Approve ${s.material} suggestion`} onClick={() => applyAll([s.id])} disabled={applying || running} className="min-h-[44px]">
                         <Check className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => reject([s.id])} className="min-h-[36px]">
+                      <Button size="sm" aria-label={`Discard ${s.material} suggestion`} variant="outline" onClick={() => reject([s.id])} disabled={applying || running} className="min-h-[44px]">
                         <X className="h-4 w-4" />
                       </Button>
                     </div>

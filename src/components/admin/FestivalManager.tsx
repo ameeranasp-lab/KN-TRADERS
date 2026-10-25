@@ -24,7 +24,8 @@ const MODES: { value: FestivalMode; label: string; icon: React.ReactNode; desc: 
 export default function FestivalManager() {
   const [mode, setMode] = useState<FestivalMode>('auto');
   const [forcedId, setForcedId] = useState<string>('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export default function FestivalManager() {
         if (error) {
           toast({ title: 'Error loading festival settings', description: error.message, variant: 'destructive' });
         } else if (data) {
+          setLoaded(true);
           setMode((data.mode as FestivalMode) ?? 'auto');
           setForcedId(data.forced_festival_id ?? '');
         }
@@ -69,6 +71,7 @@ export default function FestivalManager() {
   }, []);
 
   const save = async () => {
+    if (!loaded || saving || (mode === 'forced' && !forcedId)) return;
     setSaving(true);
     const { error } = await supabase
       .from('festival_settings')
@@ -100,11 +103,14 @@ export default function FestivalManager() {
           <Label>Theme mode</Label>
           <div className="grid gap-3 sm:grid-cols-3">
             {MODES.map((m) => (
-              <button
+              <Button
+                variant="outline"
                 key={m.value}
                 type="button"
                 onClick={() => setMode(m.value)}
-                className={`flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all ${
+                disabled={loading || !loaded || saving}
+                aria-pressed={mode === m.value}
+                className={`h-auto whitespace-normal flex flex-col items-start gap-2 rounded-lg border p-4 text-left transition-all ${
                   mode === m.value
                     ? 'border-primary bg-primary/10 ring-1 ring-primary'
                     : 'border-border bg-card hover:bg-accent/50'
@@ -115,7 +121,7 @@ export default function FestivalManager() {
                   {m.label}
                 </div>
                 <p className="text-xs text-muted-foreground">{m.desc}</p>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -139,7 +145,8 @@ export default function FestivalManager() {
           </div>
         )}
 
-        <div className="flex items-center justify-between rounded-lg bg-muted/50 p-4">
+        {!loading && !loaded && <p role="alert" className="text-sm text-destructive">Settings could not be loaded. Reopen this tab to retry before saving.</p>}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg bg-muted/50 p-4">
           <div className="space-y-1">
             <p className="text-sm font-medium">Current preview</p>
             <p className="text-xs text-muted-foreground">
@@ -149,7 +156,7 @@ export default function FestivalManager() {
               {mode === 'forced' && !forcedId && 'Select a festival above'}
             </p>
           </div>
-          <Button onClick={save} disabled={saving || loading || (mode === 'forced' && !forcedId)}>
+          <Button onClick={save} disabled={saving || loading || !loaded || (mode === 'forced' && !forcedId)}>
             {saving ? 'Saving...' : 'Save Setting'}
           </Button>
         </div>

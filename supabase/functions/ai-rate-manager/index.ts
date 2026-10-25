@@ -1,9 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -21,8 +17,9 @@ interface Suggestion {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-  const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+  const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!SUPABASE_URL || !SERVICE_KEY) return json({ error: 'Service not configured' }, 500);
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
   if (!LOVABLE_API_KEY) return json({ error: "AI service not configured" }, 500);
@@ -42,8 +39,8 @@ Deno.serve(async (req) => {
   } else {
     const { data: userData, error: userErr } = await admin.auth.getUser(token);
     if (userErr || !userData?.user) return json({ error: "Unauthorized" }, 401);
-    const { data: adminCheck } = await admin.rpc("is_admin", { user_id: userData.user.id });
-    if (!adminCheck) return json({ error: "Admin access required" }, 403);
+    const { data: adminCheck, error: roleError } = await admin.from('user_roles').select('user_id').eq('user_id', userData.user.id).eq('role', 'admin').maybeSingle();
+    if (roleError || !adminCheck) return json({ error: "Admin access required" }, 403);
   }
 
   try {
@@ -64,9 +61,9 @@ Deno.serve(async (req) => {
       if (sErr) return json({ error: "Could not load suggestions" }, 500);
       if (!suggestions?.length) return json({ error: "No pending suggestions found" }, 404);
 
-      let applied = 0;
+      const appliedIds: string[] = [];
       for (const s of suggestions) {
-        const { error: upErr } = await admin
+        const { data: updated, error: upErr } = await admin
           .from("live_scrap_rates")
           .update({
             rate: s.suggested_rate,
@@ -81,33 +78,37 @@ Deno.serve(async (req) => {
             updated_by: "ai-approved",
             updated_at: new Date().toISOString(),
           })
-          .eq("material", s.material);
-        if (upErr) {
+          .eq("material", s.material)
+          .eq("category", s.category)
+          .eq("unit", s.unit)
+          .select('id');
+        if (upErr || !updated?.length) {
           console.error("Apply failed", s.material, upErr);
           continue;
         }
-        applied++;
+        appliedIds.push(s.id);
         await admin
           .from("scrap_rate_history")
           .insert({ item_name: s.material, rate: s.suggested_rate, unit: s.unit });
       }
 
-      await admin
+      if (appliedIds.length) await admin
         .from("rate_suggestions")
         .update({ status: "approved", reviewed_at: new Date().toISOString() })
-        .in("id", suggestions.map((s) => s.id));
+        .in("id", appliedIds);
 
-      return json({ applied });
+      return json({ applied: appliedIds.length, failed: suggestions.length - appliedIds.length });
     }
 
     const [{ data: settings }, { data: liveRates }] = await Promise.all([
       admin.from("rate_settings").select("*").eq("id", true).maybeSingle(),
-      admin.from("live_scrap_rates").select("*").order("sort_order"),
+      admin.from("live_scrap_rates").select("*").eq('is_active', true).order("sort_order"),
     ]);
 
     if (!liveRates?.length) return json({ error: "No rate items configured" }, 500);
 
     const margin = overrideMargin ?? Number(settings?.target_margin_percent ?? 25);
+    if (!Number.isFinite(margin) || margin < 5 || margin > 70) return json({ error: 'Profit margin must be between 5% and 70%' }, 400);
     const autoApply = Boolean(settings?.auto_apply);
 
     const itemList = liveRates
@@ -196,15 +197,15 @@ Include every item exactly once, using the material names given.`;
           suggested_rate: suggested,
           margin_percent: margin,
           reasoning: String(s.reasoning ?? "").slice(0, 400),
-          status: autoApply ? "approved" : "pending",
-          reviewed_at: autoApply ? new Date().toISOString() : null,
+          status: "pending",
+          reviewed_at: null,
         };
       })
       .filter(Boolean) as Record<string, unknown>[];
 
     if (!rows.length) return json({ error: "AI returned no usable rates" }, 502);
 
-    const { error: insertErr } = await admin.from("rate_suggestions").insert(rows);
+    const { data: savedRows, error: insertErr } = await admin.from("rate_suggestions").insert(rows).select('*');
     if (insertErr) {
       console.error("Insert suggestions failed", insertErr);
       return json({ error: "Could not save suggestions" }, 500);
@@ -212,8 +213,8 @@ Include every item exactly once, using the material names given.`;
 
     let applied = 0;
     if (autoApply) {
-      for (const row of rows) {
-        const { error: upErr } = await admin
+      for (const row of savedRows ?? []) {
+        const { data: updated, error: upErr } = await admin
           .from("live_scrap_rates")
           .update({
             rate: row.suggested_rate,
@@ -228,12 +229,16 @@ Include every item exactly once, using the material names given.`;
             updated_by: isScheduled ? "ai-auto" : "ai-admin",
             updated_at: new Date().toISOString(),
           })
-          .eq("material", row.material as string);
-        if (upErr) {
+          .eq("material", row.material as string)
+          .eq('category', row.category)
+          .eq('unit', row.unit)
+          .select('id');
+        if (upErr || !updated?.length) {
           console.error("Rate update failed", row.material, upErr);
           continue;
         }
         applied++;
+        await admin.from('rate_suggestions').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', row.id);
         await admin.from("scrap_rate_history").insert({
           item_name: row.material as string,
           rate: row.suggested_rate as number,
