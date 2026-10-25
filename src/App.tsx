@@ -14,6 +14,7 @@ import MobileNavBar from "./components/MobileNavBar";
 import PriceChat from "./components/PriceChat";
 
 import RouteSeo from "./components/RouteSeo";
+import SteelFX from "./components/SteelFX";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
             <FestivalOverlay />
             <BrowserRouter>
               <RouteSeo />
+              <SteelFX />
               <GatedWhatsApp />
               <FestivalBanner />
               <div className="pb-16 md:pb-0">
