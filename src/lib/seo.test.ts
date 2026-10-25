@@ -5,6 +5,15 @@ import { materialGuides } from '../data/materialGuides';
 import { getArticleBySlug } from '../data/blogArticles';
 
 describe('public HTML SEO', () => {
+  it('keeps all public pages indexable with custom-domain canonicals', () => {
+    for (const path of publicPaths) {
+      const head = headFor(path);
+      expect(head).toContain('name="robots" content="index, follow, max-image-preview:large"');
+      expect(head).not.toMatch(/noindex|name="googlebot"/i);
+      expect(head).toContain(`rel="canonical" href="https://kntraders.com${path}"`);
+      expect(head).not.toContain('sell-your-scrap.lovable.app');
+    }
+  });
   it('gives every public route a distinct title, description and self canonical', () => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();
@@ -70,7 +79,7 @@ describe('public HTML SEO', () => {
     expect(html).not.toContain('<p><h2>');
   });
   it('normalizes canonical URLs and escapes JSON script delimiters', () => {
-    expect(canonicalFor('/rates/?q=copper#rates')).toBe('https://sell-your-scrap.lovable.app/rates');
+    expect(canonicalFor('/rates/?q=copper#rates')).toBe('https://kntraders.com/rates');
     expect(safeJson({ value: '</script>' })).not.toContain('</script>');
   });
   it('makes every material guide reachable from the homepage and rates HTML', () => {

@@ -7,6 +7,15 @@ import { publicPaths, getPageSeo } from '../lib/seo';
 
 afterEach(() => { cleanup(); document.head.innerHTML = ''; });
 describe('metadata on client navigation', () => {
+  it('clears stale robots and googlebot exclusions when loading the homepage', () => {
+    document.head.innerHTML = '<meta name="robots" content="noindex"><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex"><meta name="bingbot" content="noindex">';
+    render(<MemoryRouter initialEntries={['/']}><RouteSeo /></MemoryRouter>);
+    expect(document.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow, max-image-preview:large');
+    expect(document.querySelector('meta[name="googlebot"]')).toBeNull();
+    expect(document.querySelector('meta[name="bingbot"]')).toBeNull();
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://kntraders.com/');
+  });
   it('replaces article metadata, removes utility canonicals, and restores public indexing', () => {
     const article = publicPaths.find(p => p.startsWith('/blog/'))!;
     const view = render(<MemoryRouter initialEntries={[article]}><RouteSeo /><Link to="/rates">Rates</Link><Link to="/order-history">Orders</Link><Link to="/blog/missing">Missing</Link></MemoryRouter>);
@@ -18,7 +27,7 @@ describe('metadata on client navigation', () => {
     expect(document.querySelector('meta[property="article:published_time"]')).toBeNull();
     fireEvent.click(view.getByText('Rates'));
     expect(document.title).toBe(getPageSeo('/rates')?.title);
-    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://sell-your-scrap.lovable.app/rates');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://kntraders.com/rates');
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/^index,/);
     expect(document.querySelectorAll('script[data-seo="page"]')).toHaveLength(1);
     fireEvent.click(view.getByText('Missing'));
