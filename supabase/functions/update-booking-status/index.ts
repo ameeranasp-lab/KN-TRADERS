@@ -77,11 +77,23 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
+    // Only pending bookings can be decided via email links
+    const { data: current } = await supabase
+      .from("bookings").select("status").eq("id", bookingId).maybeSingle();
+    if (!current || current.status !== "pending") {
+      await supabase.from("booking_action_tokens").update({ used_at: new Date().toISOString() }).eq("booking_id", bookingId).is("used_at", null);
+      return new Response(generateHtmlResponse("warning", "Already Processed", "This booking has already been decided. Use the admin dashboard to make changes."), {
+        status: 410,
+        headers: { ...corsHeaders, "Content-Type": "text/html" },
+      });
+    }
+
     // Mark token as used first to prevent race conditions
     const { error: updateTokenError } = await supabase
       .from("booking_action_tokens")
       .update({ used_at: new Date().toISOString() })
-      .eq("token", token);
+      .eq("booking_id", bookingId)
+      .is("used_at", null);
 
     if (updateTokenError) {
       console.error("Error marking token as used:", updateTokenError);
@@ -93,6 +105,7 @@ const handler = async (req: Request): Promise<Response> => {
       .from("bookings")
       .update({ status: newStatus })
       .eq("id", bookingId)
+      .eq("status", "pending")
       .select()
       .single();
 
@@ -104,7 +117,7 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    console.log("Booking status updated:", booking);
+    console.log("Booking status updated:", booking.id, newStatus);
 
     // Send customer notification (internal call - no auth needed as we're using service role)
     if (booking.email) {
