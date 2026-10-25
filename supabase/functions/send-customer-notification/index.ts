@@ -1,13 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 import { Resend } from "npm:resend@2.0.0";
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 interface CustomerNotification {
   booking: {
@@ -108,6 +105,9 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const { booking, status, customMessage }: CustomerNotification = await req.json();
+    if (!booking?.id || !['accepted', 'declined'].includes(status)) {
+      return new Response(JSON.stringify({ error: 'A booking and valid decision are required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     if (!booking.email) {
       console.log("No email address provided for customer");
@@ -154,7 +154,7 @@ const handler = async (req: Request): Promise<Response> => {
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff;">
         <div style="background-color: #2563eb; padding: 20px; text-align: center;">
-          <h1 style="color: #ffffff; margin: 0;">Kerala Scrap App</h1>
+          <h1 style="color: #ffffff; margin: 0;">KN TRADERS</h1>
         </div>
         
         <div style="padding: 30px;">
@@ -200,22 +200,25 @@ const handler = async (req: Request): Promise<Response> => {
           
           <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; color: #6b7280;">
             <p>Need help? Contact us at <a href="tel:+919497871067" style="color: #2563eb;">+91 9497871067</a></p>
-            <p style="font-size: 14px; margin-top: 10px;">Thank you for choosing Kerala Scrap App</p>
+            <p style="font-size: 14px; margin-top: 10px;">Thank you for choosing KN TRADERS</p>
           </div>
         </div>
       </div>
     `;
 
     const emailResponse = await resend.emails.send({
-      from: "Kerala Scrap App <onboarding@resend.dev>",
+      from: "KN TRADERS <onboarding@resend.dev>",
       to: [booking.email],
       subject: `Your Scrap Pickup Booking Has Been ${statusText}`,
       html: emailHtml,
     });
 
-    console.log("Customer notification sent successfully:", emailResponse);
+    if (emailResponse.error) {
+      console.error('Customer notification delivery failed:', emailResponse.error.name);
+      return new Response(JSON.stringify({ success: false, error: 'Email delivery failed. Contact the customer on WhatsApp.' }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
-    return new Response(JSON.stringify(emailResponse), {
+    return new Response(JSON.stringify({ success: true }), {
       status: 200,
       headers: {
         "Content-Type": "application/json",
