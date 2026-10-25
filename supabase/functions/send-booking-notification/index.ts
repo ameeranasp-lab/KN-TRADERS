@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
-import { Resend } from "npm:resend@2.0.0";
+import { workmailConfig, sendWorkmail, validEmail, receivedEmail } from "../_shared/workmail.ts";
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+
 
 async function sendPushNotifications(supabase: ReturnType<typeof createClient>, booking: BookingNotification) {
   if (!booking.id) return;
@@ -218,7 +218,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h1 style="color: #2563eb;">New Scrap Pickup Booking</h1>
+        <img src="https://kntraders.com/kn-traders-logo.png" alt="KN TRADERS" width="180" /><h1 style="color: #2563eb;">New KN TRADERS Scrap Enquiry</h1>
         
         <div style="background-color: ${
           booking.status === 'accepted' ? '#10b981' : 
@@ -247,7 +247,7 @@ const handler = async (req: Request): Promise<Response> => {
         ${booking.city ? `<p><strong>City:</strong> ${booking.city}</p>` : ""}
         ${booking.state ? `<p><strong>State:</strong> ${booking.state}</p>` : ""}
         
-        <h2>Pickup Schedule</h2>
+        <h2>Requested Schedule — subject to confirmation</h2>
         <p><strong>Date:</strong> ${new Date(booking.preferred_date).toLocaleDateString()}</p>
         <p><strong>Time:</strong> ${booking.preferred_time}</p>
         
@@ -281,23 +281,33 @@ const handler = async (req: Request): Promise<Response> => {
       </div>
     `;
 
-    await sendPushNotifications(supabase, booking);
+    try { await sendPushNotifications(supabase, booking); }
+    catch { console.error('Push notification failed; continuing with email', { bookingId: booking.id }); }
 
-    const emailResponse = await resend.emails.send({
-      from: "KN Traders <onboarding@resend.dev>",
-      to: ["ameeranaz8040@gmail.com"],
-      subject: `New Booking from ${booking.name}`,
+    const config = workmailConfig(key => Deno.env.get(key));
+    // Separate messages keep the internal action links out of customer mail.
+    // Attempt both sends even if one is rejected by the provider.
+    const jobs = [sendWorkmail(config, {
+      to: config.address,
+      replyTo: validEmail(rawBooking.email) ? rawBooking.email : config.address,
+      subject: `KN TRADERS — new booking ${booking.id || ''}`,
       html: emailHtml,
-    });
-
-    console.log("Email sent successfully:", emailResponse);
-
-    return new Response(JSON.stringify(emailResponse), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        ...corsHeaders,
-      },
+    })];
+    const customerEmail = rawBooking.email?.trim();
+    if (validEmail(customerEmail)) jobs.push(sendWorkmail(config, {
+      to: customerEmail,
+      ...receivedEmail(rawBooking),
+    }));
+    const results = await Promise.allSettled(jobs);
+    const notifications = {
+      team: results[0].status === 'fulfilled' ? 'accepted_by_provider' : 'failed',
+      customer: results.length === 1 ? 'skipped_no_valid_email' : results[1].status === 'fulfilled' ? 'accepted_by_provider' : 'failed',
+    };
+    const failed = results.some(result => result.status === 'rejected');
+    if (failed) console.error('Booking email submission failed', { bookingId: booking.id, ...notifications });
+    return new Response(JSON.stringify({ notifications }), {
+      status: failed ? 502 : 200,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders },
     });
   } catch (error: any) {
     console.error("Error sending email:", error);
