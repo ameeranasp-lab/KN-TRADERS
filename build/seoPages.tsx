@@ -1,10 +1,10 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import ArticleContent from '../src/components/ArticleContent';
 import type { Plugin } from 'vite';
 import { blogArticles } from '../src/data/blogArticles';
 import PublicSeoContent from '../src/components/PublicSeoContent';
+import RatesGuideContent from '../src/components/RatesGuideContent';
 import { publicPaths, getPageSeo, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME } from '../src/lib/seo';
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -34,11 +34,7 @@ ${schema ? `<script type="application/ld+json" data-seo="page">${safeJson(schema
 function PublicRouteInfo({ path }: { path: string }) {
   switch (path) {
     case '/rates':
-      return <section aria-label="Scrap rate information">
-        <h2 className="text-2xl font-bold">Understanding metal scrap buying rates</h2>
-        <p>KN TRADERS assesses copper, aluminium, brass, iron, steel and suitable industrial scrap by grade, cleanliness, quantity and current buying conditions. Listed rates are references, not fixed nationwide offers. Transport, loading and material inspection can affect a final purchase quote.</p>
-        <p>To discuss a material grade or bulk consignment, <a href="/contact">contact the team</a>. For preparation tips, see our <a href="/blog">scrap selling guides</a>.</p>
-      </section>;
+      return <RatesGuideContent />;
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
@@ -68,7 +64,7 @@ export function contentFor(path: string) {
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{page?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article className="prose max-w-none"><p>By {article.author} · <time dateTime={article.publishedDate}>{article.publishedDate}</time></p><ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <PublicSeoContent /> : page ? <PublicRouteInfo path={path} /> : null}
+    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <PublicSeoContent /> : page ? <PublicRouteInfo path={path} /> : null}
     {page && <noscript><p>Enable JavaScript for the interactive price list and booking form, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }
@@ -88,6 +84,10 @@ export function seoPages(): Plugin {
     for (const path of ['/auth', '/admin', '/order-history', '/booking/confirmation', '/.lovable/oauth/consent']) {
       this.emitFile({ type: 'asset', fileName: `${path.slice(1)}/index.html`, source: template.replace(/<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/, `<title>KN TRADERS</title><meta name="robots" content="noindex, follow">`) });
     }
-    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publicPaths.map(path => `<url><loc>${canonicalFor(path)}</loc></url>`).join('\n')}\n</urlset>\n` });
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${publicPaths.map(path => {
+      const article = blogArticles.find(a => `/blog/${a.slug}` === path);
+      const lastModified = article?.modifiedDate ?? article?.publishedDate;
+      return `<url><loc>${canonicalFor(path)}</loc>${lastModified ? `<lastmod>${lastModified}</lastmod>` : ''}</url>`;
+    }).join('\n')}\n</urlset>\n` });
   } };
 }

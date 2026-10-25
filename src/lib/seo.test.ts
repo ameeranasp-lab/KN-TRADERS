@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { publicPaths, getPageSeo, canonicalFor, schemaFor, safeJson } from './seo';
 import { headFor, contentFor } from '../../build/seoPages';
+import { materialGuides } from '../data/materialGuides';
+import { getArticleBySlug } from '../data/blogArticles';
 
 describe('public HTML SEO', () => {
   it('gives every public route a distinct title, description and self canonical', () => {
@@ -70,5 +72,26 @@ describe('public HTML SEO', () => {
   it('normalizes canonical URLs and escapes JSON script delimiters', () => {
     expect(canonicalFor('/rates/?q=copper#rates')).toBe('https://sell-your-scrap.lovable.app/rates');
     expect(safeJson({ value: '</script>' })).not.toContain('</script>');
+  });
+  it('makes every material guide reachable from the homepage and rates HTML', () => {
+    for (const guide of materialGuides) {
+      expect(publicPaths).toContain(guide.href);
+      expect(contentFor('/rates')).toContain(`href="${guide.href}"`);
+      expect(contentFor('/')).toContain(`href="${guide.href}"`);
+      expect(contentFor(guide.href)).toContain('href="/rates"');
+      expect(contentFor(guide.href)).toContain('href="/contact"');
+    }
+  });
+  it('keeps article revision dates and author identity consistent with visible content', () => {
+    const slug = 'how-to-get-best-price-for-scrap-copper-kerala';
+    const article = getArticleBySlug(slug)!;
+    const node = schemaFor(`/blog/${slug}`)!['@graph'].find(n => n['@type'] === 'Article')!;
+    expect(node).toMatchObject({
+      datePublished: article.publishedDate,
+      dateModified: article.modifiedDate,
+      author: { url: canonicalFor('/about') },
+    });
+    expect(contentFor(`/blog/${slug}`)).toContain(`dateTime="${article.modifiedDate}"`);
+    expect(getArticleBySlug('complete-guide-selling-ewaste-kerala-2026')?.modifiedDate).toBeUndefined();
   });
 });

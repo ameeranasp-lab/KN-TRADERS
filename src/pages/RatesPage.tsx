@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useScrapRates } from "@/hooks/useScrapRates";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
+import RatesGuideContent from "@/components/RatesGuideContent";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -112,7 +113,7 @@ export default function RatesPage() {
                 transition={{ delay: 0.3 }}
               >
                 <h1 className="text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates India</h1>
-                <p className="text-sm text-orange-600">Material Buying Rates</p>
+                <p className="text-sm text-orange-600">Compare material grades &amp; buying rates</p>
               </motion.div>
             </div>
           </div>
@@ -143,7 +144,7 @@ export default function RatesPage() {
             animate="visible"
           >
             <h2 className="text-3xl font-bold text-orange-800 mb-4">Current Scrap Rates</h2>
-            <p className="text-orange-700">Check the listed buying rates and confirm your material grade and quantity with our team.</p>
+            <p className="text-orange-700">Compare scrap prices per kg or the unit shown for copper, aluminium, brass, iron and steel. Confirm your material grade, quantity and location with our team.</p>
             <p className="text-sm text-orange-700 mt-2">{isLoading ? "Loading rates…" : lastUpdated ? <>Latest price-list update: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</time></> : "Reference prices shown. Contact the team to confirm current rates."}</p>
             <div className="flex items-center justify-center gap-3 mt-3">
               <Badge className="bg-success text-success-foreground">
@@ -314,6 +315,7 @@ export default function RatesPage() {
       </section>
       )}
 
+      <RatesGuideContent />
     </div>
   );
 }
