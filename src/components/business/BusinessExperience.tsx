@@ -24,7 +24,7 @@ function Enquiry({ initialService }: { initialService: string }) {
       <div className="space-y-5 min-w-0">
         <label id="service-label" className="block font-semibold text-sm">Your enquiry</label>
         <Select value={service} onValueChange={setService}><SelectTrigger aria-labelledby="service-label" className="h-12"><SelectValue /></SelectTrigger><SelectContent>{businessServices.map(s => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select>
-        <div className="flex flex-col sm:flex-row gap-3"><Button size="lg" asChild><a href={businessWhatsApp(service)} target="_blank" rel="noopener noreferrer"><MessageCircle />Enquire on WhatsApp</a></Button><Button size="lg" variant="outline" asChild><a href="tel:+919497871067"><Phone />Call our team</a></Button></div>
+        <div className="flex flex-col xl:flex-row gap-3"><Button size="lg" asChild><a href={businessWhatsApp(service)} target="_blank" rel="noopener noreferrer"><MessageCircle />Enquire on WhatsApp</a></Button><Button size="lg" variant="outline" asChild><a href="tel:+919497871067"><Phone />Call our team</a></Button></div>
         <p className="text-sm text-muted-foreground">WhatsApp opens with your selected service. No enquiry is submitted or stored on this website.</p>
         <div className="border-t border-border pt-4 text-sm space-y-2"><p className="font-medium">+91 9497871067</p><p className="break-all">Work: info@kntraders.com</p><p className="break-all text-muted-foreground">Support: kntraders1975@gmail.com</p></div>
       </div>
