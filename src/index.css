@@ -341,3 +341,21 @@ All colors MUST be HSL.
 .steel-spark { position: fixed; width: 4px; height: 4px; border-radius: 9999px; background: hsl(var(--warning)); box-shadow: 0 0 8px hsl(var(--warning)), 0 0 2px hsl(0 0% 100%); animation: steel-spark .65s ease-out forwards; }
 @keyframes steel-spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .steel-reveal { opacity: 1; transform: none; clip-path: none; } }
+
+/* ===== Mobile breathing room + cinematic tiles ===== */
+@media (max-width: 767px) {
+  main section { padding-top: max(3.5rem, var(--tw-pt, 0px)); padding-bottom: 3.5rem; }
+  main .container { padding-left: 1.25rem; padding-right: 1.25rem; }
+  main h2 { letter-spacing: -0.02em; line-height: 1.15; }
+  main p { line-height: 1.65; }
+}
+.steel-tile::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, hsl(0 0% 100% / .35) 50%, transparent 65%);
+  transform: translateX(-120%); animation: tile-sweep 4.5s cubic-bezier(.22,1,.36,1) infinite; }
+.steel-tile:nth-child(2)::before { animation-delay: .6s; }
+.steel-tile:nth-child(3)::before { animation-delay: 1.2s; }
+.steel-tile:nth-child(4)::before { animation-delay: 1.8s; }
+.steel-tile:nth-child(5)::before { animation-delay: 2.4s; }
+.steel-tile:nth-child(6)::before { animation-delay: 3s; }
+@keyframes tile-sweep { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .steel-tile::before { animation: none; display: none; } }
