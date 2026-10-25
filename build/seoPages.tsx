@@ -1,4 +1,5 @@
 import React from 'react';
+import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ArticleContent from '../src/components/ArticleContent';
 import type { Plugin } from 'vite';
@@ -33,6 +34,8 @@ ${schema ? `<script type="application/ld+json" data-seo="page">${safeJson(schema
 /** Unique, useful initial HTML for non-home public pages; React replaces this shell on load. */
 function PublicRouteInfo({ path }: { path: string }) {
   switch (path) {
+    case '/bulk-industrial-scrap':
+      return <BulkScrapContent />;
     case '/rates':
       return <RatesGuideContent />;
     case '/booking':

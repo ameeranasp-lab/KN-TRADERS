@@ -23,7 +23,7 @@ export const blogArticles: BlogArticle[] = [
     author: "KN Traders",
     publishedDate: "2026-01-15",
     modifiedDate: "2026-10-25",
-    readTime: "4 min read",
+    readTime: "6 min read",
     image: "/kn-traders-logo.png",
     keywords: ["copper scrap price india", "sell copper wire", "best copper rate", "scrap copper buyer"],
     content: `
@@ -43,6 +43,12 @@ Use the [KN TRADERS scrap rates page](/rates) as a starting point, then confirm 
 | Mixed copper assemblies | Photos of the whole item and any separable non-copper parts |
 
 Buyer specifications can differ. Agree on the grade being purchased before comparing quotes. A photograph can support an initial assessment, but it cannot confirm the complete contents of a mixed cable or machine.
+
+### Compare bare wire, copper pipe and insulated cable offers
+
+For bare wire, ask which coatings or attachments are allowed within the quoted grade. For pipe, disclose soldered joints and fittings. For cable, describe the insulation and known conductor material rather than assuming every cable contains copper. Keep unknown material separate until assessed.
+
+Use one written line per group: material description, accepted weight, rate unit and proposed deductions. A quote for clean bare wire cannot be used as a whole-lot price for mixed pipe and insulated cable.
 
 ### Gross cable weight is not copper weight
 
@@ -65,6 +71,19 @@ Do not burn insulation to recover copper. Discuss any dismantling or stripping w
 Check the accepted net weight, grade, buying rate, any deductions, loading and transport costs, and payment timing. A higher headline price can produce a lower net amount when different charges or weight assumptions apply.
 
 For a mixed factory lot, use our [industrial scrap sale checklist](/blog/industrial-scrap-collection-kerala-factories). Keep [aluminium scrap](/blog/aluminium-scrap-selling-guide-best-rates) and [brass fittings](/blog/brass-scrap-price-per-kg-india) separate from copper when requesting an assessment.
+
+### Worked example: compare net proceeds on the same basis
+
+The figures below are arithmetic examples only, not KN TRADERS buying rates or a transport tariff. Assume both offers accept the same 100 kg of the same material:
+
+| Example offer | Material amount | Agreed loading and transport charges | Amount after those charges |
+|---------------|-----------------|--------------------------------------|----------------------------|
+| A: 100 kg at ₹100/kg | ₹10,000 | ₹800 | ₹9,200 |
+| B: 100 kg at ₹97/kg | ₹9,700 | ₹200 | ₹9,500 |
+
+Offer B leaves ₹300 more in this example despite its lower rate. If accepted weight, grade, taxes or deductions differ, reconcile those before comparing the offers. Confirm actual rates and all applicable terms with the buyer; these figures exclude taxes and other deductions.
+
+For business quantities, [request a bulk industrial scrap assessment](/bulk-industrial-scrap). Share each material group and its estimated weight separately.
 
 ### Copper scrap questions
 
@@ -212,7 +231,7 @@ Track your actual paper weight over time and request a current quote before arra
     author: "KN Traders",
     publishedDate: "2026-01-08",
     modifiedDate: "2026-10-25",
-    readTime: "4 min read",
+    readTime: "6 min read",
     image: "/kn-traders-logo.png",
     keywords: ["aluminium scrap price india", "sell old aluminium", "aluminium utensil scrap", "aluminium rate per kg"],
     content: `
@@ -238,6 +257,12 @@ These groups help describe a lot; they do not establish a universal price order.
 
 A magnet can help reveal some attached ferrous metal. It cannot confirm that an item is aluminium, identify its alloy or distinguish it from every other non-magnetic metal. Share markings or known material specifications if available, and ask for inspection where identification is uncertain.
 
+### Aluminium window-frame scrap: what weight is being bought?
+
+For a batch of old window frames, show rubber seals, glass and attached fittings in the photographs. Ask whether the quotation applies to the assemblies as supplied or to accepted aluminium after separation. Do not subtract an assumed percentage for attachments: agree on the assessment method with the buyer.
+
+Record sections, sheet offcuts and cast parts on separate inventory lines. If an alloy specification is available, include it; if not, label it unknown. This lets the buyer explain which items can share a price and which need inspection.
+
 ### Why two per-kg quotes can differ
 
 Check whether both prices refer to the same grade and condition. One buyer may quote for clean sorted aluminium, while another is valuing mixed material as supplied. Packaging, attached parts, accepted net weight and transport can change the final amount.
@@ -253,6 +278,19 @@ Keep [iron and steel](/blog/iron-steel-scrap-price-per-kg-india) and [copper cab
 5. Agree on inspection, weighing, deductions and payment terms before handover.
 
 For factory quantities, see the [bulk industrial scrap guide](/blog/industrial-scrap-collection-kerala-factories). Do not assume that a quote for one lot applies to later lots with different grades or transport needs.
+
+### Worked example: compare net proceeds on the same basis
+
+The figures below are arithmetic examples only, not KN TRADERS buying rates or a transport tariff. Assume both offers accept the same 100 kg of the same material:
+
+| Example offer | Material amount | Agreed loading and transport charges | Amount after those charges |
+|---------------|-----------------|--------------------------------------|----------------------------|
+| A: 100 kg at ₹100/kg | ₹10,000 | ₹800 | ₹9,200 |
+| B: 100 kg at ₹97/kg | ₹9,700 | ₹200 | ₹9,500 |
+
+Offer B leaves ₹300 more in this example despite its lower rate. If accepted weight, grade, taxes or deductions differ, reconcile those before comparing the offers. Confirm actual rates and all applicable terms with the buyer; these figures exclude taxes and other deductions.
+
+For business quantities, [request a bulk industrial scrap assessment](/bulk-industrial-scrap). Share each material group and its estimated weight separately.
 
 ### Aluminium scrap questions
 
@@ -328,6 +366,8 @@ Do not assume immediate settlement, a recurring pickup contract or any certifica
 
 ### Request a bulk assessment
 
+Visit our [bulk industrial scrap buying page](/bulk-industrial-scrap) for the enquiry process and information needed to assess your lot.
+
 Send your inventory, photos, approximate quantity, city and loading details through the [contact page](/contact). You can also [submit a scrap enquiry](/booking).
 
 For material-specific preparation, read the [copper guide](/blog/how-to-get-best-price-for-scrap-copper-kerala), [aluminium guide](/blog/aluminium-scrap-selling-guide-best-rates), [iron and steel guide](/blog/iron-steel-scrap-price-per-kg-india) and [brass guide](/blog/brass-scrap-price-per-kg-india). Pricing and availability are confirmed for the individual lot.
@@ -335,11 +375,12 @@ For material-specific preparation, read the [copper guide](/blog/how-to-get-best
   },
   {
     id: "6",
+    modifiedDate: "2026-10-25",
     slug: "iron-steel-scrap-price-per-kg-india",
     title: "Iron & Steel Scrap Price per Kg in India: Selling Guide",
     excerpt: "Compare mild steel, cast iron and stainless steel scrap quotes. Understand price units, net weight, loading and the details needed for a buying enquiry.",
     category: "Metal Scrap",
-    readTime: "4 min read",
+    readTime: "6 min read",
     keywords: ["iron scrap price per kg", "steel scrap rate", "mild steel scrap", "iron scrap buyers india"],
     author: "KN TRADERS",
     publishedDate: "2026-10-25",
@@ -361,6 +402,12 @@ Use the [KN TRADERS scrap rates page](/rates) to check the listed material and u
 | Mixed machinery | Whole-item photos, dimensions and any non-metal contents |
 
 Do not combine all of these under one assumed iron rate. If you do not know the grade, say so and arrange an assessment. A magnet test alone cannot establish a stainless steel grade or a complete alloy specification.
+
+### Mild steel offcuts and machinery need different quote details
+
+For fabrication offcuts, describe whether the lot contains sheets, sections or mixed pieces, and include dimensions. For machinery, list known components and ask whether the quote covers the complete assembly or separately assessed metals. Do not infer a machinery lot's accepted steel weight from its total weight alone.
+
+Ask the buyer to name the material category on the quotation. Stainless steel of an unconfirmed grade should not be assigned a particular alloy price just from a photograph or a magnet test.
 
 ### Compare per-kg and per-tonne offers
 
@@ -384,6 +431,19 @@ Send photos of access routes and the proposed loading area. State any restrictio
 
 For a factory or demolition-related lot, use the [industrial scrap sale checklist](/blog/industrial-scrap-collection-kerala-factories). Keep [copper cable](/blog/how-to-get-best-price-for-scrap-copper-kerala) and [aluminium parts](/blog/aluminium-scrap-selling-guide-best-rates) identifiable instead of assuming one price for every metal.
 
+### Worked example: compare net proceeds on the same basis
+
+The figures below are arithmetic examples only, not KN TRADERS buying rates or a transport tariff. Assume both offers accept the same 100 kg of the same material:
+
+| Example offer | Material amount | Agreed loading and transport charges | Amount after those charges |
+|---------------|-----------------|--------------------------------------|----------------------------|
+| A: 100 kg at ₹100/kg | ₹10,000 | ₹800 | ₹9,200 |
+| B: 100 kg at ₹97/kg | ₹9,700 | ₹200 | ₹9,500 |
+
+Offer B leaves ₹300 more in this example despite its lower rate. If accepted weight, grade, taxes or deductions differ, reconcile those before comparing the offers. Confirm actual rates and all applicable terms with the buyer; these figures exclude taxes and other deductions.
+
+For business quantities, [request a bulk industrial scrap assessment](/bulk-industrial-scrap). Share each material group and its estimated weight separately.
+
 ### Iron and steel scrap questions
 
 **What is the price of 1 kg of iron scrap today?**
@@ -403,11 +463,12 @@ Yes. KN TRADERS welcomes enquiries from across India. Acceptance and transport a
   },
   {
     id: "7",
+    modifiedDate: "2026-10-25",
     slug: "brass-scrap-price-per-kg-india",
     title: "Brass Scrap Price per Kg in India: Quote & Selling Guide",
     excerpt: "Prepare brass fittings, valves and mixed scrap for assessment. Compare accepted weight, attachments and buying terms before agreeing to a price per kg.",
     category: "Metal Scrap",
-    readTime: "4 min read",
+    readTime: "6 min read",
     keywords: ["brass scrap price per kg", "brass scrap rate", "brass scrap buyers india"],
     author: "KN TRADERS",
     publishedDate: "2026-10-25",
@@ -430,6 +491,12 @@ Check the [listed scrap buying rates](/rates) and confirm the relevant brass quo
 
 A yellow or gold-coloured surface does not prove that an item is solid brass. Plated items and mixed assemblies need assessment. If identification is uncertain, label the material as unconfirmed rather than pricing the whole lot as brass.
 
+### Brass valves, turnings and plated fittings: keep the descriptions separate
+
+Describe solid offcuts, valves and mixed fittings individually. If the lot contains machining turnings, disclose any oil, moisture or mixed-metal content and ask the team to confirm acceptance and handling. Do not assume that a price for clean solid brass also applies to turnings or complete valve assemblies.
+
+For plated fittings, share any known base-metal specification. Colour alone is not enough to assign a brass grade. A useful quotation records both the agreed material description and how attachments will be treated.
+
 ### Compare quotes for the same accepted weight
 
 Ask how the buyer will treat non-brass attachments and mixed material. Confirm whether each group will be priced separately or whether a single price applies to the whole lot.
@@ -449,6 +516,19 @@ Do not dismantle equipment solely to improve a quote without considering labour,
 ### Brass scrap in a larger metal sale
 
 Keep [copper](/blog/how-to-get-best-price-for-scrap-copper-kerala), [aluminium](/blog/aluminium-scrap-selling-guide-best-rates) and [iron or steel](/blog/iron-steel-scrap-price-per-kg-india) identifiable in the inventory. For a factory clearance or machinery lot, follow the [industrial scrap sale checklist](/blog/industrial-scrap-collection-kerala-factories).
+
+### Worked example: compare net proceeds on the same basis
+
+The figures below are arithmetic examples only, not KN TRADERS buying rates or a transport tariff. Assume both offers accept the same 100 kg of the same material:
+
+| Example offer | Material amount | Agreed loading and transport charges | Amount after those charges |
+|---------------|-----------------|--------------------------------------|----------------------------|
+| A: 100 kg at ₹100/kg | ₹10,000 | ₹800 | ₹9,200 |
+| B: 100 kg at ₹97/kg | ₹9,700 | ₹200 | ₹9,500 |
+
+Offer B leaves ₹300 more in this example despite its lower rate. If accepted weight, grade, taxes or deductions differ, reconcile those before comparing the offers. Confirm actual rates and all applicable terms with the buyer; these figures exclude taxes and other deductions.
+
+For business quantities, [request a bulk industrial scrap assessment](/bulk-industrial-scrap). Share each material group and its estimated weight separately.
 
 ### Brass scrap questions
 

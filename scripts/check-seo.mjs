@@ -4,7 +4,8 @@ import { JSDOM } from 'jsdom';
 const base = 'https://kntraders.com';
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-assert.equal(urls.length, 13);
+assert.equal(urls.length, 14);
+assert.ok(urls.includes(`${base}/bulk-industrial-scrap`));
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
 for (const slug of ['iron-steel-scrap-price-per-kg-india', 'brass-scrap-price-per-kg-india']) {
   assert.ok(urls.includes(`${base}/blog/${slug}`));

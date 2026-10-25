@@ -81,7 +81,7 @@ export default function PublicSeoContent() {
           </div>
         </div>
         <nav aria-label="Business information" className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-6 text-sm font-medium text-muted-foreground">
-          {[['/about', 'About KN TRADERS'], ['/contact', 'Contact our team'], ['/blog', 'Scrap selling guides']].map(([href, label]) => (
+          {[['/bulk-industrial-scrap', 'Bulk industrial scrap buying'], ['/about', 'About KN TRADERS'], ['/contact', 'Contact our team'], ['/blog', 'Scrap selling guides']].map(([href, label]) => (
             <a key={href} href={href} className="py-2 hover:text-accent-foreground hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{label}</a>
           ))}
         </nav>
