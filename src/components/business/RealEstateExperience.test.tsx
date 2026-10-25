@@ -1,0 +1,43 @@
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import RealEstateExperience from './RealEstateExperience';
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
+describe('property enquiry handoff',()=>{
+ it('retains property requirements and visit preferences for a customer-reviewed WhatsApp message',()=>{
+  const open=vi.spyOn(window,'open').mockReturnValue(null);
+  render(<RealEstateExperience/>);
+  fireEvent.change(screen.getByLabelText('What would you like to discuss?'),{target:{value:'Discuss selling'}});
+  fireEvent.change(screen.getByLabelText('Property type'),{target:{value:'Land / plot'}});
+  fireEvent.change(screen.getByLabelText('Preferred or property location *'),{target:{value:'Pattambi, Kerala'}});
+  fireEvent.change(screen.getByLabelText('Budget or asking price (INR, optional)'),{target:{value:'50 lakh'}});
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+  fireEvent.change(screen.getByLabelText('Preferred or actual area (optional)'),{target:{value:'20'}});
+  fireEvent.change(screen.getByLabelText('Area unit'),{target:{value:'cents'}});
+  fireEvent.change(screen.getByLabelText('Preferred visit time'),{target:{value:'Morning'}});
+  fireEvent.click(screen.getByRole('button',{name:'Back'}));
+  expect(screen.getByLabelText('Preferred or property location *')).toHaveValue('Pattambi, Kerala');
+  expect(screen.getByLabelText('What would you like to discuss?')).toHaveValue('Discuss selling');
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+  expect(screen.getByLabelText('Area unit')).toHaveValue('cents');
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+  fireEvent.change(screen.getByLabelText('Your name *'),{target:{value:'Test customer'}});
+  fireEvent.change(screen.getByLabelText('Contact number *'),{target:{value:'+919000000000'}});
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button',{name:'Review in WhatsApp'}));
+  expect(open).toHaveBeenCalledOnce();
+  const url=new URL(open.mock.calls[0][0] as string);
+  expect(url.origin+url.pathname).toBe('https://wa.me/919497871067');
+  expect(url.searchParams.get('text')).toContain('Area: 20 cents');
+  expect(url.searchParams.get('text')).toContain('Visit time: Morning');
+  expect(url.searchParams.get('text')).toContain('not a property reservation or confirmed visit');
+  expect(screen.queryByText(/successfully booked|visit confirmed/i)).toBeNull();
+ });
+ it('blocks empty required location without sending or creating a reservation',()=>{
+  const open=vi.spyOn(window,'open').mockReturnValue(null);
+  render(<RealEstateExperience/>);
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+  expect(screen.getByLabelText('Preferred or property location *')).toBeRequired();
+  expect(open).not.toHaveBeenCalled();
+ });
+});
