@@ -49,6 +49,7 @@ export default function RatesGuideContent() {
           <p className="text-sm text-orange-700 leading-relaxed mb-4">Send the material type, estimated weight, clear photos and your city or pincode. For machinery or factory scrap, include dimensions and loading access. Our team confirms acceptance, price and transport arrangements before a sale.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-orange-800">
             <a href="/contact" className="py-2 hover:underline">Discuss your scrap with KN TRADERS</a>
+            <a href="/bulk-industrial-scrap" className="py-2 hover:underline">Bulk industrial scrap buying</a>
             <a href="/blog/industrial-scrap-collection-kerala-factories" className="py-2 hover:underline">Bulk industrial scrap guide</a>
           </div>
         </div>

@@ -5,6 +5,24 @@ import { materialGuides } from '../data/materialGuides';
 import { getArticleBySlug } from '../data/blogArticles';
 
 describe('public HTML SEO', () => {
+  it('makes the bulk buying page discoverable and useful before JavaScript loads', () => {
+    const path = '/bulk-industrial-scrap';
+    expect(publicPaths).toContain(path);
+    for (const source of ['/', '/rates', '/blog/industrial-scrap-collection-kerala-factories']) {
+      expect(contentFor(source)).toContain(`href="${path}"`);
+    }
+    const html = contentFor(path);
+    expect(html).toContain('What to send for a factory scrap quotation');
+    expect(html).toContain('Weighing and deductions');
+    expect(html).toContain('href="/contact"');
+    expect(html).toContain('href="https://wa.me/919497871067"');
+    expect(headFor(path)).toContain(`href="https://kntraders.com${path}"`);
+    for (const guide of materialGuides) {
+      expect(html).toContain(`href="${guide.href}"`);
+      expect(contentFor(guide.href)).toContain('arithmetic examples only');
+      expect(contentFor(guide.href)).toContain(`href="${path}"`);
+    }
+  });
   it('keeps all public pages indexable with custom-domain canonicals', () => {
     for (const path of publicPaths) {
       const head = headFor(path);

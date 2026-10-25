@@ -7,6 +7,7 @@ import RouteLoader from "./RouteLoader";
 const Index = lazy(() => import("@/pages/Index"));
 const BookingPage = lazy(() => import("@/pages/BookingPage"));
 const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"));
+const BulkScrapPage = lazy(() => import("@/pages/BulkScrapPage"));
 const RatesPage = lazy(() => import("@/pages/RatesPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
@@ -32,6 +33,7 @@ const AnimatedRoutes = () => {
           <Route path="/booking" element={wrap(<BookingPage />)} />
           <Route path="/booking/confirmation" element={wrap(<BookingConfirmation />)} />
           <Route path="/rates" element={wrap(<RatesPage />)} />
+          <Route path="/bulk-industrial-scrap" element={wrap(<BulkScrapPage />)} />
           <Route path="/auth" element={wrap(<AuthPage />)} />
           <Route path="/admin" element={wrap(<AdminDashboard />)} />
           <Route path="/admin/pickup/:id" element={wrap(<AdminPickupConfirmation />)} />
