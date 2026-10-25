@@ -9,8 +9,7 @@ export default function TransportEstimate(props: Address) {
   const addressKey = JSON.stringify(props);
   const latestAddress = useRef(addressKey);
   latestAddress.current = addressKey;
-  // Feature remains hidden until backend configuration and quotas are verified.
-  if (import.meta.env.VITE_TRANSPORT_QUOTES_ENABLED !== 'true') return null;
+  // Backend configuration, authentication and quotas control route requests.
   async function calculate() {
     setBusy(true); setResult(null);
     let message = 'Distance is unavailable right now. Our team will confirm it.';
@@ -19,7 +18,7 @@ export default function TransportEstimate(props: Address) {
       if (!session.session) message = 'Sign in to calculate the driving distance, or ask our team to confirm it.';
       else {
         const { data, error } = await supabase.functions.invoke('transport-quote', { body: props });
-        if (!error && data?.status === 'estimate' && Number.isFinite(data.distanceKm) && data.distanceKm > 0) message = `Approximate driving distance from our yard: ${data.distanceKm} km (one way).`;
+        if (!error && data?.status === 'estimate' && Number.isFinite(data.distanceKm) && data.distanceKm > 0) message = `Approximate driving distance from KN TRADERS yard, Pattambi: ${data.distanceKm} km (one way).`;
       }
     } catch { /* A failed route never becomes a guessed distance. */ }
     finally {
