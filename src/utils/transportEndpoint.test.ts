@@ -20,9 +20,15 @@ beforeEach(() => {
 const request = () => new Request('https://example.test/transport-quote',{method:'POST',headers:{authorization:'Bearer signed-user','content-type':'application/json'},body:JSON.stringify({address:'Example Road 12',city:'Delhi',state:'Delhi',pincode:'110001'})});
 describe('transport edge endpoint',()=>{
   it('does not call Google before all configuration is approved',async()=>{
-    delete env.TRANSPORT_DEPOT_PLACE_ID;
+    delete env.GOOGLE_ROUTES_API_KEY;
     expect(await (await handler(request())).json()).toMatchObject({status:'pending'});
     expect(requestRoute).not.toHaveBeenCalled();
+  });
+  it('uses the owner-confirmed yard when no override is configured', async () => {
+    delete env.TRANSPORT_DEPOT_PLACE_ID;
+    requestRoute.mockResolvedValueOnce(new Response(JSON.stringify({routes:[{distanceMeters:12000}]})));
+    expect((await handler(request())).status).toBe(200);
+    expect(JSON.parse(requestRoute.mock.calls[0][1].body).origin).toEqual({placeId:'ChIJYztIrfXFpzsRHYDcZ6NKGvw'});
   });
   it('rejects unauthenticated users and exhausted quotas before routing',async()=>{
     getUser.mockResolvedValueOnce({data:{user:null},error:new Error('expired')});

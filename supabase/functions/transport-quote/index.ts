@@ -11,7 +11,8 @@ Deno.serve(async (req: Request) => {
   const pending = () => reply({ status: 'pending', message: 'Distance is unavailable right now. Our team will confirm it.' });
   if (Deno.env.get('TRANSPORT_QUOTES_ENABLED') !== 'true') return pending();
   const key = Deno.env.get('GOOGLE_ROUTES_API_KEY');
-  const depot = Deno.env.get('TRANSPORT_DEPOT_PLACE_ID');
+  // Owner-supplied KN TRADERS yard: https://maps.app.goo.gl/FXQKfq15KjpShoZp6
+  const depot = Deno.env.get('TRANSPORT_DEPOT_PLACE_ID')?.trim() || 'ChIJYztIrfXFpzsRHYDcZ6NKGvw';
   if (!key || !depot) return pending();
   // A real signed-in user is required, not merely the public anon API key.
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');

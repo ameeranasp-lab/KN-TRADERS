@@ -19,7 +19,7 @@ export default function TransportEstimate(props: Address) {
       if (!session.session) message = 'Sign in to calculate the driving distance, or ask our team to confirm it.';
       else {
         const { data, error } = await supabase.functions.invoke('transport-quote', { body: props });
-        if (!error && data?.status === 'estimate' && Number.isFinite(data.distanceKm) && data.distanceKm > 0) message = `Approximate driving distance from our yard: ${data.distanceKm} km (one way).`;
+        if (!error && data?.status === 'estimate' && Number.isFinite(data.distanceKm) && data.distanceKm > 0) message = `Approximate driving distance from KN TRADERS yard, Pattambi: ${data.distanceKm} km (one way).`;
       }
     } catch { /* A failed route never becomes a guessed distance. */ }
     finally {

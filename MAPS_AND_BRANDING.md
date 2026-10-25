@@ -6,10 +6,10 @@ The supplied cobalt JPEG is preserved exactly at /kn-traders-cobalt.jpeg. The sq
 
 The booking address form provides a **Calculate distance** button once enabled. It shows approximate one-way driving kilometres from the configured yard, with no transport price. Transport costs will be discussed after the deal is agreed. Scrap material value estimates are separate and unchanged.
 
-The endpoint retains its existing `transport-quote` name and feature flags for deployment compatibility, but no longer reads tariff settings or returns a fee/currency. No Google key or guessed depot is committed.
+The endpoint retains its existing `transport-quote` name and feature flags for deployment compatibility, but no longer reads tariff settings or returns a fee/currency. No Google key is committed. The owner confirmed the yard using https://maps.app.goo.gl/FXQKfq15KjpShoZp6. Its redirect identifies KN TRADERS SCRAP SOLUTION, place ID `ChIJYztIrfXFpzsRHYDcZ6NKGvw`, latitude 10.8085868, longitude 76.20631. This is the default route origin; TRANSPORT_DEPOT_PLACE_ID remains an optional backend override.
 
 1. Enable Google Routes API and billing. Restrict the server API key to Routes API and set request quotas and billing alerts. Keep the key in backend secrets only, never a VITE variable.
-2. Supply the exact yard Google Maps place ID. Set backend secrets GOOGLE_ROUTES_API_KEY, TRANSPORT_DEPOT_PLACE_ID and TRANSPORT_ALLOWED_ORIGIN=https://kntraders.com. No transport price settings are required.
+2. Set backend secrets GOOGLE_ROUTES_API_KEY and TRANSPORT_ALLOWED_ORIGIN=https://kntraders.com. The confirmed yard is already the default; no depot or transport price settings are required.
 3. Deploy the updated transport-quote function and its rate-limit migration. The current endpoint requires a signed-in user and enforces a per-user quota.
 4. Test a known route, interstate route, invalid address, missing setup and expired login. Driving distance is indicative; it does not establish truck access or guarantee collection.
 5. Enable TRANSPORT_QUOTES_ENABLED=true on the backend and VITE_TRANSPORT_QUOTES_ENABLED=true for the frontend build, then publish. Until then, the button stays hidden.
