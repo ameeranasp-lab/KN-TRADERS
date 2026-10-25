@@ -25,12 +25,13 @@ describe('optional route estimates', () => {
     mock.invoke.mockResolvedValue({data:{status:'estimate',fee:200,distanceKm:12,message:'Team confirmation required.'}});
     const { rerender } = render(<TransportEstimate {...address} />);
     fireEvent.click(screen.getByRole('button'));
-    expect(await screen.findByRole('status')).toHaveTextContent('₹200');
+    expect(await screen.findByRole('status')).toHaveTextContent('12 km (one way)');
+    expect(screen.getByRole('status')).not.toHaveTextContent(/₹|200|Estimated transport/);
     rerender(<TransportEstimate {...address} city="Mumbai" />);
     expect(screen.queryByRole('status')).toBeNull();
     mock.invoke.mockRejectedValue(new Error('offline'));
     fireEvent.click(screen.getByRole('button'));
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('team confirmation'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Our team will confirm it'));
     expect(screen.getByRole('button')).not.toBeDisabled();
   });
 });

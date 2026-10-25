@@ -1,20 +1,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { readTariff, calculateFare } from "./fare.ts";
 
-// Disabled until the owner configures a depot, approved tariff and restricted API key.
+// Disabled until the owner configures a depot and restricted API key.
 Deno.serve(async (req: Request) => {
   const allowedOrigin = Deno.env.get('TRANSPORT_ALLOWED_ORIGIN');
-  const headers = { 'Content-Type': 'application/json', 'Vary': 'Origin', 'Access-Control-Allow-Origin': allowedOrigin || 'https://sell-your-scrap.lovable.app', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Cache-Control': 'no-store' };
+  const headers = { 'Content-Type': 'application/json', 'Vary': 'Origin', 'Access-Control-Allow-Origin': allowedOrigin || 'https://kntraders.com', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Cache-Control': 'no-store' };
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
   if (req.headers.get('origin') && req.headers.get('origin') !== headers['Access-Control-Allow-Origin']) return reply({ error: 'Origin not allowed' }, 403);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
-  const pending = () => reply({ status: 'pending', message: 'Transport quote requires team confirmation.' });
+  const pending = () => reply({ status: 'pending', message: 'Distance is unavailable right now. Our team will confirm it.' });
   if (Deno.env.get('TRANSPORT_QUOTES_ENABLED') !== 'true') return pending();
-  const tariff = readTariff(key => Deno.env.get(key));
   const key = Deno.env.get('GOOGLE_ROUTES_API_KEY');
   const depot = Deno.env.get('TRANSPORT_DEPOT_PLACE_ID');
-  if (!tariff || !key || !depot) return pending();
+  if (!key || !depot) return pending();
   // A real signed-in user is required, not merely the public anon API key.
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (!token) return reply({ error: 'Sign in to calculate a route estimate.' }, 401);
@@ -39,6 +37,6 @@ Deno.serve(async (req: Request) => {
     const result = await response.json();
     const meters = result.routes?.[0]?.distanceMeters;
     if (typeof meters !== 'number' || !Number.isFinite(meters) || meters <= 0) return pending();
-    return reply({ status: 'estimate', distanceKm: Math.round(meters / 100) / 10, fee: calculateFare(meters, tariff), currency: 'INR', message: 'Indicative transport only. Vehicle suitability, tolls, loading and final charges require team confirmation.' });
+    return reply({ status: 'estimate', distanceKm: Math.round(meters / 100) / 10, message: 'Approximate one-way driving distance. Transport costs will be discussed after the deal is agreed.' });
   } catch { return pending(); }
 });

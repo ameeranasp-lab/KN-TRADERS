@@ -41,7 +41,7 @@ export default function PickupSummary({ scrapItems }: PickupSummaryProps) {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2 text-muted-foreground">
             <MapPin className="w-4 h-4" />
-            <span>Transport quote</span>
+            <span>Transport arrangements</span>
           </div>
           <Badge variant="default" className="text-base">
             To confirm
@@ -50,7 +50,7 @@ export default function PickupSummary({ scrapItems }: PickupSummaryProps) {
 
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Truck className="w-4 h-4 text-green-600" />
-          Pickup and transport charges require team confirmation.
+          Transport costs will be discussed after the deal is agreed.
         </p>
 
         <div className="border-t pt-4">

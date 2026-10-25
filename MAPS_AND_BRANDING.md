@@ -2,17 +2,19 @@
 
 The supplied cobalt JPEG is preserved exactly at /kn-traders-cobalt.jpeg. The square, self-contained SVG favicon uses a viewport around its original monogram; it does not regenerate the logo. PNG/ICO browser fallbacks and an Apple touch icon are rendered from that SVG. HTML, installed-app icons, social image and organization logo reference KN TRADERS assets. WebSite schema includes the alternate name KN Traders Scrap Solutions. Existing site header artwork and fonts/styles are unchanged.
 
-## Maps activation — pending owner configuration
+## Distance-only Maps activation — pending configuration
 
-The user selected setup with quotes kept pending. No Google key, guessed depot or tariff is committed. The UI feature is hidden and the server returns pending by default.
+The booking address form provides a **Calculate distance** button once enabled. It shows approximate one-way driving kilometres from the configured yard, with no transport price. Transport costs will be discussed after the deal is agreed. Scrap material value estimates are separate and unchanged.
 
-1. Enable Google Routes API and billing. Restrict the server API key to Routes API, set appropriate request quotas and billing alerts; keep the key in backend secrets only. Never put it in a VITE variable.
-2. Supply the exact depot Google place ID and approve tariff rules, vehicle assumptions, toll/loading treatment and one-way versus return mileage.
-3. Configure backend secrets: GOOGLE_ROUTES_API_KEY, TRANSPORT_DEPOT_PLACE_ID, TRANSPORT_ALLOWED_ORIGIN, TRANSPORT_BASE_INR, TRANSPORT_PER_KM_INR, TRANSPORT_MINIMUM_INR, TRANSPORT_FREE_KM and TRANSPORT_DISTANCE_MULTIPLIER (1 or 2). All numeric settings must be explicit, including zero; per-km charge must be positive. Formula: max(minimum, base + max(0, road_km × multiplier − free_km) × per_km), rounded to paise.
-4. Deploy transport-quote with JWT verification enabled. The function additionally verifies a real signed-in user. Apply migration 20261024121500_transport_quote_limit.sql (five requests per signed-in user per minute, fail-closed if unavailable) and confirm Google Maps attribution/terms requirements for the display. Google API quotas are also required to cap billable use.
-5. Test a known local route, an interstate route, incorrect addresses, missing configuration, timeout and expired login. Review vehicle accessibility: DRIVE routing is not a truck-access guarantee. Then set TRANSPORT_QUOTES_ENABLED=true on the backend and VITE_TRANSPORT_QUOTES_ENABLED=true for the frontend build.
+The endpoint retains its existing `transport-quote` name and feature flags for deployment compatibility, but no longer reads tariff settings or returns a fee/currency. No Google key or guessed depot is committed.
 
-The optional route calculation is indicative only; booking transport charges stay pending and are never accepted from browser-submitted quote values. Changing the address clears displayed quote results. No Google API call or live booking was made during implementation.
+1. Enable Google Routes API and billing. Restrict the server API key to Routes API and set request quotas and billing alerts. Keep the key in backend secrets only, never a VITE variable.
+2. Supply the exact yard Google Maps place ID. Set backend secrets GOOGLE_ROUTES_API_KEY, TRANSPORT_DEPOT_PLACE_ID and TRANSPORT_ALLOWED_ORIGIN=https://kntraders.com. No transport price settings are required.
+3. Deploy the updated transport-quote function and its rate-limit migration. The current endpoint requires a signed-in user and enforces a per-user quota.
+4. Test a known route, interstate route, invalid address, missing setup and expired login. Driving distance is indicative; it does not establish truck access or guarantee collection.
+5. Enable TRANSPORT_QUOTES_ENABLED=true on the backend and VITE_TRANSPORT_QUOTES_ENABLED=true for the frontend build, then publish. Until then, the button stays hidden.
+
+The address is sent to Google only when the visitor requests calculation. Changing it clears the displayed distance. Booking transport charges remain pending, and browser-submitted distances/prices are not trusted. No live Google request or production deployment was performed for this change.
 
 ## Search publication
 
