@@ -6,10 +6,11 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getSessio
 const address = { address:'Example Road 12',city:'Delhi',state:'Delhi',pincode:'110001' };
 afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.resetAllMocks(); });
 describe('optional route estimates', () => {
-  it('stays hidden and makes no request until enabled', () => {
-    vi.stubEnv('VITE_TRANSPORT_QUOTES_ENABLED', 'false');
-    const { container } = render(<TransportEstimate {...address} />);
-    expect(container).toBeEmptyDOMElement(); expect(mock.invoke).not.toHaveBeenCalled();
+  it('shows the button without a frontend flag and makes no automatic request', () => {
+    vi.stubEnv('VITE_TRANSPORT_QUOTES_ENABLED', undefined);
+    render(<TransportEstimate {...address} />);
+    expect(screen.getByRole('button', {name:'Calculate distance'})).toBeVisible();
+    expect(mock.getSession).not.toHaveBeenCalled(); expect(mock.invoke).not.toHaveBeenCalled();
   });
   it('does not call the paid endpoint for an anonymous visitor', async () => {
     vi.stubEnv('VITE_TRANSPORT_QUOTES_ENABLED', 'true');
