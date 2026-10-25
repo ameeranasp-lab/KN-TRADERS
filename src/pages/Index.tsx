@@ -48,6 +48,12 @@ const Index = () => {
                   className="flex items-center justify-center gap-2 md:gap-3"
                 >
                   <Mail className="w-4 h-4 md:w-5 md:h-5" />
+                  <span className="text-xs md:text-base break-all">info@kntraders.com</span>
+                </motion.div>
+                <motion.div 
+                  className="flex items-center justify-center gap-2 md:gap-3"
+                >
+                  <Mail className="w-4 h-4 md:w-5 md:h-5" />
                   <span className="text-xs md:text-base break-all">kntraders1975@gmail.com</span>
                 </motion.div>
                 <motion.div 

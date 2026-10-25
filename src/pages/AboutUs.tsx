@@ -519,7 +519,10 @@ const AboutUs = () => {
                     <Mail className="w-6 h-6" />
                   </div>
                   <h3 className="font-bold text-foreground mb-2">Email</h3>
-                  <a href="mailto:kntraders1975@gmail.com" className="text-primary hover:underline text-sm">
+                  <a href="mailto:info@kntraders.com" className="block text-sm text-primary hover:underline">
+                    info@kntraders.com
+                  </a>
+                  <a href="mailto:kntraders1975@gmail.com" className="block text-sm text-primary hover:underline">
                     kntraders1975@gmail.com
                   </a>
                 </CardContent>

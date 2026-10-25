@@ -24,7 +24,7 @@ describe('contact email acceptance',()=>{
  it('sends only to the confirmed inbox and reports provider acceptance',async()=>{
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({success:true,hostname:'sell-your-scrap.lovable.app',action:'contact'}))).mockResolvedValueOnce(new Response(JSON.stringify({id:'email-id'})));
   expect(await (await handler(request())).json()).toEqual({accepted:true});
-  const sent=JSON.parse(fetchMock.mock.calls[1][1].body);expect(sent.to).toEqual(['kntraders1975@gmail.com']);expect(sent.reply_to).toBe(input.email);
+  const sent=JSON.parse(fetchMock.mock.calls[1][1].body);expect(sent.to).toEqual(['info@kntraders.com','kntraders1975@gmail.com']);expect(sent.reply_to).toBe(input.email);
  });
  it('does not claim success when the provider fails',async()=>{
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({success:true,hostname:'sell-your-scrap.lovable.app',action:'contact'}))).mockResolvedValueOnce(new Response('{}',{status:500}));
