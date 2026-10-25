@@ -1,9 +1,9 @@
 # Project showcase
 
 ## Business expansion preview
-- [ ] Add isolated /services, /logistics and /real-estate pages in the existing brand
-- [ ] Keep new enquiries call/WhatsApp-only and preview pages noindex, outside the sitemap
-- [ ] Verify new pages across screen sizes and compare protected scrap homepage and booking flow
+- [x] Add isolated /services, /logistics and /real-estate pages in the existing brand
+- [x] Keep new enquiries call/WhatsApp-only and preview pages noindex, outside the sitemap
+- [x] Verify new pages across screen sizes and compare protected scrap homepage and booking flow (25 tests passed; phone/tablet/desktop checked)
 
 ## Public indexing correction
 - [x] Verify live homepage headers and indexing directives: Hostinger parked-domain HTML supplies noindex; intended Lovable server does not
