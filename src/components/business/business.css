@@ -11,7 +11,8 @@
 @media (prefers-reduced-motion: reduce) {
   .business-preview .business-card:hover img { transform: none; }
 }
-.business-preview .logistics-select {
+.business-preview .logistics-select,
+.business-preview .property-select {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -24,6 +25,7 @@
   font-size: .875rem;
 }
 .business-preview .logistics-select:focus-visible,
+.business-preview .property-select:focus-visible,
 .business-preview summary:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 3px;
@@ -32,4 +34,10 @@
 @keyframes logistics-route-flow { to { stroke-dashoffset: -180; } }
 @media (prefers-reduced-motion: reduce) {
   .business-preview .logistics-route-line { animation: none; }
+}
+
+.business-preview .property-drawing-line { animation: property-drawing-flow 16s linear infinite; }
+@keyframes property-drawing-flow { to { stroke-dashoffset: -120; } }
+@media (prefers-reduced-motion: reduce) {
+  .business-preview .property-drawing-line { animation: none; }
 }
