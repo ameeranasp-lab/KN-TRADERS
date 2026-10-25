@@ -1,5 +1,10 @@
 # Project showcase
 
+## Business expansion preview
+- [ ] Add isolated /services, /logistics and /real-estate pages in the existing brand
+- [ ] Keep new enquiries call/WhatsApp-only and preview pages noindex, outside the sitemap
+- [ ] Verify new pages across screen sizes and compare protected scrap homepage and booking flow
+
 ## Public indexing correction
 - [x] Verify live homepage headers and indexing directives: Hostinger parked-domain HTML supplies noindex; intended Lovable server does not
 - [x] Move public canonicals, generated sitemap and crawler references to https://kntraders.com
