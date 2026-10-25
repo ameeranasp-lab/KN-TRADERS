@@ -98,35 +98,31 @@ export default function QuickNavigation() {
         {/* Mobile: Horizontal scrollable cards */}
         <div className="md:hidden">
           <motion.div 
-            className="flex gap-3 overflow-x-auto pb-4 px-1 snap-x snap-mandatory hide-scrollbar"
+            className="grid grid-cols-2 gap-4"
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
             viewport={mobileViewport}
           >
-            {navigationItems.map((item) => {
+            {navigationItems.map((item, i) => {
               const Icon = item.icon;
+              const featured = i < 2;
               return (
-                <motion.div 
+                <motion.button
                   key={item.title}
                   variants={fadeInUp}
-                  whileTap={{ scale: 0.95 }}
-                  className="snap-start shrink-0"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => handleNavigation(item.action)}
+                  className={`steel-tile relative overflow-hidden rounded-2xl p-5 text-left min-h-[132px] flex flex-col justify-between gap-4 border shadow-soft ${featured ? "bg-primary text-primary-foreground border-primary/40" : "bg-card text-card-foreground border-border"}`}
                 >
-                  <Button 
-                    variant={item.variant}
-                    className="h-auto w-[120px] p-4 flex-col gap-2 group shadow-soft active:shadow-medium transition-shadow"
-                    onClick={() => item.action && handleNavigation(item.action)}
-                  >
-                    <div className="p-2.5 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div className="text-center">
-                      <div className="text-sm font-semibold">{item.title}</div>
-                      <div className="text-[10px] opacity-70 leading-tight">{item.description}</div>
-                    </div>
-                  </Button>
-                </motion.div>
+                  <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${featured ? "bg-primary-foreground/15" : "bg-accent text-accent-foreground"}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="block">
+                    <span className="block text-base font-semibold leading-tight">{item.title}</span>
+                    <span className={`mt-1 block text-xs leading-snug ${featured ? "opacity-85" : "text-muted-foreground"}`}>{item.description}</span>
+                  </span>
+                </motion.button>
               );
             })}
           </motion.div>
