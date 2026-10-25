@@ -39,8 +39,8 @@ Deno.serve(async (req) => {
   } else {
     const { data: userData, error: userErr } = await admin.auth.getUser(token);
     if (userErr || !userData?.user) return json({ error: "Unauthorized" }, 401);
-    const { data: adminCheck } = await admin.rpc("is_admin", { user_id: userData.user.id });
-    if (!adminCheck) return json({ error: "Admin access required" }, 403);
+    const { data: adminCheck, error: roleError } = await admin.from('user_roles').select('user_id').eq('user_id', userData.user.id).eq('role', 'admin').maybeSingle();
+    if (roleError || !adminCheck) return json({ error: "Admin access required" }, 403);
   }
 
   try {

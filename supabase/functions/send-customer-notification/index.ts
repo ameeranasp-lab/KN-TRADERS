@@ -84,9 +84,9 @@ const handler = async (req: Request): Promise<Response> => {
         }
 
         // Check if user is admin
-        const { data: isAdmin } = await supabase.rpc('is_admin', { user_id: user.id });
+        const { data: isAdmin, error: roleError } = await supabase.from('user_roles').select('user_id').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
         
-        if (!isAdmin) {
+        if (roleError || !isAdmin) {
           console.error("User is not an admin:", user.id);
           return new Response(JSON.stringify({ error: "Forbidden - Admin access required" }), {
             status: 403,
