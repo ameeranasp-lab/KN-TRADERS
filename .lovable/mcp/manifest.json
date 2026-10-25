@@ -45,7 +45,7 @@
       {
         "name": "create_pickup_booking",
         "title": "Create scrap pickup booking",
-        "description": "Book a free doorstep scrap pickup with KN Traders (Pattambi, Kerala). Requires customer name, phone, address, preferred date and time slot.",
+        "description": "Request a scrap pickup with KN Traders anywhere in India. Collection, transport charges and timing require team confirmation. Requires customer name, phone, address, preferred date and time slot.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -72,6 +72,10 @@
             },
             "city": {
               "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "description": "Indian state or union territory."
             },
             "pincode": {
               "type": "string"
