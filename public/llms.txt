@@ -7,9 +7,9 @@
 - Ask the team to confirm material acceptance, current quotes, pickup availability and charges.
 
 ## Website
-- [Home](https://sell-your-scrap.lovable.app/)
-- [Scrap buying rates](https://sell-your-scrap.lovable.app/rates): Confirm current quotes with the team. Do not substitute fixed prices from old articles.
-- [Request pickup](https://sell-your-scrap.lovable.app/booking)
-- [About](https://sell-your-scrap.lovable.app/about)
-- [Contact](https://sell-your-scrap.lovable.app/contact)
-- [Guides](https://sell-your-scrap.lovable.app/blog)
+- [Home](https://kntraders.com/)
+- [Scrap buying rates](https://kntraders.com/rates): Confirm current quotes with the team. Do not substitute fixed prices from old articles.
+- [Request pickup](https://kntraders.com/booking)
+- [About](https://kntraders.com/about)
+- [Contact](https://kntraders.com/contact)
+- [Guides](https://kntraders.com/blog)

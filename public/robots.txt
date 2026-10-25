@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sell-your-scrap.lovable.app/sitemap.xml
+Sitemap: https://kntraders.com/sitemap.xml
