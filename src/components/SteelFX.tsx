@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import { useFeature } from "@/hooks/useSiteSettings";
@@ -6,7 +6,7 @@ import { useFeature } from "@/hooks/useSiteSettings";
 /**
  * Site-wide industrial steel effects for public pages:
  * steel scroll-progress bar, scroll reveals for sections/cards,
- * pointer-tracked metallic sheen on cards and click sparks.
+ * pointer-tracked metallic sheen on cards.
  */
 const SteelFX = () => {
   const { pathname } = useLocation();
@@ -16,7 +16,6 @@ const SteelFX = () => {
   const enabled = !reduced && cinematic && !isAdmin;
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
-  const sparkLayer = useRef<HTMLDivElement>(null);
 
   // Scroll reveal for sections and cards
   useEffect(() => {
@@ -39,7 +38,7 @@ const SteelFX = () => {
     return () => { window.clearTimeout(t); io.disconnect(); };
   }, [pathname, enabled]);
 
-  // Pointer sheen on cards + click sparks
+  // Pointer sheen on cards
   useEffect(() => {
     if (!enabled) return;
     const move = (e: PointerEvent) => {
@@ -50,32 +49,14 @@ const SteelFX = () => {
       card.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
       card.classList.add("steel-sheen");
     };
-    const click = (e: PointerEvent) => {
-      const layer = sparkLayer.current;
-      if (!layer) return;
-      for (let i = 0; i < 10; i++) {
-        const s = document.createElement("span");
-        s.className = "steel-spark";
-        const a = Math.random() * Math.PI * 2;
-        const d = 30 + Math.random() * 50;
-        s.style.left = `${e.clientX}px`;
-        s.style.top = `${e.clientY}px`;
-        s.style.setProperty("--dx", `${Math.cos(a) * d}px`);
-        s.style.setProperty("--dy", `${Math.sin(a) * d + 20}px`);
-        layer.appendChild(s);
-        window.setTimeout(() => s.remove(), 650);
-      }
-    };
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerdown", click, { passive: true });
-    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerdown", click); };
+    return () => { window.removeEventListener("pointermove", move); };
   }, [enabled]);
 
   if (!enabled) return null;
   return (
     <>
       <motion.div aria-hidden className="steel-progress fixed left-0 right-0 top-0 z-[60] h-1 origin-left" style={{ scaleX }} />
-      <div ref={sparkLayer} aria-hidden className="pointer-events-none fixed inset-0 z-[70]" />
     </>
   );
 };

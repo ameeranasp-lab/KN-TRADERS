@@ -338,8 +338,6 @@ All colors MUST be HSL.
               linear-gradient(115deg, transparent 40%, hsl(0 0% 100% / .35) 50%, transparent 60%); }
 .steel-sheen:hover { transform: translateY(-3px); box-shadow: var(--shadow-medium); }
 .steel-sheen:hover::after { opacity: 1; }
-.steel-spark { position: fixed; width: 4px; height: 4px; border-radius: 9999px; background: hsl(var(--warning)); box-shadow: 0 0 8px hsl(var(--warning)), 0 0 2px hsl(0 0% 100%); animation: steel-spark .65s ease-out forwards; }
-@keyframes steel-spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .steel-reveal { opacity: 1; transform: none; clip-path: none; } }
 
 /* ===== Mobile breathing room + cinematic tiles ===== */
