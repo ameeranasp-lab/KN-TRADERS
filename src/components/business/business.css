@@ -11,3 +11,25 @@
 @media (prefers-reduced-motion: reduce) {
   .business-preview .business-card:hover img { transform: none; }
 }
+.business-preview .logistics-select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid hsl(var(--input));
+  border-radius: calc(var(--radius) - 2px);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  padding: .5rem .75rem;
+  font: inherit;
+  font-size: .875rem;
+}
+.business-preview .logistics-select:focus-visible,
+.business-preview summary:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.business-preview .logistics-route-line { animation: logistics-route-flow 16s linear infinite; }
+@keyframes logistics-route-flow { to { stroke-dashoffset: -180; } }
+@media (prefers-reduced-motion: reduce) {
+  .business-preview .logistics-route-line { animation: none; }
+}
