@@ -4,7 +4,7 @@ import { getMessaging, getToken, isSupported, onMessage } from 'firebase/messagi
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
-type NotificationStatus = 'checking' | 'not-configured' | 'unsupported' | 'open-in-new-tab' | 'prompt' | 'enabled' | 'denied';
+type NotificationStatus = 'checking' | 'error' | 'not-configured' | 'unsupported' | 'open-in-new-tab' | 'prompt' | 'enabled' | 'denied';
 
 const appId = import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_APP_ID;
 const vapidKey = import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_VAPID_KEY;
@@ -64,6 +64,11 @@ export function useAdminNotifications() {
   }, [user, isAdmin]);
 
   const enable = useCallback(async () => {
+    if (!('Notification' in window)) {
+      setStatus('unsupported');
+      return false;
+    }
+    try {
     if (window.top !== window.self) {
       setStatus('open-in-new-tab');
       return false;
@@ -73,12 +78,17 @@ export function useAdminNotifications() {
       setStatus('denied');
       return false;
     }
-    return registerToken();
+    return await registerToken();
+    } catch (error) {
+      console.error('Could not enable booking alerts:', error);
+      setStatus('error');
+      return false;
+    }
   }, [registerToken]);
 
   useEffect(() => {
     if (!user || !isAdmin) return;
-    void registerToken().catch(() => setStatus('not-configured'));
+    void registerToken().catch((error) => { console.error('Booking alert registration failed:', error); setStatus('error'); });
   }, [user, isAdmin, registerToken]);
 
   useEffect(() => {

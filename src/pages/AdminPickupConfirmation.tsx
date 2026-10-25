@@ -73,7 +73,7 @@ export default function AdminPickupConfirmation() {
         scrap_items: Array.isArray(data.scrap_items) ? data.scrap_items : [],
       } as Booking;
       setBooking(parsed);
-      setMessage(buildMessage(parsed, true));
+      setMessage(buildMessage(parsed, parsed.status !== 'declined'));
       setFetching(false);
     };
     load();
@@ -87,7 +87,9 @@ export default function AdminPickupConfirmation() {
   }, [booking, message]);
 
   const handleDecision = async (status: 'accepted' | 'declined') => {
-    if (!booking) return;
+    if (!booking || busy || status === booking.status || !message.trim()) return;
+    const outgoingMessage = message === buildMessage(booking, status !== 'accepted') ? buildMessage(booking, status === 'accepted') : message;
+    setMessage(outgoingMessage);
     setBusy(status);
 
     const { error } = await supabase.from('bookings').update({ status }).eq('id', booking.id);
@@ -100,10 +102,10 @@ export default function AdminPickupConfirmation() {
     let emailed = false;
     if (booking.email) {
       try {
-        const { error: fnError } = await supabase.functions.invoke('send-customer-notification', {
-          body: { booking: { ...booking, status }, status, customMessage: message },
+        const { data, error: fnError } = await supabase.functions.invoke('send-customer-notification', {
+          body: { booking: { ...booking, status }, status, customMessage: outgoingMessage },
         });
-        emailed = !fnError;
+        emailed = !fnError && data?.success !== false;
       } catch (e) {
         console.error('Failed to send customer notification:', e);
       }
@@ -151,7 +153,7 @@ export default function AdminPickupConfirmation() {
         : 'bg-warning/20 text-warning-foreground';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
+    <div className="min-h-screen bg-gradient-to-b from-background to-accent/20 [overflow-wrap:anywhere] [&_svg]:shrink-0 [&_button]:min-h-11">
       <header className="bg-primary text-primary-foreground py-4 shadow-lg">
         <div className="container mx-auto px-4 flex items-center gap-3">
           <Button
@@ -174,7 +176,7 @@ export default function AdminPickupConfirmation() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span>{booking.name}</span>
+              <span className="min-w-0">{booking.name}</span>
               <Badge className={statusColor}>{booking.status.toUpperCase()}</Badge>
             </CardTitle>
           </CardHeader>
@@ -286,7 +288,7 @@ export default function AdminPickupConfirmation() {
               <Button
                 className="flex-1 min-h-11"
                 onClick={() => handleDecision('accepted')}
-                disabled={busy !== null || message.trim().length === 0}
+                disabled={busy !== null || booking.status === 'accepted' || message.trim().length === 0}
               >
                 <CheckCircle2 className="w-4 h-4 mr-2" />
                 {busy === 'accepted' ? 'Approving…' : 'Approve & send'}
@@ -295,7 +297,7 @@ export default function AdminPickupConfirmation() {
                 variant="destructive"
                 className="flex-1 min-h-11"
                 onClick={() => handleDecision('declined')}
-                disabled={busy !== null || message.trim().length === 0}
+                disabled={busy !== null || booking.status === 'declined' || message.trim().length === 0}
               >
                 <XCircle className="w-4 h-4 mr-2" />
                 {busy === 'declined' ? 'Declining…' : 'Decline & send'}

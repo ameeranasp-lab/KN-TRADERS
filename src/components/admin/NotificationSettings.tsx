@@ -5,11 +5,12 @@ import { useAdminNotifications } from '@/hooks/useAdminNotifications';
 
 const copy = {
   checking: 'Checking this phone…',
+  error: 'Alerts could not be enabled. Check your connection and try again.',
   enabled: 'Booking alerts are on for this phone.',
   prompt: 'Turn on alerts to hear about new bookings.',
   denied: 'Alerts are blocked. Allow notifications in your browser settings.',
   unsupported: 'This browser does not support booking alerts.',
-  'not-configured': 'Booking alerts are not available right now.',
+  'not-configured': 'Background phone alerts are not configured yet.',
   'open-in-new-tab': 'Open the site in its own tab or from your home screen to enable alerts.',
 };
 
@@ -27,7 +28,7 @@ export default function NotificationSettings() {
             <p className="text-sm text-muted-foreground">{copy[status]}</p>
           </div>
         </div>
-        {status === 'prompt' && <Button onClick={() => void enable()}>Enable alerts</Button>}
+        {(status === 'prompt' || status === 'error') && <Button onClick={() => void enable()}>{status === 'error' ? 'Retry alerts' : 'Enable alerts'}</Button>}
         {status === 'open-in-new-tab' && (
           <Button asChild variant="outline">
             <a href="/admin" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open admin</a>

@@ -26,16 +26,17 @@ export default function LiveRatesEditor() {
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState(emptyDraft);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (clearEdits = true) => {
     const { data, error } = await supabase
       .from("live_scrap_rates")
       .select("id, category, material, rate, unit, description, sort_order, is_active")
       .order("sort_order", { ascending: true });
     if (error) toast.error("Could not load rates");
     setRows(((data ?? []) as unknown as Row[]).map((r) => ({ ...r, rate: Number(r.rate) })));
-    setEdits({});
+    if (clearEdits) setEdits({});
     setLoading(false);
   }, []);
 
@@ -49,7 +50,10 @@ export default function LiveRatesEditor() {
   });
 
   const saveAll = async () => {
-    if (!dirty.length) return;
+    if (!dirty.length || saving || busy) return;
+    if (dirty.some((id) => !Number.isFinite(Number(edits[id])) || Number(edits[id]) < 0)) {
+      return toast.error('Prices must be finite numbers of zero or more');
+    }
     setSaving(true);
     const results = await Promise.all(
       dirty.map((id) =>
@@ -66,26 +70,35 @@ export default function LiveRatesEditor() {
   };
 
   const toggleActive = async (row: Row) => {
+    if (busy || saving) return;
+    setBusy(true);
     const { error } = await supabase
       .from("live_scrap_rates")
       .update({ is_active: !row.is_active } as never)
       .eq("id", row.id);
+    setBusy(false);
     if (error) return toast.error("Could not change visibility");
     toast.success(row.is_active ? `${row.material} hidden from the site` : `${row.material} is now visible`);
-    load();
+    load(false);
   };
 
   const remove = async (row: Row) => {
+    if (busy || saving || !window.confirm(`Delete ${row.material}? This cannot be undone.`)) return;
+    setBusy(true);
     const { error } = await supabase.from("live_scrap_rates").delete().eq("id", row.id);
+    setBusy(false);
     if (error) return toast.error("Could not delete item");
     toast.success(`${row.material} removed`);
-    load();
+    load(false);
   };
 
   const addItem = async () => {
+    if (busy || saving) return;
     if (!draft.material.trim() || !draft.category.trim() || !draft.rate) {
       return toast.error("Category, item name and price are required");
     }
+    if (!Number.isFinite(Number(draft.rate)) || Number(draft.rate) < 0) return toast.error('Enter a valid non-negative price');
+    setBusy(true);
     const { error } = await supabase.from("live_scrap_rates").insert({
       category: draft.category.trim(),
       material: draft.material.trim(),
@@ -95,14 +108,15 @@ export default function LiveRatesEditor() {
       sort_order: (rows[rows.length - 1]?.sort_order ?? 0) + 1,
       updated_by: "admin",
     } as never);
+    setBusy(false);
     if (error) return toast.error("Could not add item");
     toast.success(`${draft.material} added`);
     setDraft(emptyDraft);
-    load();
+    load(false);
   };
 
   return (
-    <Card className="mb-8">
+    <Card className="mb-8 [overflow-wrap:anywhere] [&_button]:min-h-11 [&_button]:min-w-11 [&_input]:min-h-11">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
@@ -113,7 +127,7 @@ export default function LiveRatesEditor() {
             Set the exact price for every item. Changes go live instantly on every screen.
           </p>
         </div>
-        <Button onClick={saveAll} disabled={saving || !dirty.length} className="min-h-[44px]">
+        <Button onClick={saveAll} disabled={saving || busy || !dirty.length} className="min-h-[44px] shrink-0">
           <Save className="mr-2 h-4 w-4" />
           {saving ? "Saving…" : dirty.length ? `Save ${dirty.length} change${dirty.length > 1 ? "s" : ""}` : "Save changes"}
         </Button>
@@ -144,7 +158,7 @@ export default function LiveRatesEditor() {
                       <p className="mt-1 truncate text-xs text-muted-foreground">{row.description}</p>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <div className="flex items-center gap-1">
                       <span className="text-muted-foreground">₹</span>
                       <Input
@@ -152,6 +166,7 @@ export default function LiveRatesEditor() {
                         min={0}
                         inputMode="decimal"
                         value={value}
+                      disabled={saving || busy}
                         onChange={(e) => setEdits((p) => ({ ...p, [row.id]: e.target.value }))}
                         className="w-24"
                         aria-label={`Price for ${row.material}`}
@@ -162,6 +177,7 @@ export default function LiveRatesEditor() {
                       size="icon"
                       variant="outline"
                       onClick={() => toggleActive(row)}
+                      disabled={saving || busy}
                       aria-label={row.is_active ? `Hide ${row.material}` : `Show ${row.material}`}
                     >
                       {row.is_active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
@@ -170,6 +186,7 @@ export default function LiveRatesEditor() {
                       size="icon"
                       variant="outline"
                       onClick={() => remove(row)}
+                      disabled={saving || busy}
                       aria-label={`Delete ${row.material}`}
                       className="text-destructive"
                     >
@@ -206,7 +223,7 @@ export default function LiveRatesEditor() {
               <Input id="new-desc" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} placeholder="Clean, no fittings" />
             </div>
           </div>
-          <Button onClick={addItem} variant="outline" className="mt-3 min-h-[44px]">
+          <Button onClick={addItem} disabled={saving || busy || loading} variant="outline" className="mt-3 min-h-[44px]">
             <Plus className="mr-2 h-4 w-4" /> Add item
           </Button>
         </div>
