@@ -1,4 +1,5 @@
 import React from 'react';
+import { businessPreviewAssets } from './businessPreviewPages';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ArticleContent from '../src/components/ArticleContent';
@@ -76,6 +77,7 @@ export function seoPages(): Plugin {
     const entry = bundle['index.html'];
     if (!entry || entry.type !== 'asset') throw new Error('Missing Vite index.html output');
     const template = String(entry.source);
+    for (const preview of businessPreviewAssets(template)) this.emitFile({ type: 'asset', ...preview });
     const render = (path: string) => template.replace(/<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/, `<!-- SEO:START -->${headFor(path)}<!-- SEO:END -->`).replace('<div id="root"></div>', `<div id="root">${contentFor(path)}</div>`);
     if (!template.includes('<!-- SEO:START -->') || !template.includes('<div id="root"></div>')) throw new Error('SEO template markers are missing');
     for (const path of publicPaths) {

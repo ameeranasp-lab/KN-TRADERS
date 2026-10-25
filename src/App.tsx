@@ -15,6 +15,7 @@ import PriceChat from "./components/PriceChat";
 
 import RouteSeo from "./components/RouteSeo";
 import SteelFX from "./components/SteelFX";
+import BusinessBoundary from "./components/business/BusinessBoundary";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
             <Sonner position="top-center" />
             <FestivalOverlay />
             <BrowserRouter>
+              <BusinessBoundary>
               <RouteSeo />
               <SteelFX />
               <GatedWhatsApp />
@@ -49,6 +51,7 @@ const App = () => (
               </div>
               <GatedWidgets />
               <MobileNavBar />
+              </BusinessBoundary>
             </BrowserRouter>
           </TooltipProvider>
         </FestivalProvider>
