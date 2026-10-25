@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, ClipboardList, MapPin, MessageCircle, Package, Phone, Route, ShieldCheck, Truck } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, ArrowLeftRight, Boxes, Building2, HelpCircle, Home as HomeIcon, Check, ClipboardList, MapPin, MessageCircle, Package, Phone, Route, ShieldCheck, Truck } from 'lucide-react';
 import { useFeature } from '@/hooks/useSiteSettings';
 import { useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -9,10 +9,24 @@ import { Textarea } from '@/components/ui/textarea';
 
 const container = 'container mx-auto px-5 md:px-8';
 const steps = ['Your route', 'Your cargo', 'Contact & review'];
-const initial = { origin: '', destination: '', date: '', flexibility: 'Flexible', cargo: '', weight: '', unit: 'kg', dimensions: '', packages: '', loading: 'Please discuss with me', unloading: 'Please discuss with me', name: '', phone: '', email: '', company: '', notes: '' };
+const initial = { origin: '', destination: '', date: '', flexibility: 'Flexible', cargo: '', weight: '', unit: 'kg', dimensions: '', packages: '', loading: 'Please discuss with me', unloading: 'Please discuss with me', name: '', phone: '', email: '', company: '', notes: '', category: '', packaging: 'Help me decide', vehicle: 'Help me choose', frequency: 'One-time requirement', access: 'Please discuss with me', handling: '' };
 type RequestDetails = typeof initial;
 export function logisticsMessage(d: RequestDetails) {
-  return ['Hello KN TRADERS, I would like to discuss a transport request.', '', `FROM: ${d.origin}`, `TO: ${d.destination}`, `Preferred date: ${d.date || 'To discuss'} (${d.flexibility})`, '', `Goods: ${d.cargo}`, `Approximate weight: ${d.weight ? `${d.weight} ${d.unit}` : 'To confirm'}`, `Dimensions (cm): ${d.dimensions || 'To confirm'}`, `Packages / units: ${d.packages || 'To confirm'}`, `Loading: ${d.loading}`, `Unloading: ${d.unloading}`, '', `Name: ${d.name}`, `Phone: ${d.phone}`, ...(d.email ? [`Email: ${d.email}`] : []), ...(d.company ? [`Business: ${d.company}`] : []), ...(d.notes ? [`Notes: ${d.notes}`] : []), '', 'This is an enquiry. Please confirm serviceability, vehicle arrangements, charges and booking terms with me.'].join('\n');
+  return ['Hello KN TRADERS, I would like to discuss a transport request.', '', `FROM: ${d.origin}`, `TO: ${d.destination}`, `Preferred date: ${d.date || 'To discuss'} (${d.flexibility})`, '', `Goods: ${d.cargo}`, `Cargo category: ${d.category || 'Other / to discuss'}`, `Packaging: ${d.packaging}`, `Vehicle preference: ${d.vehicle}`, `Frequency: ${d.frequency}`, `Site access: ${d.access}`, `Handling flags: ${d.handling || 'None specified'}`, `Approximate weight: ${d.weight ? `${d.weight} ${d.unit}` : 'To confirm'}`, `Dimensions (cm): ${d.dimensions || 'To confirm'}`, `Packages / units: ${d.packages || 'To confirm'}`, `Loading: ${d.loading}`, `Unloading: ${d.unloading}`, '', `Name: ${d.name}`, `Phone: ${d.phone}`, ...(d.email ? [`Email: ${d.email}`] : []), ...(d.company ? [`Business: ${d.company}`] : []), ...(d.notes ? [`Notes: ${d.notes}`] : []), '', 'This is an enquiry. Please confirm serviceability, vehicle arrangements, charges and booking terms with me.'].join('\n');
+}
+
+const locationSuggestions = ['Pattambi, Kerala','Palakkad, Kerala','Kochi, Kerala','Kozhikode, Kerala','Thrissur, Kerala','Thiruvananthapuram, Kerala','Coimbatore, Tamil Nadu','Chennai, Tamil Nadu','Bengaluru, Karnataka','Mangaluru, Karnataka','Hyderabad, Telangana','Mumbai, Maharashtra','Pune, Maharashtra','Ahmedabad, Gujarat','Delhi','Jaipur, Rajasthan','Kolkata, West Bengal','Lucknow, Uttar Pradesh','Bhubaneswar, Odisha','Guwahati, Assam'];
+const cargoCategories = [
+ {name:'Metal & industrial', icon:Boxes, hint:'Material, grade, loose or bundled, and approximate quantity.'},
+ {name:'Machinery & equipment', icon:Truck, hint:'Machine type, weight, largest dimensions and lifting points.'},
+ {name:'Building materials', icon:Building2, hint:'Material, package count, dimensions and loading arrangements.'},
+ {name:'Packaged goods', icon:Package, hint:'Contents, number of cartons or pallets, weight and stacking needs.'},
+ {name:'Household goods', icon:HomeIcon, hint:'Item list, fragile pieces, floor level and access at both ends.'},
+ {name:'Other / not sure', icon:HelpCircle, hint:'Describe the goods in your own words. Our team can help with the details.'},
+];
+function ChoiceGroup({label, values, value, onChange, multiple = false}: {label:string; values:string[]; value:string; onChange:(value:string)=>void; multiple?:boolean}) {
+ const selected = multiple ? value.split(' · ').filter(Boolean) : [value];
+ return <fieldset className="space-y-3 min-w-0"><legend className="text-sm font-medium">{label}</legend><div className="flex flex-wrap gap-2">{values.map(v=><button type="button" key={v} aria-pressed={selected.includes(v)} className="logistics-choice" onClick={()=>onChange(multiple ? (selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]).join(' · ') : v)}>{selected.includes(v)&&<Check className="h-3.5 w-3.5 shrink-0" aria-hidden/>}{v}</button>)}</div></fieldset>;
 }
 
 function JourneyGraphic() {
@@ -32,10 +46,19 @@ function JourneyGraphic() {
 
 function LogisticsRequest() {
   const [step, setStep] = useState(0);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (step > 0) stepHeading.current?.focus({ preventScroll: true }); }, [step]);
   const [details, setDetails] = useState(initial);
   const [acknowledged, setAcknowledged] = useState(false);
   const update = (field: keyof RequestDetails, value: string) => setDetails(d => ({ ...d, [field]: value }));
-  const field = (key: keyof RequestDetails, label: string, options: {required?: boolean; type?: string; placeholder?: string} = {}) => <div className="space-y-2"><Label htmlFor={`logistics-${key}`}>{label}{options.required ? ' *' : ''}</Label><Input id={`logistics-${key}`} name={key} value={details[key]} onChange={e=>update(key,e.target.value)} required={options.required} type={options.type || 'text'} placeholder={options.placeholder} maxLength={key==='origin'||key==='destination'?300:120} min={options.type==='number'?'0.01':undefined} step={options.type==='number'?'any':undefined} /></div>;
+  const field = (key: keyof RequestDetails, label: string, options: {required?: boolean; type?: string; placeholder?: string} = {}) => {
+    const address = key === 'origin' || key === 'destination';
+    const hintId = `logistics-${key}-hint`;
+    return <div className="space-y-2 min-w-0"><Label htmlFor={`logistics-${key}`}>{label}{options.required ? ' *' : ''}</Label><Input id={`logistics-${key}`} name={key} value={details[key]} onChange={e=>update(key,e.target.value)} required={options.required} type={options.type || 'text'} placeholder={options.placeholder} maxLength={address?300:120} min={options.type==='number'?'0.01':undefined} step={options.type==='number'?'any':undefined}
+      list={address?'logistics-locations':undefined} aria-describedby={address?hintId:undefined} autoComplete={({name:'name',phone:'tel',email:'email',company:'organization'} as Record<string,string>)[key] || 'off'} />
+      {address&&<p id={hintId} className="text-xs text-muted-foreground">Start with a city, then add the address and PIN. Any Indian location can be entered; suggestions are not a coverage check.</p>}
+    </div>;
+  };
   const select = (key: keyof RequestDetails, label: string, values: string[]) => <div className="space-y-2"><Label htmlFor={`logistics-${key}`}>{label}</Label><select id={`logistics-${key}`} value={details[key]} onChange={e=>update(key,e.target.value)} className="logistics-select">{values.map(v=><option key={v}>{v}</option>)}</select></div>;
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,20 +68,28 @@ function LogisticsRequest() {
   }
   return <section id="contact" className="bg-accent/40 border-y border-border scroll-mt-24"><div className={container}>
     <div className="max-w-2xl mb-8"><p className="text-sm font-semibold text-accent-foreground mb-3">PLAN YOUR TRANSPORT</p><h2 className="text-3xl md:text-4xl font-bold mb-4">Every move starts with the details.</h2><p className="text-muted-foreground">Build your transport enquiry, review it, then send it to our team on WhatsApp. Availability and commercial terms are discussed directly.</p></div>
+    <datalist id="logistics-locations">{locationSuggestions.map(location=><option key={location} value={location}/>)}</datalist>
     <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8 items-start">
       <div className="rounded-lg border border-border bg-card shadow-card p-5 md:p-8 min-w-0">
         <ol className="grid grid-cols-3 gap-2 border-b border-border pb-6 mb-6" aria-label="Request progress">{steps.map((s,i)=><li key={s} aria-current={step===i?'step':undefined} className={`text-xs sm:text-sm ${step===i?'text-accent-foreground font-semibold':'text-muted-foreground'}`}><span className={`inline-flex w-7 h-7 rounded-full items-center justify-center mr-2 mb-2 ${i<=step?'bg-primary text-primary-foreground':'bg-secondary'}`}>{i<step?<Check className="h-4 w-4"/>:i+1}</span><span className="block sm:inline">{s}</span></li>)}</ol>
         <form onSubmit={next} key={step}>
-          <h3 className="font-semibold text-xl mb-6" tabIndex={-1}>{steps[step]}</h3>
+          <h3 ref={stepHeading} className="font-semibold text-xl mb-6 focus:outline-none" tabIndex={-1}>{steps[step]}</h3>
           {step===0 && <div className="grid sm:grid-cols-2 gap-5">
             {field('origin','Collection address, city & PIN',{required:true,placeholder:'Street, city, state, PIN'})}{field('destination','Delivery address, city & PIN',{required:true,placeholder:'Street, city, state, PIN'})}
+            <div className="sm:col-span-2 flex flex-wrap justify-between gap-3 items-center"><p className="text-xs text-muted-foreground">From your collection point to your delivery point.</p><Button type="button" variant="outline" size="sm" disabled={!details.origin && !details.destination} onClick={()=>setDetails(d=>({...d,origin:d.destination,destination:d.origin}))}><ArrowLeftRight className="h-4 w-4"/>Swap locations</Button></div>
             {field('date','Preferred collection date',{type:'date'})}{select('flexibility','Timing',['Flexible','Preferred date','Please call to arrange'])}
+            <div className="sm:col-span-2"><ChoiceGroup label="How often do you need transport?" values={['One-time requirement','Recurring requirement','Still planning']} value={details.frequency} onChange={v=>update('frequency',v)}/></div>
             <p className="sm:col-span-2 text-sm text-muted-foreground">Share both locations to help us review the journey. Entering a location does not confirm coverage.</p>
           </div>}
           {step===1 && <div className="grid sm:grid-cols-2 gap-5">
-            <div className="sm:col-span-2 space-y-2"><Label htmlFor="logistics-cargo">Describe your goods *</Label><Textarea id="logistics-cargo" required maxLength={800} value={details.cargo} onChange={e=>update('cargo',e.target.value)} placeholder="Material, condition, packaging and any handling needs" /></div>
+            <fieldset className="sm:col-span-2 min-w-0"><legend className="text-sm font-medium mb-3">What are you moving?</legend><p className="text-xs text-muted-foreground mb-4">Choose the closest category to tailor the guidance. Your exact goods still need assessment.</p><div className="grid grid-cols-2 lg:grid-cols-3 gap-3">{cargoCategories.map(({name,icon:Icon})=><button key={name} type="button" className="logistics-cargo-option" aria-pressed={details.category===name} onClick={()=>update('category',name)}><Icon className="h-5 w-5 text-accent-foreground" aria-hidden/><span>{name}</span>{details.category===name&&<Check className="h-4 w-4 ml-auto shrink-0" aria-hidden/>}</button>)}</div></fieldset>
+            <div className="sm:col-span-2 logistics-guidance rounded-lg border border-primary/20 bg-accent/40 p-4"><p className="text-sm font-medium flex gap-2 items-center"><ClipboardList className="h-4 w-4 text-accent-foreground" aria-hidden/>A useful description includes</p><p id="logistics-cargo-hint" className="text-sm text-muted-foreground mt-2">{cargoCategories.find(c=>c.name===details.category)?.hint || 'The goods, their condition, packaging and any special handling. Choose a category above for more specific guidance.'}</p></div>
+            <div className="sm:col-span-2 space-y-2"><Label htmlFor="logistics-cargo">Describe your goods *</Label><Textarea id="logistics-cargo" required maxLength={800} value={details.cargo} onChange={e=>update('cargo',e.target.value)} aria-describedby="logistics-cargo-hint logistics-cargo-count" placeholder={details.category==='Machinery & equipment'?'For example: one used lathe, secured on a base, lifting assistance needed':details.category==='Packaged goods'?'For example: cartons of packaged products, palletised and ready for collection':'Describe the goods, condition, packaging and any handling needs'} /><p id="logistics-cargo-count" className="text-xs text-muted-foreground text-right">{details.cargo.length}/800 characters</p></div>
+            <div className="sm:col-span-2"><ChoiceGroup label="How are the goods packed?" values={['Loose / unpacked','Cartons / boxes','Palletised','Crated','Bundled','Mixed packaging','Help me decide']} value={details.packaging} onChange={v=>update('packaging',v)}/></div>
             {field('weight','Approximate total weight',{type:'number'})}{select('unit','Weight unit',['kg','tonnes'])}{field('dimensions','Largest item: L × W × H (cm)',{placeholder:'For example: 120 × 80 × 100'})}{field('packages','Number of packages / units',{placeholder:'For example: 8 pallets'})}
+            <div className="sm:col-span-2 grid sm:grid-cols-2 gap-5">{select('vehicle','Vehicle preference',['Help me choose','Open-body vehicle','Covered-body vehicle','Small goods vehicle','Flatbed / trailer','Other requirement'])}{select('access','Site access',['Please discuss with me','Ground-level vehicle access','Narrow road / restricted access','Upper floor / stairs','Loading bay / commercial site','Different access at each end'])}<p className="sm:col-span-2 text-xs text-muted-foreground">Preferences help our team plan. Vehicle types, capacity and equipment are subject to partner availability.</p></div>
             {select('loading','Loading at collection',['Please discuss with me','Arranged by sender','Equipment assistance requested'])}{select('unloading','Unloading at delivery',['Please discuss with me','Arranged by receiver','Equipment assistance requested'])}
+            <div className="sm:col-span-2"><ChoiceGroup label="Anything requiring extra attention? (optional)" multiple values={['Fragile','Oversized','Heavy lifting','Keep dry','Do not stack','Temperature-sensitive','Potentially restricted goods']} value={details.handling} onChange={v=>update('handling',v)}/></div>
             <p className="sm:col-span-2 text-sm text-muted-foreground">Declare fragile, oversized or potentially restricted goods. Acceptance and equipment availability require team confirmation. You can share photos directly in WhatsApp.</p>
           </div>}
           {step===2 && <div className="space-y-5"><div className="grid sm:grid-cols-2 gap-5">{field('name','Your name',{required:true})}{field('phone','Contact number',{required:true,type:'tel',placeholder:'Include country code'})}{field('email','Email (optional)',{type:'email'})}{field('company','Company (optional)')}</div>
@@ -69,7 +100,7 @@ function LogisticsRequest() {
           <div className="flex flex-wrap justify-between gap-3 mt-8 pt-5 border-t border-border">{step>0?<Button type="button" variant="outline" onClick={()=>setStep(s=>s-1)}><ArrowLeft/>Back</Button>:<span/>}{step<2?<Button type="submit">Continue<ArrowRight/></Button>:<Button type="submit"><MessageCircle/>Review in WhatsApp</Button>}</div>
         </form>
       </div>
-      <aside className="space-y-5 min-w-0"><div className="rounded-lg border border-border bg-card shadow-card p-6"><div className="flex items-center gap-2 mb-5"><ClipboardList className="text-accent-foreground h-5 w-5"/><h3 className="font-semibold">Your journey brief</h3></div><dl className="space-y-4 text-sm break-words">{[['From',details.origin||'Add collection location'],['To',details.destination||'Add delivery location'],['Goods',details.cargo||'Add cargo details'],['Weight',details.weight?`${details.weight} ${details.unit}`:'To confirm'],['Collection',details.date||'To discuss']].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground mb-1">{label}</dt><dd className="font-medium whitespace-pre-wrap">{value}</dd></div>)}</dl></div><div className="rounded-lg border border-border p-6"><h3 className="font-semibold mb-2">Prefer to speak?</h3><p className="text-sm text-muted-foreground mb-4">Talk through your route and requirements with our team.</p><a className="inline-flex items-center gap-2 font-semibold text-accent-foreground" href="tel:+919497871067"><Phone className="h-4 w-4"/>+91 9497871067</a></div></aside>
+      <aside className="space-y-5 min-w-0"><div className="rounded-lg border border-primary/20 bg-accent/40 p-5"><p className="text-xs font-semibold text-accent-foreground mb-2">YOUR REQUEST, AT A GLANCE</p><p className="text-sm text-muted-foreground">Choose what you know. Use “Help me choose” for the rest. You can review every detail before opening WhatsApp.</p></div><div className="rounded-lg border border-border bg-card shadow-card p-6"><div className="flex items-center gap-2 mb-5"><ClipboardList className="text-accent-foreground h-5 w-5"/><h3 className="font-semibold">Your journey brief</h3></div><dl className="space-y-4 text-sm break-words">{[['From',details.origin||'Add collection location'],['To',details.destination||'Add delivery location'],['Category',details.category||'Choose or describe your goods'],['Goods',details.cargo||'Add cargo details'],['Packaging',details.packaging],['Vehicle preference',details.vehicle],['Weight',details.weight?`${details.weight} ${details.unit}`:'To confirm'],['Collection',details.date||'To discuss']].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground mb-1">{label}</dt><dd className="font-medium whitespace-pre-wrap">{value}</dd></div>)}</dl></div><div className="rounded-lg border border-border p-6"><h3 className="font-semibold mb-2">Prefer to speak?</h3><p className="text-sm text-muted-foreground mb-4">Talk through your route and requirements with our team.</p><a className="inline-flex items-center gap-2 font-semibold text-accent-foreground" href="tel:+919497871067"><Phone className="h-4 w-4"/>+91 9497871067</a></div></aside>
     </div>
   </div></section>;
 }
