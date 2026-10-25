@@ -1,5 +1,11 @@
 # Project showcase
 
+## Admin functionality and responsive audit
+- [ ] Test signed-in admin tabs on phone, tablet and desktop
+- [ ] Fix confirmed rate, booking, control and notification defects
+- [ ] Run focused regression tests and verify saved changes read back
+- [ ] Report any external service blockers without claiming unverified actions work
+
 ## Public indexing correction
 - [x] Verify live homepage headers and indexing directives: Hostinger parked-domain HTML supplies noindex; intended Lovable server does not
 - [x] Move public canonicals, generated sitemap and crawler references to https://kntraders.com
