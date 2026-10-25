@@ -38,7 +38,7 @@ export function schemaFor(pathname: string) {
     {
       '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME,
       alternateName: 'KN Traders Scrap Solutions', url: canonicalFor('/'), logo: DEFAULT_IMAGE,
-      telephone: '+919497871067', email: 'kntraders1975@gmail.com',
+      telephone: '+919497871067', email: ['info@kntraders.com', 'kntraders1975@gmail.com'],
       address: { '@type': 'PostalAddress', addressLocality: 'Pattambi', addressRegion: 'Kerala', addressCountry: 'IN' },
       areaServed: { '@type': 'Country', name: 'India' },
       contactPoint: { '@type': 'ContactPoint', telephone: '+919497871067', contactType: 'Scrap buying enquiries', url: canonicalFor('/contact') },

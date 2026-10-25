@@ -202,7 +202,10 @@ export default function ContactUs() {
                     <Mail className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                     <div>
                       <p className="font-medium">Email</p>
-                      <a href="mailto:kntraders1975@gmail.com" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      <a href="mailto:info@kntraders.com" className="block break-all text-sm text-muted-foreground hover:text-primary transition-colors">
+                        info@kntraders.com
+                      </a>
+                      <a href="mailto:kntraders1975@gmail.com" className="block break-all text-sm text-muted-foreground hover:text-primary transition-colors">
                         kntraders1975@gmail.com
                       </a>
                     </div>
