@@ -9,6 +9,11 @@ import logo from '@/assets/kn-traders-logo-new.png';
 import scrapImage from '@/assets/hero-industrial-premium.jpg';
 import logisticsImage from '@/assets/business/logistics.asset.json';
 import propertyImage from '@/assets/business/real-estate.asset.json';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useFeature } from '@/hooks/useSiteSettings';
+import { fadeInUp, popIn, staggerContainer } from '@/hooks/useMobileAnimations';
+import SteelFX from '@/components/SteelFX';
+import PageTransition from '@/components/PageTransition';
 import './business.css';
 
 const images = [scrapImage, logisticsImage.url, propertyImage.url];
@@ -25,7 +30,7 @@ function Enquiry({ initialService }: { initialService: string }) {
         <label id="service-label" className="block font-semibold text-sm">Your enquiry</label>
         <Select value={service} onValueChange={setService}><SelectTrigger aria-labelledby="service-label" className="h-12"><SelectValue /></SelectTrigger><SelectContent>{businessServices.map(s => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select>
         <div className="flex flex-col xl:flex-row gap-3"><Button size="lg" asChild><a href={businessWhatsApp(service)} target="_blank" rel="noopener noreferrer"><MessageCircle />Enquire on WhatsApp</a></Button><Button size="lg" variant="outline" asChild><a href="tel:+919497871067"><Phone />Call our team</a></Button></div>
-        <p className="text-sm text-muted-foreground">WhatsApp opens with your selected service. No enquiry is submitted or stored on this website.</p>
+        <p className="text-sm text-muted-foreground">WhatsApp opens with your selected service. Continue the conversation with our team on WhatsApp or by phone.</p>
         <div className="border-t border-border pt-4 text-sm space-y-2"><p className="font-medium">+91 9497871067</p><p className="break-all">Work: info@kntraders.com</p><p className="break-all text-muted-foreground">Support: kntraders1975@gmail.com</p></div>
       </div>
     </div>
@@ -41,7 +46,7 @@ function ServicesGrid({ compact = false }: { compact?: boolean }) {
   };
   return <section id="businesses" className="scroll-mt-24">
     <div className={container}>
-      <div className="flex items-end justify-between gap-4 mb-8"><div><p className="text-sm font-semibold text-accent-foreground mb-3">OUR BUSINESSES</p><h2 className="text-3xl md:text-4xl font-bold">{compact ? 'Explore our other businesses.' : 'Three areas. One company.'}</h2></div><div className="flex gap-2 md:hidden shrink-0"><Button variant="outline" size="icon" aria-label="Previous business" onClick={() => move(-1)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Next business" onClick={() => move(1)}><ChevronRight /></Button></div></div>
+      <div className="flex items-end justify-between gap-4 mb-8"><div><p className="text-sm font-semibold text-accent-foreground mb-3">OUR BUSINESSES</p><h2 className="text-3xl md:text-4xl font-bold">{compact ? 'Explore our businesses.' : 'Three areas. One company.'}</h2></div><div className="flex gap-2 md:hidden shrink-0"><Button variant="outline" size="icon" aria-label="Previous business" onClick={() => move(-1)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Next business" onClick={() => move(1)}><ChevronRight /></Button></div></div>
       <div ref={track} className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-4 md:grid md:grid-cols-3 md:overflow-visible" aria-label="Business areas">
         {businessServices.map((service, index) => {
           const Icon = icons[index];
@@ -51,20 +56,47 @@ function ServicesGrid({ compact = false }: { compact?: boolean }) {
           </article>;
         })}
       </div>
-      <p className="text-xs text-muted-foreground mt-3">Illustrative imagery only; not evidence of our fleet, properties or completed work.</p>
+      <p className="text-xs text-muted-foreground mt-3">Service photography is illustrative.</p>
     </div>
+  </section>;
+}
+
+function BusinessHero({ property, company = false }: { property?: boolean; company?: boolean }) {
+  const reduced = useReducedMotion();
+  const cinematic = useFeature('cinematicAnimations') && !reduced;
+  const name = company ? 'KN TRADERS' : property ? 'Real Estate' : 'Logistics';
+  const Icon = property ? Building2 : Truck;
+  return <section className="business-hero relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top text-primary-foreground" aria-label={name}>
+    <div className="absolute inset-0 z-0">
+      <motion.img src={company ? scrapImage : property ? propertyImage.url : logisticsImage.url} alt={company ? '' : property ? imageAlts[2] : imageAlts[1]} className="w-full h-full object-cover"
+        initial={cinematic ? {scale:1.1} : false} animate={cinematic ? {scale:1} : undefined} transition={{duration:1.2,ease:'easeOut'}} loading="eager" fetchPriority="high" width="1440" height="960" />
+      <div className="absolute inset-0 hero-gradient opacity-90" />
+      {cinematic && <div className="aurora-bg" aria-hidden />}
+    </div>
+    <div className={`${container} relative z-10 text-center`}>
+      {!company && <Link to="/services" className="inline-flex gap-2 items-center text-sm mb-6"><ArrowLeft className="h-4 w-4" />All businesses</Link>}
+      <motion.div variants={staggerContainer} initial={cinematic ? 'hidden' : false} animate="visible" className="space-y-3 md:space-y-4">
+        <motion.img src={logo} alt="KN TRADERS official logo" variants={popIn} className={`h-20 sm:h-24 md:h-32 w-auto max-w-full object-contain mx-auto drop-shadow-2xl ${cinematic ? 'float-y' : ''}`} />
+        <motion.h1 variants={fadeInUp} className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight ${cinematic ? 'reveal-mask' : ''}`}>{name}</motion.h1>
+        <motion.p variants={fadeInUp} className="text-base sm:text-lg md:text-2xl font-medium">{company ? 'Scrap Trading · Logistics · Real Estate' : property ? 'Your property enquiry starts here.' : 'Let’s discuss your transport requirement.'}</motion.p>
+        <motion.p variants={fadeInUp} className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4">{company ? 'Metal and industrial scrap trading is our primary business. Connect with KN TRADERS for scrap, transport and property enquiries.' : property ? 'Tell us your preferred location, property type and requirements. Speak directly with our team about your next step.' : 'Share the goods, the journey and your preferred timing. Discuss availability, handling and arrangements directly with our team.'}</motion.p>
+        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-4 pb-6 md:mb-12 px-4">
+          <motion.div whileTap={cinematic ? {scale:.95} : undefined} whileHover={cinematic ? {scale:1.05} : undefined}>
+            <Button size="lg" variant="accent" className={`w-full sm:w-auto text-base py-6 sm:py-4 ${cinematic ? 'animate-glow' : ''}`} asChild><a href={company ? '#businesses' : '#contact'}>{company ? 'Our businesses' : 'Discuss your enquiry'}<ArrowDown /></a></Button>
+          </motion.div>
+          {company && <motion.div whileTap={cinematic ? {scale:.95} : undefined} whileHover={cinematic ? {scale:1.05} : undefined}><Button size="lg" variant="outline" className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 hover:text-primary-foreground w-full sm:w-auto text-base py-6 sm:py-4" asChild><Link to="/">Explore Scrap Trading<ArrowRight /></Link></Button></motion.div>}
+        </motion.div>
+      </motion.div>
+    </div>
+    {cinematic && <motion.div aria-hidden className="absolute bottom-20 right-16 hidden md:block pointer-events-none" animate={{y:[0,-10,0],rotate:[0,5,0,-5,0]}} transition={{duration:3,repeat:Infinity,ease:'easeInOut'}}><Icon className="w-8 h-8 text-secondary opacity-60" /></motion.div>}
   </section>;
 }
 
 function ServicesPage() {
   return <>
-    <section className="business-hero relative overflow-hidden bg-primary text-primary-foreground text-center">
-      <img src={scrapImage} alt="" className="absolute inset-0 w-full h-full object-cover" width="1440" height="960" />
-      <div className="absolute inset-0 hero-gradient opacity-90" />
-      <div className={`${container} relative`}><img src={logo} alt="KN TRADERS official logo" className="h-24 md:h-32 w-auto max-w-full object-contain mx-auto mb-6" /><h1 className="text-4xl md:text-6xl font-bold">KN TRADERS</h1><p className="mt-4 text-lg md:text-2xl font-medium">Scrap Trading · Logistics · Real Estate</p><p className="mt-5 mx-auto max-w-2xl leading-relaxed text-base">Scrap trading is our primary activity. We also welcome logistics and real-estate enquiries — three business areas, with a direct conversation at the heart of each.</p><div className="flex flex-col sm:flex-row justify-center gap-3 mt-8"><Button size="lg" variant="secondary" asChild><a href="#businesses">Our businesses<ArrowDown /></a></Button><Button size="lg" variant="outline" className="bg-primary-foreground/10 text-primary-foreground border-primary-foreground/40 hover:bg-primary-foreground/20 hover:text-primary-foreground" asChild><Link to="/">Explore Scrap Trading<ArrowRight /></Link></Button></div></div>
-    </section>
+    <BusinessHero company />
     <ServicesGrid />
-    <section id="about-company" className="bg-secondary/60 border-y border-border scroll-mt-24"><div className={`${container} grid md:grid-cols-2 gap-8 md:gap-16`}><div><p className="text-sm font-semibold text-accent-foreground mb-3">ABOUT KN TRADERS</p><h2 className="text-3xl md:text-4xl font-bold">Rooted in Pattambi.<br />Open to your enquiry.</h2></div><div className="text-muted-foreground leading-relaxed space-y-4"><p>KN TRADERS is based in Pattambi, Palakkad, Kerala. Our primary activity is metal and industrial scrap trading, with an existing scrap-rate and selling-enquiry experience.</p><p>We also handle logistics and real-estate enquiries. Tell us your requirements so the team can discuss the scope and arrangements. Specific services and commercial terms are confirmed individually.</p><Link to="/" className="inline-flex gap-2 items-center text-accent-foreground font-semibold">Visit our scrap website<ArrowRight className="h-4 w-4" /></Link></div></div></section>
+    <section id="about-company" className="bg-secondary/60 border-y border-border scroll-mt-24"><div className={`${container} grid md:grid-cols-2 gap-8 md:gap-16`}><div><p className="text-sm font-semibold text-accent-foreground mb-3">ABOUT KN TRADERS</p><h2 className="text-3xl md:text-4xl font-bold">Rooted in Pattambi.<br />Focused on your requirements.</h2></div><div className="text-muted-foreground leading-relaxed space-y-4"><p>KN TRADERS is based in Pattambi, Palakkad, Kerala. Our primary activity is metal and industrial scrap trading, serving enquiries for metals and industrial materials.</p><p>We also handle logistics and real-estate enquiries. Tell us your requirements so the team can discuss the scope and arrangements. Specific services and commercial terms are confirmed individually.</p><Link to="/" className="inline-flex gap-2 items-center text-accent-foreground font-semibold">Visit our scrap website<ArrowRight className="h-4 w-4" /></Link></div></div></section>
     <Enquiry initialService="Scrap Trading" />
   </>;
 }
@@ -73,13 +105,9 @@ function ServicePage({ property }: { property: boolean }) {
   const name = property ? 'Real Estate' : 'Logistics';
   const details = property ? ['Your name and phone number', 'Email address, if you prefer', 'Nature of your property enquiry', 'Preferred location and property type', 'Budget or asking price, if relevant', 'Additional details and requirements'] : ['Your name and phone number', 'Email address, if you prefer', 'Origin and destination', 'Goods description', 'Approximate weight or dimensions', 'Preferred date and additional notes'];
   return <>
-    <section className="business-hero relative overflow-hidden bg-primary text-primary-foreground">
-      <img src={property ? propertyImage.url : logisticsImage.url} alt={property ? imageAlts[2] : imageAlts[1]} className="absolute inset-0 w-full h-full object-cover" width="1440" height="960" />
-      <div className="absolute inset-0 hero-gradient opacity-90" />
-      <div className={`${container} relative`}><Link to="/services" className="inline-flex gap-2 items-center text-sm mb-8"><ArrowLeft className="h-4 w-4" />All businesses</Link><p className="text-sm font-semibold mb-4">KN TRADERS / {name.toUpperCase()}</p><h1 className="text-4xl md:text-6xl font-bold">{name}</h1><p className="text-lg md:text-2xl font-medium mt-5 max-w-2xl">{property ? 'Your property enquiry starts here.' : 'Let’s discuss your transport requirement.'}</p><p className="mt-4 max-w-xl leading-relaxed">{property ? 'Share what you are looking for with KN TRADERS. Our team will discuss your enquiry and clarify the scope before any arrangements are made.' : 'Share the goods, the journey and your preferred timing with KN TRADERS. Availability, handling and commercial terms are discussed with our team.'}</p><Button variant="secondary" size="lg" className="mt-8" asChild><a href="#contact">Discuss your enquiry<ArrowDown /></a></Button></div>
-    </section>
-    <section><div className={`${container} grid md:grid-cols-2 gap-10 md:gap-20`}><div><p className="text-sm text-accent-foreground font-semibold mb-3">A CLEAR START</p><h2 className="text-3xl md:text-4xl font-bold mb-5">Bring the details.<br />We’ll talk through the rest.</h2><p className="text-muted-foreground leading-relaxed">{property ? 'This is a general property-enquiry page, not a property catalogue. Listings, locations, service scope and any commercial arrangement must be confirmed directly.' : 'This is an enquiry-led service. Vehicle options, operating areas, transport rates and arrangements need confirmation; no instant quote or guaranteed availability is offered here.'}</p><div className="border-l-2 border-primary pl-5 mt-8"><p className="text-sm font-semibold mb-2">Before making arrangements</p><p className="text-sm text-muted-foreground">{property ? 'Confirm the service scope and independently verify any property details and documents before proceeding.' : 'Confirm the goods, schedule, handling requirements and agreed terms with our team before proceeding.'}</p></div></div><div><h3 className="text-xl font-semibold mb-6">What to share with us</h3><ul className="space-y-4">{details.map(detail => <li key={detail} className="flex gap-3 text-muted-foreground"><Check className="h-5 w-5 text-accent-foreground shrink-0" />{detail}</li>)}</ul><p className="text-xs text-muted-foreground mt-6">Illustrative photography, {property ? 'not a property listing.' : 'not our fleet.'}</p></div></div></section>
-    <section className="bg-secondary/60 border-y border-border"><div className={container}><h2 className="text-3xl font-bold mb-8">From enquiry to discussion.</h2><ol className="grid md:grid-cols-3 gap-8">{[{ title: 'Share your requirement', text: 'Call or open WhatsApp and tell us the essentials.' }, { title: 'Clarify the details', text: 'Discuss the scope, timing and any questions with our team.' }, { title: 'Confirm before proceeding', text: 'Agree the availability and commercial terms directly.' }].map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="text-accent-foreground text-sm font-semibold">0{index + 1}</span><h3 className="font-semibold text-lg mt-3 mb-2">{step.title}</h3><p className="text-sm text-muted-foreground">{step.text}</p></li>)}</ol></div></section>
+    <BusinessHero property={property} />
+    <section><div className={`${container} grid md:grid-cols-2 gap-10 md:gap-20`}><div><p className="text-sm text-accent-foreground font-semibold mb-3">A CLEAR START</p><h2 className="text-3xl md:text-4xl font-bold mb-5">Bring the details.<br />We’ll talk through the rest.</h2><p className="text-muted-foreground leading-relaxed">{property ? 'Share your preferred location, property type and requirements. Our team will discuss the scope of your enquiry and the next steps.' : 'Tell us what needs to move, where it is going and when. Our team will discuss suitable arrangements, availability and commercial terms with you.'}</p><div className="border-l-2 border-primary pl-5 mt-8"><p className="text-sm font-semibold mb-2">Before making arrangements</p><p className="text-sm text-muted-foreground">{property ? 'Confirm the service scope and independently verify any property details and documents before proceeding.' : 'Confirm the goods, schedule, handling requirements and agreed terms with our team before proceeding.'}</p></div></div><div><h3 className="text-xl font-semibold mb-6">What to share with us</h3><ul className="space-y-4">{details.map(detail => <li key={detail} className="flex gap-3 text-muted-foreground"><Check className="h-5 w-5 text-accent-foreground shrink-0" />{detail}</li>)}</ul><p className="text-xs text-muted-foreground mt-6">Illustrative photography, {property ? 'not a property listing.' : 'not our fleet.'}</p></div></div></section>
+    <section className="bg-secondary/60 border-y border-border"><div className={container}><h2 className="text-3xl font-bold mb-8">From enquiry to discussion.</h2><ol className="grid md:grid-cols-3 gap-8">{[{ title: 'Share your requirement', text: 'Call or open WhatsApp and tell us the essentials.' }, { title: 'Clarify the details', text: 'Discuss the scope, timing and any questions with our team.' }, { title: 'Confirm before proceeding', text: 'Agree the availability and commercial terms directly.' }].map((step, index) => <li key={step.title} className="rounded-lg border border-border bg-card shadow-card p-6"><span className="text-accent-foreground text-sm font-semibold">0{index + 1}</span><h3 className="font-semibold text-lg mt-3 mb-2">{step.title}</h3><p className="text-sm text-muted-foreground">{step.text}</p></li>)}</ol></div></section>
     <Enquiry key={name} initialService={name} /><ServicesGrid compact />
   </>;
 }
@@ -88,9 +116,10 @@ export default function BusinessExperience() {
   const path = useLocation().pathname.replace(/\/+$/, '');
   return <div className="business-preview min-h-screen bg-background text-foreground">
     <BusinessSeo />
+    <SteelFX />
     <div className="bg-accent text-accent-foreground border-b border-border px-5 py-2 text-center text-xs font-medium">Business expansion preview · Enquiries by call or WhatsApp</div>
-    <header className="border-b border-border bg-background"><div className={`${container} flex flex-wrap items-center justify-between gap-3 py-4`}><Link to="/services" className="flex gap-3 items-center"><img src={logo} alt="KN TRADERS" className="h-12 w-auto object-contain" /><span className="font-bold text-lg">KN TRADERS</span></Link><nav aria-label="Company navigation" className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium"><Link className="inline-flex items-center hover:text-accent-foreground" to="/services#businesses" onClick={() => { if (path === '/services') document.getElementById('businesses')?.scrollIntoView(); }}>Our Businesses</Link><Link className="inline-flex items-center hover:text-accent-foreground" to="/services#about-company" onClick={() => { if (path === '/services') document.getElementById('about-company')?.scrollIntoView(); }}>About KN TRADERS</Link><a href="#contact" className="inline-flex items-center hover:text-accent-foreground">Contact</a><Button variant="outline" asChild><Link to="/">Scrap website<ArrowRight /></Link></Button></nav></div></header>
-    <main>{path === '/services' ? <ServicesPage /> : <ServicePage property={path === '/real-estate'} />}</main>
+    <header className="border-b border-border bg-background"><div className={`${container} flex flex-wrap items-center justify-between gap-3 py-4`}><Link to="/services" className="flex gap-3 items-center"><img src={logo} alt="KN TRADERS" className="h-12 w-auto object-contain" /><span className="font-bold text-lg">KN TRADERS</span></Link><nav aria-label="Company navigation" className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium"><Link className="inline-flex items-center hover:text-accent-foreground" to="/services#businesses" onClick={() => { if (path === '/services') document.getElementById('businesses')?.scrollIntoView(); }}>Our Businesses</Link><Link className="inline-flex items-center hover:text-accent-foreground" to="/services#about-company" onClick={() => { if (path === '/services') document.getElementById('about-company')?.scrollIntoView(); }}>About KN TRADERS</Link><a href="#contact" className="inline-flex items-center hover:text-accent-foreground">Contact</a><Button variant="outline" asChild><Link to="/">Scrap Trading<ArrowRight /></Link></Button></nav></div></header>
+    <PageTransition key={path}><main>{path === '/services' ? <ServicesPage /> : <ServicePage property={path === '/real-estate'} />}</main></PageTransition>
     <footer className="bg-primary text-primary-foreground"><div className={`${container} py-10 flex flex-col md:flex-row gap-6 justify-between`}><div className="font-bold text-xl">KN TRADERS<p className="text-sm font-normal mt-2">Scrap Trading · Logistics · Real Estate</p></div><nav aria-label="Business footer" className="flex flex-wrap gap-5 text-sm">{businessServices.map(s => <Link key={s.name} to={s.path} className="inline-flex items-center">{s.name}</Link>)}<Link to="/services" className="inline-flex items-center">Company entrance</Link></nav></div></footer>
   </div>;
 }
