@@ -42,6 +42,11 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
   const [signedPhotoUrls, setSignedPhotoUrls] = useState<string[]>([]);
   const [loadingPhotos, setLoadingPhotos] = useState(false);
 
+  useEffect(() => {
+    setStatus(booking?.status || 'pending');
+    setSignedPhotoUrls([]);
+  }, [booking?.id, booking?.status]);
+
   // Generate signed URLs for photos (bucket is now private for security)
   useEffect(() => {
     const fetchSignedUrls = async () => {
@@ -88,6 +93,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
   if (!booking) return null;
 
   const handleStatusUpdate = async () => {
+    if (isUpdating || status === booking.status) return;
     setIsUpdating(true);
     const { error } = await supabase
       .from('bookings')
@@ -104,10 +110,12 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
       return;
     }
 
+    let notified = false;
+    let notificationFailed = false;
     // Send customer notification if status changed to accepted or declined
     if ((status === 'accepted' || status === 'declined') && booking.email) {
       try {
-        await supabase.functions.invoke('send-customer-notification', {
+        const { data, error: notificationError } = await supabase.functions.invoke('send-customer-notification', {
           body: {
             booking: {
               ...booking,
@@ -116,14 +124,17 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
             status,
           },
         });
+        notified = !notificationError && data?.success !== false;
+        notificationFailed = !notified;
       } catch (emailError) {
+        notificationFailed = true;
         console.error('Failed to send customer notification:', emailError);
       }
     }
 
     toast({
       title: 'Success',
-      description: 'Booking status updated' + (booking.email ? ' and customer notified' : ''),
+      description: notified ? 'Booking status updated and customer emailed.' : notificationFailed ? 'Status saved, but email delivery failed. Contact the customer on WhatsApp.' : 'Booking status updated.',
     });
     onUpdate();
     onClose();
@@ -142,7 +153,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto [overflow-wrap:anywhere] [&_svg]:shrink-0">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span>Booking Details</span>

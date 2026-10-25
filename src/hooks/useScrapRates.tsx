@@ -25,7 +25,7 @@ export function useScrapRates() {
       .order("sort_order", { ascending: true });
 
 
-    if (!error && data && data.length > 0) {
+    if (!error && data) {
       const mapped: ScrapRate[] = data.map((r) => ({
         id: r.id,
         category: r.category,

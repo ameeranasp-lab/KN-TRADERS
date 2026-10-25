@@ -65,7 +65,7 @@ export default function FeatureManager() {
                 <Switch
                   id={`feature-${key}`}
                   checked={features[key]}
-                  disabled={busy === key}
+                  disabled={busy !== null}
                   onCheckedChange={(v) => toggle(key, v)}
                 />
               </div>
