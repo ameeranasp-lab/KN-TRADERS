@@ -14,6 +14,7 @@ import { useFeature } from '@/hooks/useSiteSettings';
 import { fadeInUp, popIn, staggerContainer } from '@/hooks/useMobileAnimations';
 import SteelFX from '@/components/SteelFX';
 import PageTransition from '@/components/PageTransition';
+import LogisticsExperience from './LogisticsExperience';
 import './business.css';
 
 const images = [scrapImage, logisticsImage.url, propertyImage.url];
@@ -106,9 +107,10 @@ function ServicePage({ property }: { property: boolean }) {
   const details = property ? ['Your name and phone number', 'Email address, if you prefer', 'Nature of your property enquiry', 'Preferred location and property type', 'Budget or asking price, if relevant', 'Additional details and requirements'] : ['Your name and phone number', 'Email address, if you prefer', 'Origin and destination', 'Goods description', 'Approximate weight or dimensions', 'Preferred date and additional notes'];
   return <>
     <BusinessHero property={property} />
+    {!property ? <LogisticsExperience /> : <>
     <section><div className={`${container} grid md:grid-cols-2 gap-10 md:gap-20`}><div><p className="text-sm text-accent-foreground font-semibold mb-3">A CLEAR START</p><h2 className="text-3xl md:text-4xl font-bold mb-5">Bring the details.<br />We’ll talk through the rest.</h2><p className="text-muted-foreground leading-relaxed">{property ? 'Share your preferred location, property type and requirements. Our team will discuss the scope of your enquiry and the next steps.' : 'Tell us what needs to move, where it is going and when. Our team will discuss suitable arrangements, availability and commercial terms with you.'}</p><div className="border-l-2 border-primary pl-5 mt-8"><p className="text-sm font-semibold mb-2">Before making arrangements</p><p className="text-sm text-muted-foreground">{property ? 'Confirm the service scope and independently verify any property details and documents before proceeding.' : 'Confirm the goods, schedule, handling requirements and agreed terms with our team before proceeding.'}</p></div></div><div><h3 className="text-xl font-semibold mb-6">What to share with us</h3><ul className="space-y-4">{details.map(detail => <li key={detail} className="flex gap-3 text-muted-foreground"><Check className="h-5 w-5 text-accent-foreground shrink-0" />{detail}</li>)}</ul><p className="text-xs text-muted-foreground mt-6">Illustrative photography, {property ? 'not a property listing.' : 'not our fleet.'}</p></div></div></section>
     <section className="bg-secondary/60 border-y border-border"><div className={container}><h2 className="text-3xl font-bold mb-8">From enquiry to discussion.</h2><ol className="grid md:grid-cols-3 gap-8">{[{ title: 'Share your requirement', text: 'Call or open WhatsApp and tell us the essentials.' }, { title: 'Clarify the details', text: 'Discuss the scope, timing and any questions with our team.' }, { title: 'Confirm before proceeding', text: 'Agree the availability and commercial terms directly.' }].map((step, index) => <li key={step.title} className="rounded-lg border border-border bg-card shadow-card p-6"><span className="text-accent-foreground text-sm font-semibold">0{index + 1}</span><h3 className="font-semibold text-lg mt-3 mb-2">{step.title}</h3><p className="text-sm text-muted-foreground">{step.text}</p></li>)}</ol></div></section>
-    <Enquiry key={name} initialService={name} /><ServicesGrid compact />
+    <Enquiry key={name} initialService={name} /></>}<ServicesGrid compact />
   </>;
 }
 
