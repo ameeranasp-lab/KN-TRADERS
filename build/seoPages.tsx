@@ -1,5 +1,5 @@
 import React from 'react';
-import { businessPreviewAssets } from './businessPreviewPages';
+import { businessPreviewAssets } from '../scripts/businessPreviewPages';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ArticleContent from '../src/components/ArticleContent';

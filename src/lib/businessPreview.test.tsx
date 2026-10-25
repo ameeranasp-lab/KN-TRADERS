@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { Link, MemoryRouter } from 'react-router-dom';
 import { businessPaths, businessServices, businessWhatsApp } from './businessPreview';
 import { publicPaths } from './seo';
-import { businessPreviewAssets } from '../../build/businessPreviewPages';
+import { businessPreviewAssets } from '../../scripts/businessPreviewPages';
 import BusinessSeo from '../components/business/BusinessSeo';
 import RouteSeo from '../components/RouteSeo';
 
