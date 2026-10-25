@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { EnquiryChoices as ChoiceGroup, EnquiryReceipt, type PreparedEnquiry } from './EnquiryAssistance';
 
 const container = 'container mx-auto px-5 md:px-8';
 const steps = ['Your route', 'Your cargo', 'Contact & review'];
@@ -24,10 +25,6 @@ const cargoCategories = [
  {name:'Household goods', icon:HomeIcon, hint:'Item list, fragile pieces, floor level and access at both ends.'},
  {name:'Other / not sure', icon:HelpCircle, hint:'Describe the goods in your own words. Our team can help with the details.'},
 ];
-function ChoiceGroup({label, values, value, onChange, multiple = false}: {label:string; values:string[]; value:string; onChange:(value:string)=>void; multiple?:boolean}) {
- const selected = multiple ? value.split(' · ').filter(Boolean) : [value];
- return <fieldset className="space-y-3 min-w-0"><legend className="text-sm font-medium">{label}</legend><div className="flex flex-wrap gap-2">{values.map(v=><button type="button" key={v} aria-pressed={selected.includes(v)} className="logistics-choice" onClick={()=>onChange(multiple ? (selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]).join(' · ') : v)}>{selected.includes(v)&&<Check className="h-3.5 w-3.5 shrink-0" aria-hidden/>}{v}</button>)}</div></fieldset>;
-}
 
 function JourneyGraphic() {
   const cinematic = useFeature('cinematicAnimations');
@@ -50,6 +47,8 @@ function LogisticsRequest() {
   useEffect(() => { if (step > 0) stepHeading.current?.focus({ preventScroll: true }); }, [step]);
   const [details, setDetails] = useState(initial);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [receipt, setReceipt] = useState<PreparedEnquiry | null>(null);
+  useEffect(() => setReceipt(null), [details]);
   const update = (field: keyof RequestDetails, value: string) => setDetails(d => ({ ...d, [field]: value }));
   const field = (key: keyof RequestDetails, label: string, options: {required?: boolean; type?: string; placeholder?: string} = {}) => {
     const address = key === 'origin' || key === 'destination';
@@ -64,7 +63,9 @@ function LogisticsRequest() {
     event.preventDefault();
     if (step < 2) { setStep(s=>s+1); return; }
     if (!acknowledged) return;
-    window.open(`https://wa.me/919497871067?text=${encodeURIComponent(logisticsMessage(details))}`, '_blank', 'noopener,noreferrer');
+    const message = logisticsMessage(details);
+    setReceipt({service:'Logistics',message,preparedAt:new Date().toLocaleString('en-IN')});
+    window.open(`https://wa.me/919497871067?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
   return <section id="contact" className="bg-accent/40 border-y border-border scroll-mt-24"><div className={container}>
     <div className="max-w-2xl mb-8"><p className="text-sm font-semibold text-accent-foreground mb-3">PLAN YOUR TRANSPORT</p><h2 className="text-3xl md:text-4xl font-bold mb-4">Every move starts with the details.</h2><p className="text-muted-foreground">Build your transport enquiry, review it, then send it to our team on WhatsApp. Availability and commercial terms are discussed directly.</p></div>
@@ -98,6 +99,7 @@ function LogisticsRequest() {
             <p className="text-xs text-muted-foreground">Your details stay in this form until you open WhatsApp. Review the message and tap Send there. No booking is created or confirmed on this website.</p>
           </div>}
           <div className="flex flex-wrap justify-between gap-3 mt-8 pt-5 border-t border-border">{step>0?<Button type="button" variant="outline" onClick={()=>setStep(s=>s-1)}><ArrowLeft/>Back</Button>:<span/>}{step<2?<Button type="submit">Continue<ArrowRight/></Button>:<Button type="submit"><MessageCircle/>Review in WhatsApp</Button>}</div>
+          {step===2 && receipt && <EnquiryReceipt receipt={receipt}/>}
         </form>
       </div>
       <aside className="space-y-5 min-w-0"><div className="rounded-lg border border-primary/20 bg-accent/40 p-5"><p className="text-xs font-semibold text-accent-foreground mb-2">YOUR REQUEST, AT A GLANCE</p><p className="text-sm text-muted-foreground">Choose what you know. Use “Help me choose” for the rest. You can review every detail before opening WhatsApp.</p></div><div className="rounded-lg border border-border bg-card shadow-card p-6"><div className="flex items-center gap-2 mb-5"><ClipboardList className="text-accent-foreground h-5 w-5"/><h3 className="font-semibold">Your journey brief</h3></div><dl className="space-y-4 text-sm break-words">{[['From',details.origin||'Add collection location'],['To',details.destination||'Add delivery location'],['Category',details.category||'Choose or describe your goods'],['Goods',details.cargo||'Add cargo details'],['Packaging',details.packaging],['Vehicle preference',details.vehicle],['Weight',details.weight?`${details.weight} ${details.unit}`:'To confirm'],['Collection',details.date||'To discuss']].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground mb-1">{label}</dt><dd className="font-medium whitespace-pre-wrap">{value}</dd></div>)}</dl></div><div className="rounded-lg border border-border p-6"><h3 className="font-semibold mb-2">Prefer to speak?</h3><p className="text-sm text-muted-foreground mb-4">Talk through your route and requirements with our team.</p><a className="inline-flex items-center gap-2 font-semibold text-accent-foreground" href="tel:+919497871067"><Phone className="h-4 w-4"/>+91 9497871067</a></div></aside>

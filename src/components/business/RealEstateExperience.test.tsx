@@ -7,7 +7,7 @@ describe('property enquiry handoff',()=>{
  it('retains property requirements and visit preferences for a customer-reviewed WhatsApp message',()=>{
   const open=vi.spyOn(window,'open').mockReturnValue(null);
   render(<RealEstateExperience/>);
-  fireEvent.change(screen.getByLabelText('What would you like to discuss?'),{target:{value:'Discuss selling'}});
+  fireEvent.click(screen.getByRole('button',{name:'Discuss selling'}));
   fireEvent.change(screen.getByLabelText('Property type'),{target:{value:'Land / plot'}});
   fireEvent.change(screen.getByLabelText('Preferred or property location *'),{target:{value:'Pattambi, Kerala'}});
   fireEvent.change(screen.getByLabelText('Budget or asking price (INR, optional)'),{target:{value:'50 lakh'}});
@@ -17,7 +17,7 @@ describe('property enquiry handoff',()=>{
   fireEvent.change(screen.getByLabelText('Preferred visit time'),{target:{value:'Morning'}});
   fireEvent.click(screen.getByRole('button',{name:'Back'}));
   expect(screen.getByLabelText('Preferred or property location *')).toHaveValue('Pattambi, Kerala');
-  expect(screen.getByLabelText('What would you like to discuss?')).toHaveValue('Discuss selling');
+  expect(screen.getByRole('button',{name:'Discuss selling'})).toHaveAttribute('aria-pressed','true');
   fireEvent.click(screen.getByRole('button',{name:'Continue'}));
   expect(screen.getByLabelText('Area unit')).toHaveValue('cents');
   fireEvent.click(screen.getByRole('button',{name:'Continue'}));
@@ -26,6 +26,8 @@ describe('property enquiry handoff',()=>{
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button',{name:'Review in WhatsApp'}));
   expect(open).toHaveBeenCalledOnce();
+  expect(screen.getByText('Your enquiry summary is ready')).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:'Download enquiry copy'})).toBeInTheDocument();
   const url=new URL(open.mock.calls[0][0] as string);
   expect(url.origin+url.pathname).toBe('https://wa.me/919497871067');
   expect(url.searchParams.get('text')).toContain('Area: 20 cents');

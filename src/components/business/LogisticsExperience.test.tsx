@@ -22,6 +22,7 @@ describe('logistics enquiry handoff',()=>{
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button',{name:'Review in WhatsApp'}));
   expect(open).toHaveBeenCalledOnce();
+  expect(screen.getByText('Your enquiry summary is ready')).toBeInTheDocument();
   const url=new URL(open.mock.calls[0][0] as string);
   expect(url.origin+url.pathname).toBe('https://wa.me/919497871067');
   expect(url.searchParams.get('text')).toContain('Steel machine parts');
@@ -45,14 +46,14 @@ describe('logistics enquiry handoff',()=>{
   expect(screen.getByLabelText('Collection address, city & PIN *')).toHaveValue('Kochi Kerala');
   fireEvent.click(screen.getByRole('button',{name:'Recurring requirement'}));
   fireEvent.click(screen.getByRole('button',{name:'Continue'}));
-  fireEvent.click(screen.getByRole('button',{name:'Packaged goods',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Packaged goods'}));
   fireEvent.change(screen.getByLabelText('Describe your goods *'),{target:{value:'Three cartons of machine parts'}});
-  fireEvent.click(screen.getByRole('button',{name:'Machinery & equipment',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Machinery & equipment'}));
   expect(screen.getByLabelText('Describe your goods *')).toHaveValue('Three cartons of machine parts');
   expect(screen.getByText('Machine type, weight, largest dimensions and lifting points.')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'Crated',exact:true}));
-  fireEvent.click(screen.getByRole('button',{name:'Fragile',exact:true}));
-  expect(screen.getByRole('button',{name:'Fragile',exact:true})).toHaveAttribute('aria-pressed','true');
+  fireEvent.click(screen.getByRole('button',{name:'Crated'}));
+  fireEvent.click(screen.getByRole('button',{name:'Fragile'}));
+  expect(screen.getByRole('button',{name:'Fragile'})).toHaveAttribute('aria-pressed','true');
   fireEvent.change(screen.getByLabelText('Vehicle preference'),{target:{value:'Covered-body vehicle'}});
   fireEvent.click(screen.getByRole('button',{name:'Continue'}));
   fireEvent.change(screen.getByLabelText('Your name *'),{target:{value:'Test customer'}});

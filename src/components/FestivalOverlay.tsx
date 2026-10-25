@@ -138,8 +138,8 @@ export default function FestivalOverlay() {
 
   if (!festival || !scene || !festivalEnabled) return null;
 
-  // Reduced motion: keep the festival's unique artwork, drop the movement
-  if (reduceMotion) {
+  // Keep seasonal artwork static for reduced motion and former spark/firework scenes.
+  if (reduceMotion || scene.motion === "burst" || scene.motion === "twinkle") {
     return (
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[5]">
         <div className="absolute inset-0" style={{ background: scene.background }} />
