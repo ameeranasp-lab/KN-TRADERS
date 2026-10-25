@@ -4,7 +4,11 @@ import { JSDOM } from 'jsdom';
 const base = 'https://sell-your-scrap.lovable.app';
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-assert.equal(urls.length, 11);
+assert.equal(urls.length, 13);
+assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
+for (const slug of ['iron-steel-scrap-price-per-kg-india', 'brass-scrap-price-per-kg-india']) {
+  assert.ok(urls.includes(`${base}/blog/${slug}`));
+}
 const titles = new Set();
 for (const url of urls) {
   const path = new URL(url).pathname;
@@ -19,6 +23,10 @@ for (const url of urls) {
   assert.ok(doc.querySelector('#root').textContent.length > 200, path);
   for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) JSON.parse(script.textContent);
   for (const script of doc.querySelectorAll('script[src]')) await access(`dist${script.getAttribute('src')}`);
+  for (const link of doc.querySelectorAll('a[href^="/"]')) {
+    const target = new URL(link.getAttribute('href'), base);
+    assert.ok(urls.includes(`${base}${target.pathname}`), `${path}: unknown internal link ${target.pathname}`);
+  }
   titles.add(doc.title);
 }
 assert.equal(titles.size, urls.length);

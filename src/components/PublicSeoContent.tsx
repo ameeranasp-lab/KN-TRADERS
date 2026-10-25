@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Layers3, MessageSquare, Scale, Phone } from 'lucide-react';
+import { materialGuides } from '../data/materialGuides';
 
 const steps = [
   { icon: Layers3, title: 'Share your materials', text: 'Tell us the metal type, approximate weight and location. Clear photos help us assess your lot.', href: '/contact', link: 'Discuss your scrap' },
@@ -70,8 +71,7 @@ export default function PublicSeoContent() {
             <h3 className="text-base md:text-lg font-bold mb-2">Materials we assess</h3>
             <p className="text-sm md:text-base text-muted-foreground leading-relaxed">Copper wire and pipe, aluminium sections, brass, iron, mild steel, structural steel and suitable factory or machinery scrap. Check with our team before including regulated or potentially hazardous materials.</p>
             <div className="flex flex-wrap gap-4 mt-3 text-sm font-semibold text-accent-foreground">
-              <a className="py-2 hover:underline" href="/blog/how-to-get-best-price-for-scrap-copper-kerala">Copper guide</a>
-              <a className="py-2 hover:underline" href="/blog/aluminium-scrap-selling-guide-best-rates">Aluminium guide</a>
+              {materialGuides.map(guide => <a key={guide.href} className="py-2 hover:underline" href={guide.href}>{guide.name} guide</a>)}
               <a className="py-2 hover:underline" href="/blog/industrial-scrap-collection-kerala-factories">Industrial scrap guide</a>
             </div>
           </div>

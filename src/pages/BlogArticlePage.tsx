@@ -1,5 +1,4 @@
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import ArticleContent from "@/components/ArticleContent";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -85,11 +84,8 @@ export default function BlogArticlePage() {
             >
               <Share2 className="h-5 w-5" />
             </Button>
-            <Button 
-              onClick={() => navigate('/booking')}
-              className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
-            >
-              Sell Scrap
+            <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+              <Link to="/booking">Sell Scrap</Link>
             </Button>
           </div>
         </div>
@@ -113,35 +109,25 @@ export default function BlogArticlePage() {
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                {new Date(article.publishedDate).toLocaleDateString('en-IN', {
+                <time dateTime={article.modifiedDate ?? article.publishedDate}>
+                {article.modifiedDate ? 'Updated ' : ''}{new Date(article.modifiedDate ?? article.publishedDate).toLocaleDateString('en-IN', {
                   day: 'numeric',
                   month: 'long',
-                  year: 'numeric'
+                  year: 'numeric',
+                  timeZone: 'UTC'
                 })}
+                </time>
               </span>
               <span className="flex items-center gap-1">
                 <Clock className="h-4 w-4" />
                 {article.readTime}
               </span>
-              <span>By {article.author}</span>
+              <span>By <Link to="/about" className="hover:underline">{article.author}</Link></span>
             </div>
           </header>
 
           {/* Article Content */}
-          <div 
-            className="prose prose-lg max-w-none 
-              prose-headings:text-foreground prose-headings:font-bold
-              prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4
-              prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-3
-              prose-p:text-muted-foreground prose-p:leading-relaxed
-              prose-strong:text-foreground
-              prose-ul:text-muted-foreground prose-ol:text-muted-foreground
-              prose-li:my-1
-              prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-              prose-table:border prose-table:border-border
-              prose-th:bg-muted prose-th:p-3 prose-th:text-left prose-th:font-semibold
-              prose-td:p-3 prose-td:border-t prose-td:border-border"
-          ><ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown></div>
+          <ArticleContent content={article.content} />
 
           {/* CTA Box */}
           <div className="mt-10 p-6 bg-primary/10 rounded-xl border border-primary/20">
@@ -151,12 +137,8 @@ export default function BlogArticlePage() {
               Confirm pricing, transport and payment terms with our team.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={() => navigate('/booking')}>
-                Sell Scrap
-              </Button>
-              <Button variant="outline" onClick={() => navigate('/rates')}>
-                View Current Rates
-              </Button>
+              <Button asChild><Link to="/booking">Sell Scrap</Link></Button>
+              <Button variant="outline" asChild><Link to="/rates">View Current Rates</Link></Button>
               <Button variant="ghost" asChild>
                 <a href="tel:+919497871067" className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
@@ -195,9 +177,8 @@ export default function BlogArticlePage() {
 
         {/* Back to Blog */}
         <div className="mt-12 text-center">
-          <Button variant="outline" onClick={() => navigate('/blog')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to All Articles
+          <Button variant="outline" asChild>
+            <Link to="/blog"><ArrowLeft className="h-4 w-4 mr-2" />Back to All Articles</Link>
           </Button>
         </div>
       </main>
