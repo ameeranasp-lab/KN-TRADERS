@@ -324,3 +324,20 @@ All colors MUST be HSL.
     box-shadow: 0 0 12px hsl(var(--primary-glow) / 0.15);
   }
 }
+/* ===== Industrial steel effects (SteelFX) ===== */
+:root {
+  --steel-gradient: linear-gradient(90deg, hsl(210 15% 55%), hsl(210 20% 92%), hsl(var(--primary)), hsl(210 20% 92%), hsl(210 15% 55%));
+}
+.steel-progress { background: var(--steel-gradient); background-size: 200% 100%; animation: steel-flow 3s linear infinite; box-shadow: 0 0 10px hsl(var(--primary) / 0.5); }
+@keyframes steel-flow { to { background-position: 200% 0; } }
+.steel-reveal { opacity: 0; transform: translateY(28px) scale(0.98); clip-path: inset(0 0 12% 0 round var(--radius)); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1), clip-path .9s cubic-bezier(.22,1,.36,1); }
+.steel-reveal.steel-in { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round var(--radius)); }
+.steel-sheen { position: relative; transition: transform .35s ease, box-shadow .35s ease; }
+.steel-sheen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(260px circle at var(--mx,50%) var(--my,50%), hsl(var(--primary-glow) / .18), transparent 60%),
+              linear-gradient(115deg, transparent 40%, hsl(0 0% 100% / .35) 50%, transparent 60%); }
+.steel-sheen:hover { transform: translateY(-3px); box-shadow: var(--shadow-medium); }
+.steel-sheen:hover::after { opacity: 1; }
+.steel-spark { position: fixed; width: 4px; height: 4px; border-radius: 9999px; background: hsl(var(--warning)); box-shadow: 0 0 8px hsl(var(--warning)), 0 0 2px hsl(0 0% 100%); animation: steel-spark .65s ease-out forwards; }
+@keyframes steel-spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .steel-reveal { opacity: 1; transform: none; clip-path: none; } }
