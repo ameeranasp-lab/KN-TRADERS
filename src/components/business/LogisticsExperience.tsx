@@ -77,7 +77,7 @@ function LogisticsRequest() {
 const faqs = [
  ['Where do you arrange transport?', 'We welcome transport enquiries across India through our transport partners. The specific route, vehicle, dates and site access must be confirmed before booking.'],
  ['What goods can I enquire about?', 'Share any type of goods for assessment. Acceptance depends on applicable law, carrier restrictions, suitable vehicles, permits and handling requirements. Disclose dangerous or restricted goods before making arrangements.'],
- ['Which payment methods can I use?', 'Discuss your preferred payment method with our team. The accepted method, payee and payment schedule must be agreed before booking.'],
+ ['Which payment methods can I use?', 'We accept UPI, bank transfer, cash and cards. Confirm the payment arrangement, payee and payment schedule directly with our team before booking. Online payment is not collected through this enquiry form.'],
  ['Can I cancel a confirmed booking?', 'Cancellation is not available after booking confirmation. Sending an enquiry does not confirm a booking. Review the agreed terms before confirming, and contact our team about any issue with an existing booking.'],
  ['Is this an instant booking?', 'No. Send your requirements and our team will discuss availability, the transport arrangement and commercial terms. A form or WhatsApp message alone does not confirm a booking.'],
  ['Can I check whether my route is covered?', 'We welcome enquiries across India. Share the collection and delivery locations so our team can confirm partner availability and arrangements for your route and dates.'],
