@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { FestivalProvider } from "@/hooks/useFestival";
-import { SiteSettingsProvider, useFeature } from "@/hooks/useSiteSettings";
+import { SiteSettingsProvider, useFeature, useSiteSettings } from "@/hooks/useSiteSettings";
 import AnimatedRoutes from "./components/AnimatedRoutes";
 import FestivalBanner from "./components/FestivalBanner";
 import FestivalOverlay from "./components/FestivalOverlay";
@@ -20,15 +20,20 @@ import BusinessBoundary from "./components/business/BusinessBoundary";
 const queryClient = new QueryClient();
 
 /** Customer-facing widgets that admins can switch off from /admin */
-const GatedWidgets = () => (
-  <>
-    {useFeature("priceChat") && <PriceChat />}
-  </>
-);
+const GatedWidgets = () => {
+  const { isLoading } = useSiteSettings();
+  const enabled = useFeature("priceChat");
+  // Wait for saved settings before rendering, so disabled widgets never flash on load.
+  if (isLoading || !enabled) return null;
+  return <PriceChat />;
+};
 
 const GatedWhatsApp = () => {
   const location = useLocation();
-  return useFeature("whatsappButton") && !location.pathname.startsWith('/admin') ? <FloatingWhatsApp /> : null;
+  const { isLoading } = useSiteSettings();
+  const enabled = useFeature("whatsappButton");
+  if (isLoading || !enabled || location.pathname.startsWith('/admin')) return null;
+  return <FloatingWhatsApp />;
 };
 
 const App = () => (
