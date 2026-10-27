@@ -1,0 +1,34 @@
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import InternationalEnquiry from './InternationalEnquiry';
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
+it('prepares a country-aware enquiry without confirming cross-border operations',()=>{
+ const open=vi.spyOn(window,'open').mockReturnValue(null);
+ render(<InternationalEnquiry/>);
+ fireEvent.change(screen.getByLabelText('Area of enquiry'),{target:{value:'Property requirement in India'}});
+ fireEvent.change(screen.getByLabelText('Your country / region *'),{target:{value:'United Arab Emirates'}});
+ fireEvent.change(screen.getByLabelText('Your name *'),{target:{value:'Test customer'}});
+ fireEvent.change(screen.getByLabelText('Phone with country code *'),{target:{value:'+971500000000'}});
+ fireEvent.change(screen.getByLabelText('Contact time & time zone (optional)'),{target:{value:'10 am UTC+4'}});
+ fireEvent.change(screen.getByLabelText('Your requirement *'),{target:{value:'Discuss a property in Kerala'}});
+ fireEvent.click(screen.getByRole('button',{name:'Review international enquiry'}));
+ expect(open).toHaveBeenCalledOnce();
+ const url=new URL(open.mock.calls[0][0] as string);
+ expect(url.origin+url.pathname).toBe('https://wa.me/919497871067');
+ expect(url.searchParams.get('text')).toContain('Property requirement in India');
+ expect(url.searchParams.get('text')).toContain('United Arab Emirates');
+ expect(url.searchParams.get('text')).toContain('10 am UTC+4');
+ expect(url.searchParams.get('text')).toContain('not a confirmed cross-border service');
+ expect(screen.getByRole('status')).toHaveTextContent('Review it in WhatsApp and tap Send');
+ fireEvent.change(screen.getByLabelText('Your requirement *'),{target:{value:'Updated requirement'}});
+ expect(screen.queryByRole('status')).toBeNull();
+});
+it('requires country, contact and requirement before a handoff',()=>{
+ const open=vi.spyOn(window,'open').mockReturnValue(null);
+ render(<InternationalEnquiry/>);
+ fireEvent.click(screen.getByRole('button',{name:'Review international enquiry'}));
+ expect(open).not.toHaveBeenCalled();
+ expect(screen.getByLabelText('Your country / region *')).toBeRequired();
+ expect(screen.getByText(/India remains our primary market/)).toBeInTheDocument();
+});
