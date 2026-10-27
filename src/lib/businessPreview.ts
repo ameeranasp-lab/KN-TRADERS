@@ -1,5 +1,5 @@
 export const businessPreviewPages = {
-  '/services': { title: 'KN TRADERS | Scrap Trading, Logistics & Real Estate', description: 'Meet KN TRADERS in Pattambi, Palakkad, Kerala. Scrap trading is our primary activity; contact our team about logistics and real-estate enquiries.', heading: 'KN TRADERS' },
+  '/services': { title: 'KN TRADERS | Scrap Trading, Logistics & Real Estate', description: 'KN TRADERS is based in Pattambi, India, with scrap trading as its primary activity alongside logistics and real-estate enquiries. International business enquiries welcome for assessment.', heading: 'KN TRADERS' },
   '/logistics': { title: 'Logistics Enquiries | KN TRADERS', description: 'Discuss your transport requirement with KN TRADERS. Share your origin, destination, goods and preferred date; arrangements are confirmed with our team.', heading: 'Logistics' },
   '/real-estate': { title: 'Real Estate Enquiries | KN TRADERS', description: 'Discuss a property enquiry with KN TRADERS. Share your preferred location, property type and requirements directly with our team.', heading: 'Real Estate' },
 } as const;
