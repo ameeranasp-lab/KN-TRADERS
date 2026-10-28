@@ -1,27 +1,21 @@
 project_id = "vuseiucoppcabzietzyk"
 
-[functions.send-booking-notification]
-verify_jwt = false
-
-[functions.update-booking-status]
-verify_jwt = false
-
-[functions.send-customer-notification]
-verify_jwt = true
-
-[functions.upload-scrap-photo]
-verify_jwt = false
-
-[functions.send-tracking-otp]
-verify_jwt = false
-
-[functions.analyze-scrap-photo]
-verify_jwt = false
-
-
-
-[functions.transport-quote]
-verify_jwt = true
-
-[functions.contact-enquiry]
-verify_jwt = false
+[functions]
+  [functions.analyze-scrap-photo]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.contact-enquiry]
+    verify_jwt = false
+  [functions.send-booking-notification]
+    verify_jwt = false
+  [functions.send-customer-notification]
+    verify_jwt = true
+  [functions.send-tracking-otp]
+    verify_jwt = false
+  [functions.transport-quote]
+    verify_jwt = true
+  [functions.update-booking-status]
+    verify_jwt = false
+  [functions.upload-scrap-photo]
+    verify_jwt = false
