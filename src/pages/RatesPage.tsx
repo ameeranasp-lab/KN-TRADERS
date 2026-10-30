@@ -1,3 +1,6 @@
+import { categoriesFor, normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
+import { useRateHistory } from "@/hooks/useRateHistory";
+import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +43,9 @@ const scaleIn = {
 
 export default function RatesPage() {
   const navigate = useNavigate();
+  const { openQuote, t, language } = useScrapExperience();
+  const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
+  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -49,30 +55,15 @@ export default function RatesPage() {
   const showRates = useFeature("showRates");
 
 
-  const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
+  const categories = categoriesFor(rates);
 
   const filteredRates = rates.filter(rate => {
     const matchesSearch = rate.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          rate.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || rate.category === selectedCategory;
+    const matchesCategory = selectedCategory === "All" || normalizeCategory(rate.category) === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case "up": return <TrendingUp className="w-4 h-4 text-green-500" />;
-      case "down": return <TrendingDown className="w-4 h-4 text-red-500" />;
-      default: return <Minus className="w-4 h-4 text-gray-400" />;
-    }
-  };
-
-  const getTrendColor = (trend: string) => {
-    switch (trend) {
-      case "up": return "text-green-500";
-      case "down": return "text-red-500";
-      default: return "text-gray-500";
-    }
-  };
 
   return (
     <div className="min-h-screen" style={{
@@ -87,7 +78,7 @@ export default function RatesPage() {
       >
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 md:gap-4 min-w-0">
               <motion.div whileTap={{ scale: 0.9 }}>
                 <Button 
                   variant="ghost" 
@@ -102,7 +93,7 @@ export default function RatesPage() {
               <motion.img 
                 src={logo} 
                 alt="KN Traders - Scrap Buyers Across India"
-                className="h-12 w-auto"
+                className="h-9 md:h-12 w-auto shrink-0"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.2 }}
@@ -112,7 +103,7 @@ export default function RatesPage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <h1 className="text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates India</h1>
+                <h1 className="text-lg md:text-2xl font-bold text-orange-800">KN TRADERS — Scrap Rates India</h1>
                 <p className="text-sm text-orange-600">Compare material grades &amp; buying rates</p>
               </motion.div>
             </div>
@@ -198,6 +189,9 @@ export default function RatesPage() {
             </Card>
           </motion.div>
 
+          <LanguageToggle />
+          <p lang={language} className="text-xs text-muted-foreground text-center my-4">{t.categories}</p>
+          <EstimateSummary rates={rates} />
           {/* Rates Grid */}
           <motion.div 
             className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -222,17 +216,12 @@ export default function RatesPage() {
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between">
                         <div>
-                          <CardTitle className="text-lg text-orange-800">{rate.material}</CardTitle>
+                          <CardTitle className="text-lg text-orange-800"><MaterialLabel material={rate.material} /></CardTitle>
                           <Badge variant="secondary" className="mt-1 text-xs bg-orange-100 text-orange-600">
-                            {rate.category}
+                            {normalizeCategory(rate.category)}
                           </Badge>
                         </div>
-                        <motion.div
-                          animate={rate.trend === "up" ? { y: [0, -3, 0] } : rate.trend === "down" ? { y: [0, 3, 0] } : {}}
-                          transition={{ repeat: Infinity, duration: 1.5 }}
-                        >
-                          {getTrendIcon(rate.trend)}
-                        </motion.div>
+                        {trendFor(rate) && <Badge variant="outline">7d {trendFor(rate)?.percentage.toFixed(1)}% · ₹{trendFor(rate)?.delta.toFixed(2)}/{rate.unit}</Badge>}
                       </div>
                     </CardHeader>
                     <CardContent>
@@ -240,10 +229,10 @@ export default function RatesPage() {
                         <div className="flex items-baseline justify-between">
                           <div>
                             <motion.span 
-                              className="text-2xl font-bold text-orange-800"
+                              className="text-lg md:text-2xl font-bold text-orange-800"
                               key={rate.rate}
-                              initial={{ scale: 1.2, color: "#22c55e" }}
-                              animate={{ scale: 1, color: "#9a3412" }}
+                              initial={{ scale: 1.2 }}
+                              animate={{ scale: 1 }}
                               transition={{ duration: 0.3 }}
                             >
                               ₹{rate.rate}
@@ -259,6 +248,8 @@ export default function RatesPage() {
                           </span>
                         </div>
                       </div>
+                      <QuantityInput rate={rate} />
+                      <Button variant="outline" className="mt-3 min-h-11 w-full h-auto py-2 whitespace-normal" onClick={() => openQuote(rate)} lang={language}>{t.sell}</Button>
                     </CardContent>
                   </Card>
                 </motion.div>

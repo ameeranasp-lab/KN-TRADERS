@@ -8,6 +8,8 @@ import logo from "@/assets/kn-traders-logo-new.png";
 import { motion } from "framer-motion";
 import { fadeInUp, staggerContainer, mobileViewport, popIn } from "@/hooks/useMobileAnimations";
 
+import { ProcessStrip, PinEnquiry } from "@/components/scrap/ScrapExperience";
+
 const Index = () => {
 
   return (
@@ -16,8 +18,10 @@ const Index = () => {
         {/* Main Content */}
         <HeroSection />
         <QuickNavigation />
+        <ProcessStrip />
         <PublicSeoContent />
         <ScrapRates />
+        <PinEnquiry />
       </main>
       
       {/* Contact Section */}
@@ -75,10 +79,10 @@ const Index = () => {
                   className="flex items-center justify-center gap-2 md:gap-3"
                 >
                   <Clock className="w-4 h-4 md:w-5 md:h-5" />
-                  <span className="text-xs md:text-base">Everyday: 10:00 AM - 10:10 PM</span>
+                  <span className="text-xs md:text-base">Everyday: 10AM–10PM IST</span>
                 </motion.div>
                 <div className="mt-3 md:mt-4 text-xs md:text-sm opacity-90">
-                  Website: <a href="https://sell-your-scrap.lovable.app/" className="underline hover:opacity-80">sell-your-scrap.lovable.app</a>
+                  Website: <a href="https://kntraders.com" className="underline hover:opacity-80">kntraders.com</a>
                 </div>
                 <a href="https://wa.me/919497871067" target="_blank" rel="noopener noreferrer" className="text-xs md:text-sm opacity-90 hover:opacity-100 transition-opacity inline-block">
                   WhatsApp: +91 9497871067

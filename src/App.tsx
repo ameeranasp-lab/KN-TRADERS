@@ -17,6 +17,8 @@ import RouteSeo from "./components/RouteSeo";
 import SteelFX from "./components/SteelFX";
 import BusinessBoundary from "./components/business/BusinessBoundary";
 
+import { ScrapExperienceProvider } from "@/components/scrap/ScrapExperience";
+
 const queryClient = new QueryClient();
 
 /** Customer-facing widgets that admins can switch off from /admin */
@@ -47,6 +49,7 @@ const App = () => (
             <FestivalOverlay />
             <BrowserRouter>
               <BusinessBoundary>
+              <ScrapExperienceProvider>
               <RouteSeo />
               <SteelFX />
               <GatedWhatsApp />
@@ -56,6 +59,7 @@ const App = () => (
               </div>
               <GatedWidgets />
               <MobileNavBar />
+              </ScrapExperienceProvider>
               </BusinessBoundary>
             </BrowserRouter>
           </TooltipProvider>

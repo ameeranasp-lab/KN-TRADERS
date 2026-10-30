@@ -11,7 +11,10 @@ import {
 } from "@/hooks/useMobileAnimations";
 import { useFeature } from "@/hooks/useSiteSettings";
 
+import { LanguageToggle, useScrapExperience } from "@/components/scrap/ScrapExperience";
+
 export default function HeroSection() {
+  const { openQuote, t, language } = useScrapExperience();
   const cinematic = useFeature("cinematicAnimations");
   
 
@@ -52,7 +55,7 @@ export default function HeroSection() {
             className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight ${cinematic ? "reveal-mask" : ""}`}
             variants={fadeInUp}
           >
-            Scrap Buyers Across India
+            <span lang={language}>{t.heroTitle}</span>
           </motion.h1>
           <motion.p 
             className="text-base sm:text-lg md:text-2xl font-medium"
@@ -80,9 +83,10 @@ export default function HeroSection() {
                 variant="accent" 
                 size="lg" 
                 className="animate-glow w-full sm:w-auto text-base py-6 sm:py-4"
-                asChild
+                onClick={() => openQuote()}
+                lang={language}
               >
-                <Link to="/booking"><Calendar className="mr-2 h-5 w-5" />Sell Scrap Now</Link>
+                <Calendar className="mr-2 h-5 w-5" />{t.heroSell}
               </Button>
             </motion.div>
             <motion.div 
@@ -96,11 +100,12 @@ export default function HeroSection() {
                 className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 w-full sm:w-auto text-base py-6 sm:py-4"
                 asChild
               >
-                <Link to="/rates"><Phone className="mr-2 h-5 w-5" />Check Rates</Link>
+                <Link to="/rates"><Phone className="mr-2 h-5 w-5" /><span lang={language}>{t.checkRates}</span></Link>
               </Button>
             </motion.div>
           </motion.div>
           
+          <LanguageToggle />
           {/* Quick Stats */}
           <motion.div 
             className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto"
