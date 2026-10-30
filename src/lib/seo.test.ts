@@ -52,7 +52,7 @@ describe('public HTML SEO', () => {
     const homeHtml = contentFor('/scrap-trading');
     expect(homeHtml.toLowerCase()).toContain('metal scrap dealer');
     expect(homeHtml).toContain('href="/blog/industrial-scrap-collection-kerala-factories"');
-    const service = schemaFor('/')!['@graph'].find(node => node['@type'] === 'Service');
+    const service = schemaFor('/scrap-trading')!['@graph'].find(node => node['@type'] === 'Service');
     expect(service).toBeDefined();
     expect(JSON.stringify(service)).toContain('"India"');
   });

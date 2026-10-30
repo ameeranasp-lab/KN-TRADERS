@@ -1,4 +1,5 @@
 import { blogArticles } from '../data/blogArticles';
+import { serviceProfiles } from '../data/serviceProfiles';
 
 export const SITE_URL = 'https://kntraders.com';
 export const SITE_NAME = 'KN TRADERS';
@@ -15,20 +16,28 @@ export const publicPages: Record<string, PageSeo> = {
   '/contact': { title: 'Contact KN TRADERS | Metal Scrap Dealer in India', label: 'Contact KN TRADERS', description: 'Call or WhatsApp KN TRADERS at +91 9497871067 for scrap buying enquiries, material assessment and pickup availability across India.' },
   '/blog': { title: 'Scrap Selling Guides & Material Tips | KN TRADERS', label: 'Scrap Selling Guides', description: 'Read KN TRADERS guides to sorting scrap, preparing materials for assessment and understanding metal and industrial scrap buying.' },
 };
+// Preserve the legacy company overview URL without creating a competing canonical.
+export const seoAliases: Record<string, string> = { '/services': '/' };
+for (const [path, service] of Object.entries(serviceProfiles)) {
+  publicPages[path] = { title: service.title, description: service.description, label: service.headline };
+}
 export function normalizePath(path: string) {
   return path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 }
 export function getPageSeo(pathname: string): PageSeo | undefined {
-  const path = normalizePath(pathname);
+  const normalized = normalizePath(pathname);
+  const path = seoAliases[normalized] ?? normalized;
   if (publicPages[path]) return publicPages[path];
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   return article ? { title: `${article.title} | ${SITE_NAME}`, description: article.excerpt, label: article.title } : undefined;
 }
-export function canonicalFor(path: string) { return `${SITE_URL}${normalizePath(path)}`; }
+export function canonicalFor(path: string) { const normalized = normalizePath(path); return `${SITE_URL}${seoAliases[normalized] ?? normalized}`; }
 export const publicPaths = [...Object.keys(publicPages), ...blogArticles.map(a => `/blog/${a.slug}`)];
 export function schemaFor(pathname: string) {
-  const path = normalizePath(pathname);
+  const normalized = normalizePath(pathname);
+  const path = seoAliases[normalized] ?? normalized;
   const page = getPageSeo(path);
+  const service = serviceProfiles[path as keyof typeof serviceProfiles];
   if (!page) return null;
   const url = canonicalFor(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
@@ -45,15 +54,16 @@ export function schemaFor(pathname: string) {
       contactPoint: { '@type': 'ContactPoint', telephone: '+919497871067', contactType: 'Business enquiries', url: canonicalFor('/contact') },
     },
     { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, alternateName: 'KN Traders Scrap Solutions', url: canonicalFor('/'), publisher: { '@id': `${SITE_URL}/#organization` } },
-    ...(path === '/' || path === '/scrap-trading' ? [{
+    ...(service ? [{
       '@type': 'Service',
-      '@id': `${SITE_URL}/#metal-scrap-buying`,
-      name: 'Metal and industrial scrap buying enquiries',
-      serviceType: 'Metal scrap trading and bulk industrial scrap assessment',
+      '@id': `${url}#service`,
+      name: service.serviceType,
+      serviceType: service.serviceType,
       provider: { '@id': `${SITE_URL}/#organization` },
-      areaServed: { '@type': 'Country', name: 'India' },
-      description: 'KN TRADERS reviews metal and industrial scrap sale enquiries across India. Quotes, transport and collection availability are confirmed with the team.',
-      availableChannel: { '@type': 'ServiceChannel', serviceUrl: canonicalFor('/contact') },
+      ...(path !== '/real-estate' ? { areaServed: { '@type': 'Country', name: 'India' } } : {}),
+      description: service.description,
+      url,
+      availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${SITE_URL}${service.actionHref}` },
     }] : []),
     { '@type': article ? 'Article' : 'WebPage', '@id': `${url}#page`, url, name: page.label, description: page.description, isPartOf: { '@id': `${SITE_URL}/#website` }, ...(article ? { headline: article.title, datePublished: article.publishedDate, ...(article.modifiedDate ? { dateModified: article.modifiedDate } : {}), image: DEFAULT_IMAGE, author: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: article.author, url: canonicalFor('/about') }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: url } : {}) },
     ...(path !== '/' ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs }] : []),

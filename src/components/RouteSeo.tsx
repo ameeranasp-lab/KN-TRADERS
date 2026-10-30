@@ -15,14 +15,14 @@ export default function RouteSeo() {
     title: page?.title ?? preview?.title ?? 'KN TRADERS',
     description: page?.description ?? preview?.description ?? 'KN TRADERS customer and account services.',
     canonicalUrl: page || preview ? canonicalFor(path) : undefined,
-    noindex: !page,
+    noindex: import.meta.env.VITE_SEO_NOINDEX === 'true' || !page,
     ogType: article ? 'article' : 'website',
     author: article?.author,
     publishedTime: article?.publishedDate,
   });
   useEffect(() => {
     document.head.querySelectorAll('script[data-seo="page"]').forEach(node => node.remove());
-    const schema = schemaFor(path);
+    const schema = import.meta.env.VITE_SEO_NOINDEX === 'true' ? null : schemaFor(path);
     if (!schema) return;
     const script = document.createElement('script');
     script.type = 'application/ld+json'; script.dataset.seo = 'page'; script.textContent = safeJson(schema);

@@ -6,6 +6,8 @@ import { businessServices } from '@/lib/businessPreview';
 import CorporateEnquiry from './CorporateEnquiry';
 import CorporateNavigation from './CorporateNavigation';
 import CompanyIntroduction from './CompanyIntroduction';
+import ServiceOverview from './ServiceOverview';
+import { serviceProfiles } from '@/data/serviceProfiles';
 import logo from '@/assets/kn-traders-logo-new.png';
 import scrapImage from '@/assets/hero-industrial-premium.jpg';
 const logisticsImage = { url: '/images/logistics-concept.svg' };
@@ -51,7 +53,8 @@ export function ServicesGrid({ compact = false }: { compact?: boolean }) {
 function BusinessHero({ property, company = false }: { property?: boolean; company?: boolean }) {
   const reduced = useReducedMotion();
   const cinematic = useFeature('cinematicAnimations') && !reduced;
-  const name = company ? 'Connecting industries. Creating opportunities.' : property ? 'Real Estate' : 'Logistics';
+  const profile = serviceProfiles[property ? '/real-estate' : '/logistics'];
+  const name = company ? 'Connecting industries. Creating opportunities.' : profile.headline;
   const Icon = property ? Building2 : Truck;
   return <section className={`business-hero ${company ? 'company-hero' : ''} relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top text-primary-foreground`} aria-label={name}>
     <div className="absolute inset-0 z-0">
@@ -65,11 +68,11 @@ function BusinessHero({ property, company = false }: { property?: boolean; compa
       <motion.div variants={staggerContainer} initial={false} animate="visible" className="space-y-3 md:space-y-4">
         <motion.img src={logo} alt="KN TRADERS official logo" variants={popIn} className={`h-20 sm:h-24 md:h-32 w-auto max-w-full object-contain mx-auto drop-shadow-2xl ${cinematic ? 'float-y' : ''}`} />
         <motion.h1 variants={fadeInUp} className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight `}>{name}</motion.h1>
-        <motion.p variants={fadeInUp} className="text-base sm:text-lg md:text-2xl font-medium">{company ? 'Scrap Trading · Logistics · Real Estate' : property ? 'Your property enquiry starts here.' : 'Let’s discuss your transport requirement.'}</motion.p>
+        <motion.p variants={fadeInUp} className="text-base sm:text-lg md:text-2xl font-medium">{company ? 'Scrap Trading · Logistics · Real Estate' : property ? 'Your property enquiry starts here.' : 'Goods transport, planned around the requirement.'}</motion.p>
         <motion.p variants={fadeInUp} className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4">{company ? 'From metal and industrial scrap to transport and property requirements. Start a conversation with KN TRADERS, based in Pattambi, Kerala.' : property ? 'Tell us your preferred location, property type and requirements. Speak directly with our team about your next step.' : 'Share the goods, the journey and your preferred timing. Discuss availability, handling and arrangements directly with our team.'}</motion.p>
         <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-4 pb-6 md:mb-12 px-4">
           <motion.div whileTap={cinematic ? {scale:.95} : undefined} whileHover={cinematic ? {scale:1.05} : undefined}>
-            <Button size="lg" variant="accent" className={`w-full sm:w-auto text-base py-6 sm:py-4 ${cinematic ? 'animate-glow' : ''}`} asChild><a href={company ? '#businesses' : '#contact'}>{company ? 'Our businesses' : 'Discuss your enquiry'}<ArrowDown /></a></Button>
+            <Button size="lg" variant="accent" className={`w-full sm:w-auto text-base py-6 sm:py-4 ${cinematic ? 'animate-glow' : ''}`} asChild><a href={company ? '#businesses' : '#contact'}>{company ? 'Our businesses' : profile.action}<ArrowDown /></a></Button>
           </motion.div>
           {company && <motion.div whileTap={cinematic ? {scale:.95} : undefined} whileHover={cinematic ? {scale:1.05} : undefined}><Button size="lg" variant="outline" className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 hover:text-primary-foreground w-full sm:w-auto text-base py-6 sm:py-4" asChild><Link to="/scrap-trading">Explore Scrap Trading<ArrowRight /></Link></Button></motion.div>}
         </motion.div>
@@ -92,6 +95,7 @@ function ServicesPage() {
 function ServicePage({ property }: { property: boolean }) {
   return <>
     <BusinessHero property={property} />
+    <ServiceOverview path={property ? '/real-estate' : '/logistics'} />
     <Suspense fallback={<p role="status" className="container mx-auto px-5 py-10">Loading the enquiry brief…</p>}>{property ? <RealEstateExperience /> : <LogisticsExperience />}</Suspense>
     <ServicesGrid compact />
   </>;
