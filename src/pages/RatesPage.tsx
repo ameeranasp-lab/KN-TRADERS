@@ -67,7 +67,7 @@ export default function RatesPage() {
         transition={{ duration: 0.5 }}
       >
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2 md:gap-4 min-w-0">
               <motion.div whileTap={{ scale: 0.9 }}>
                 <Button 
@@ -97,6 +97,7 @@ export default function RatesPage() {
                 <p className="text-sm text-orange-600">Compare material grades &amp; buying rates</p>
               </motion.div>
             </div>
+            <div className="self-end sm:self-auto shrink-0"><LanguageToggle /></div>
           </div>
         </div>
       </motion.header>
@@ -136,7 +137,6 @@ export default function RatesPage() {
             </div>
           </motion.div>
 
-          <LanguageToggle />
           <div className="max-w-6xl mx-auto"><RateControls catalog={catalog} /></div>
           {/* Rates Grid */}
           <motion.div 

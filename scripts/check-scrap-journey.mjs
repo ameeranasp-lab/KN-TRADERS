@@ -43,6 +43,7 @@ try {
     });
     await page.goto('http://127.0.0.1:4185/',{waitUntil:'networkidle'});
     await page.locator('[data-catalog-controls]').waitFor();
+    await page.screenshot({path:'test-results/scrap-hero-'+width+'.png',fullPage:false});
     assert.match(await page.locator('[data-catalog-count]').innerText(),/8 \/ 11/);
     assert.equal(await page.getByRole('group',{name:'Material categories'}).getByRole('button',{name:'Plastic',exact:true}).count(),1);
     const pin=page.getByLabel('Indian PIN code');

@@ -11,7 +11,7 @@ import {
 } from "@/hooks/useMobileAnimations";
 import { useFeature } from "@/hooks/useSiteSettings";
 
-import { LanguageToggle, useScrapExperience } from "@/components/scrap/ScrapExperience";
+import { useScrapExperience } from "@/components/scrap/ScrapExperience";
 
 export default function HeroSection() {
   const { openQuote, t, language } = useScrapExperience();
@@ -20,7 +20,7 @@ export default function HeroSection() {
 
   
   return (
-    <section className="relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top" aria-label="Sell Scrap Online - KN Traders Hero">
+    <section className="kn-scrap-hero relative flex items-center justify-center overflow-hidden" aria-label="Sell Scrap Online - KN Traders Hero">
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <motion.img 
@@ -43,7 +43,7 @@ export default function HeroSection() {
           variants={staggerContainer}
           initial={cinematic ? "hidden" : false}
           animate="visible"
-          className="space-y-3 md:space-y-4"
+          className="mx-auto max-w-4xl flex flex-col items-center gap-6 md:gap-8"
         >
           <motion.img 
             src={logo} 
@@ -52,26 +52,21 @@ export default function HeroSection() {
             variants={popIn}
           />
           <motion.h1 
-            className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight ${cinematic ? "reveal-mask" : ""}`}
+            className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight leading-tight ${cinematic ? "reveal-mask" : ""}`}
             variants={fadeInUp}
           >
             <span lang={language}>{t.heroTitle}</span>
           </motion.h1>
-          <motion.p 
-            className="text-base sm:text-lg md:text-2xl font-medium"
+          <motion.p
+            className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto leading-relaxed"
             variants={fadeInUp}
+            lang={language}
           >
-            KN TRADERS — Metal & Industrial Scrap Trading
+            {t.heroCoverage}
           </motion.p>
-          <motion.p 
-            className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4"
-            variants={fadeInUp}
-          >
-            Sell copper, aluminium, iron, steel and industrial scrap. Explore buying rates and selling guides, or discuss bulk scrap trading with our team across India.
-          </motion.p>
-          
+
           <motion.div 
-            className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-4 pb-6 md:mb-12 px-4"
+            className="flex w-full max-w-md flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2"
             variants={fadeInUp}
           >
             <motion.div 
@@ -82,7 +77,7 @@ export default function HeroSection() {
               <Button 
                 variant="accent" 
                 size="lg" 
-                className="animate-glow w-full sm:w-auto text-base py-6 sm:py-4"
+                className="animate-glow w-full sm:w-auto min-h-12 h-auto text-base py-3 whitespace-normal"
                 onClick={() => openQuote()}
                 lang={language}
               >
@@ -97,7 +92,7 @@ export default function HeroSection() {
               <Button 
                 variant="outline" 
                 size="lg" 
-                className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 w-full sm:w-auto text-base py-6 sm:py-4"
+                className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 w-full sm:w-auto min-h-12 h-auto text-base py-3 whitespace-normal"
                 asChild
               >
                 <Link to="/rates"><Phone className="mr-2 h-5 w-5" /><span lang={language}>{t.checkRates}</span></Link>
@@ -105,32 +100,7 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
           
-          <p lang={language} className="text-sm opacity-90 max-w-2xl mx-auto px-4">{t.heroCoverage}</p>
-          <a href="#pickup-enquiry" className="inline-flex min-h-11 items-center underline underline-offset-4" lang={language}>{t.pinTitle} →</a>
-          <LanguageToggle />
-          {/* Quick Stats */}
-          <motion.div 
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto"
-            variants={staggerContainer}
-          >
-            {[
-              { value: "Pattambi", label: "Our Location" },
-              { value: "Metals", label: "Scrap Enquiries" },
-              { value: "Bulk Lots", label: "Industrial Enquiries" },
-              { value: "Call Us", label: "Pickup Availability" }
-            ].map((stat) => (
-              <motion.div 
-                key={stat.label}
-                className="text-center"
-                variants={popIn}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <div className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">{stat.value}</div>
-                <div className="text-xs md:text-sm opacity-90">{stat.label}</div>
-              </motion.div>
-            ))}
-          </motion.div>
+          <a href="#pickup-enquiry" className="inline-flex min-h-11 items-center underline underline-offset-4 text-sm opacity-90" lang={language}>{t.pinTitle} →</a>
         </motion.div>
       </div>
       

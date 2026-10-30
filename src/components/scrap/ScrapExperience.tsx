@@ -167,7 +167,6 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
   const bookingState = { quoteItems: lines.map(r => ({ material: r.material, category: r.category, quantity: r.quantity, unit: r.unit })), quoteLocation: location.trim(), quoteNotes: details.trim() };
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent lang={language} className="w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto p-5 sm:p-6">
     <DialogHeader><DialogTitle>{review ? t.reviewDetails : t.cart}</DialogTitle><DialogDescription>{t.disclaimer}</DialogDescription></DialogHeader>
-    <LanguageToggle />
     <ol className="flex gap-4 text-xs text-muted-foreground" aria-label={t.quote}><li aria-current={!review ? 'step' : undefined}>1. {t.editCart}</li><li aria-current={review ? 'step' : undefined}>2. {t.review}</li></ol>
     {review ? <div className="space-y-4">
       <QuoteLineReview />

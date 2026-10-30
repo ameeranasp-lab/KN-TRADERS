@@ -1,7 +1,7 @@
 import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
 import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
-import { QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
+import { QuantityInput, MaterialLabel, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,7 +78,6 @@ export default function ScrapRates() {
           </div>
           
         </motion.div>
-        <LanguageToggle />
         <RateControls catalog={catalog} />
         {/* Rates Grid - Mobile optimized */}
         <motion.div 
