@@ -1,3 +1,4 @@
+import { canEstimate, parseQuantity, lineEstimate } from "@/lib/scrapUx";
 import { FIXED_SCRAP_RATES, type ScrapRate } from "@/data/scrapRates";
 
 type RatesMap = Record<string, Record<string, number>>;
@@ -35,12 +36,12 @@ export const calculateItemValue = (category: string, material: string, quantity:
   if (!category || !material || !quantity) return 0;
 
   const rate = scrapRates[category]?.[material];
-  if (!rate) return 0;
+  if (!canEstimate(rate)) return 0;
 
-  const numQuantity = parseFloat(quantity);
-  if (isNaN(numQuantity) || numQuantity <= 0) return 0;
+  const numQuantity = parseQuantity(quantity, getRateUnit(material));
+  if (numQuantity === null || numQuantity <= 0) return 0;
 
-  return Math.round(rate * numQuantity);
+  return lineEstimate(rate, numQuantity);
 };
 
 /** Transport needs a real quote; never infer kilometres from address text. */

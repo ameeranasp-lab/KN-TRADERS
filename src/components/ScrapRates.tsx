@@ -1,15 +1,12 @@
-import { categoriesFor, normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
+import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
+import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
-import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
+import { QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useScrapRates } from "@/hooks/useScrapRates";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
 
@@ -41,33 +38,23 @@ const scaleIn = {
 };
 
 export default function ScrapRates() {
-  const { openQuote, t, language } = useScrapExperience();
+  const { openQuote, t, language, rates } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const navigate = useNavigate();
   
-  const { rates } = useScrapRates();
   const showRates = useFeature("showRates");
   const showChart = useFeature("rateHistoryChart");
   const cinematic = useFeature("cinematicAnimations");
 
 
-  const categories = categoriesFor(rates);
-
-  const filteredRates = rates.filter(item => {
-    const matchesSearch = item.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || normalizeCategory(item.category) === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const catalog = useRateCatalog(rates);
+  const filteredRates = catalog.matches;
 
 
   if (!showRates) return null;
 
   return (
-    <section className="relative py-10 md:py-16 overflow-hidden bg-background">
+    <section id="scrap-rates" className="relative py-10 md:py-16 overflow-hidden bg-background">
       {/* Cinematic background aurora */}
       {cinematic && <div className="aurora-bg" aria-hidden />}
       <div className="container mx-auto px-4 relative">
@@ -90,53 +77,18 @@ export default function ScrapRates() {
             </Badge>
           </div>
           
-          {/* Search and Filter - Mobile optimized */}
-          <motion.div 
-            className="flex flex-col gap-3 max-w-2xl mx-auto mb-6 md:mb-8"
-            variants={fadeInUp}
-          >
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-              <Input
-                placeholder="Search materials..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-12 text-base"
-              />
-            </div>
-            <div className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar snap-x snap-mandatory">
-              {categories.map((category) => (
-                <motion.div 
-                  key={category}
-                  whileTap={{ scale: 0.95 }}
-                  className="snap-start shrink-0"
-                >
-                  <Button
-                    variant={selectedCategory === category ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory(category)}
-                    className="h-11 px-4 whitespace-nowrap"
-                  >
-                    {category}
-                  </Button>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
         </motion.div>
-
         <LanguageToggle />
-        <p lang={language} className="text-xs text-muted-foreground text-center my-4">{t.categories}</p>
-        <EstimateSummary rates={rates} />
+        <RateControls catalog={catalog} />
         {/* Rates Grid - Mobile optimized */}
         <motion.div 
-          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"
+          className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"
           variants={staggerChildren}
           initial="hidden"
           animate="visible"
         >
           <AnimatePresence mode="popLayout">
-            {filteredRates.map((item, index) => (
+            {catalog.visible.map((item, index) => (
               <motion.div
                 key={item.id}
                 layout
@@ -192,6 +144,8 @@ export default function ScrapRates() {
             ))}
           </AnimatePresence>
         </motion.div>
+
+        <CatalogPagination catalog={catalog} />
 
         {filteredRates.length === 0 && (
           <motion.div 

@@ -1,3 +1,4 @@
+import { quoteBookingItems } from "@/lib/quoteBooking";
 import { format } from "date-fns";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -58,7 +59,18 @@ export default function BookingPage() {
 
   // Handle preselected item from ScrapRates page
   useEffect(() => {
-    const state = location.state as { preselectedItem?: { category: string; rate: number; unit: string } } | null;
+    const state = location.state as { quoteItems?: unknown; quoteLocation?: unknown; quoteNotes?: unknown; preselectedItem?: { category: string; rate: number; unit: string } } | null;
+    if (state?.quoteItems) {
+      const items = quoteBookingItems(state.quoteItems);
+      if (items.length) {
+        setScrapItems(items);
+        setFormData(previous => ({ ...previous,
+          address: typeof state.quoteLocation === 'string' ? state.quoteLocation.slice(0,300) : previous.address,
+          notes: typeof state.quoteNotes === 'string' ? state.quoteNotes.slice(0,2000) : previous.notes }));
+      }
+      navigate(location.pathname, {replace:true,state:null});
+      return;
+    }
     if (state?.preselectedItem) {
       const { category, rate, unit } = state.preselectedItem;
       const newItem: ScrapItem = {

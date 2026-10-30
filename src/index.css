@@ -357,3 +357,19 @@ All colors MUST be HSL.
 .steel-tile:nth-child(6)::before { animation-delay: 3s; }
 @keyframes tile-sweep { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .steel-tile::before { animation: none; display: none; } }
+
+/* Shared collision-free zones for mobile navigation, quote cart and contacts. */
+:root { --kn-nav-height: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+.kn-route-shell { padding-bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 2rem); }
+.kn-quote-dock { position: fixed; z-index: 35; left: .75rem; right: .75rem; bottom: calc(var(--kn-nav-height) + .75rem); }
+.kn-floating-whatsapp { bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 1.5rem); min-width: 3rem; min-height: 3rem; justify-content: center; }
+.kn-price-launcher { bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 5.25rem); min-height: 3rem; }
+.kn-price-panel { bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 9rem); max-height: calc(100dvh - var(--kn-nav-height) - var(--kn-cart-height, 0px) - 10rem); }
+html[data-kn-quote-open] .kn-floating-contact { display: none; }
+@media (min-width: 768px) {
+  .kn-route-shell { padding-bottom: calc(var(--kn-cart-height, 0px) + 2rem); }
+  .kn-quote-dock { left: 1.5rem; right: auto; width: min(42rem, calc(100% - 15rem)); bottom: 1.5rem; }
+  .kn-floating-whatsapp { bottom: 2rem; }
+  .kn-price-launcher { bottom: 6.5rem; }
+  .kn-price-panel { bottom: 10.5rem; max-height: calc(100dvh - 12rem); }
+}
