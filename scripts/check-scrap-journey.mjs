@@ -43,6 +43,7 @@ try {
     });
     await page.goto('http://127.0.0.1:4185/',{waitUntil:'networkidle'});
     await page.locator('[data-catalog-controls]').waitFor();
+    await page.screenshot({path:'test-results/scrap-hero-'+width+'.png',fullPage:false});
     assert.match(await page.locator('[data-catalog-count]').innerText(),/8 \/ 11/);
     assert.equal(await page.getByRole('group',{name:'Material categories'}).getByRole('button',{name:'Plastic',exact:true}).count(),1);
     const pin=page.getByLabel('Indian PIN code');
@@ -90,6 +91,7 @@ try {
     await page.screenshot({path:'test-results/scrap-review-'+width+'.png',fullPage:false});
     await dialog.getByRole('link',{name:'Use the full Sell Scrap form',exact:true}).click();
     await page.waitForURL('**/booking');
+    await page.waitForFunction(()=>document.querySelector('#address')?.value==='Pattambi yard');
     assert.equal(await page.locator('#address').inputValue(),'Pattambi yard');
     assert.equal(await page.locator('input[placeholder="Quantity (kg/pieces)"]').count(),2);
     assert.deepEqual((await page.locator('input[placeholder="Quantity (kg/pieces)"]').evaluateAll(nodes=>nodes.map(n=>n.value))).sort(),['2','50']);

@@ -9,12 +9,15 @@ import logo from "@/assets/kn-traders-logo-new.png";
 import { motion } from "framer-motion";
 import { fadeInUp, staggerContainer, mobileViewport, popIn } from "@/hooks/useMobileAnimations";
 
-import { ProcessStrip, PinEnquiry } from "@/components/scrap/ScrapExperience";
+import { ProcessStrip, PinEnquiry, LanguageToggle } from "@/components/scrap/ScrapExperience";
 
 const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <header className="border-b border-border bg-background">
+        <div className="container mx-auto px-4 py-2 flex justify-end"><LanguageToggle /></div>
+      </header>
       <main>
         {/* Main Content */}
         <HeroSection />

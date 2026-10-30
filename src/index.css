@@ -373,3 +373,13 @@ html[data-kn-quote-open] .kn-floating-contact { display: none; }
   .kn-price-launcher { bottom: 6.5rem; }
   .kn-price-panel { bottom: 10.5rem; max-height: calc(100dvh - 12rem); }
 }
+
+/* Space the primary scrap message independently of the general section rhythm. */
+.kn-scrap-hero {
+  min-height: 36rem;
+  padding-top: calc(clamp(3.5rem, 7vw, 6rem) + env(safe-area-inset-top, 0px));
+  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+}
+@media (min-width: 768px) {
+  .kn-scrap-hero { min-height: 40rem; }
+}
