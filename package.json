@@ -8,7 +8,12 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run --maxWorkers=2",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:corporate": "node scripts/check-corporate.mjs",
+    "check:business-db": "node scripts/check-business-database.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -68,6 +73,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/jest-dom": "^7.0.1",
@@ -86,6 +92,7 @@
     "globals": "^15.15.0",
     "jsdom": "^30.0.1",
     "lovable-tagger": "^1.1.9",
+    "playwright": "^1.64.1",
     "postcss": "^8.5.6",
     "postgres": "^3.4.9",
     "tailwindcss": "^3.4.17",

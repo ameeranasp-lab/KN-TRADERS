@@ -51,7 +51,7 @@ export default function DashboardStats({
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+          <CardTitle className="text-sm font-medium">Indicative scrap value</CardTitle>
           <TrendingUp className="h-4 w-4 text-success" />
         </CardHeader>
         <CardContent>
@@ -59,7 +59,7 @@ export default function DashboardStats({
             ₹{new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 2 }).format(totalRevenue)}
           </div>
 
-          <p className="text-xs text-muted-foreground">Estimated payout</p>
+          <p className="text-xs text-muted-foreground">Estimates only · not revenue</p>
         </CardContent>
       </Card>
     </div>

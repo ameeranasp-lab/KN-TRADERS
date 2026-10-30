@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_enquiries: {
+        Row: {
+          id: string; reference: string; request_id: string; division: string;
+          name: string; phone: string; email: string; company: string;
+          details: Json; consent_at: string; consent_version: string;
+          status: string; created_at: string; updated_at: string;
+        }
+        Insert: never
+        Update: { status?: string }
+        Relationships: []
+      }
+      business_enquiry_history: {
+        Row: { id: string; enquiry_id: string; actor_id: string | null; old_status: string; new_status: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+
       admin_push_subscriptions: {
         Row: {
           created_at: string

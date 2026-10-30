@@ -76,3 +76,45 @@
   .business-preview .enquiry-choice:hover,
   .business-preview .logistics-cargo-option:hover { border-color: hsl(var(--primary)); background: hsl(var(--accent) / .6); }
 }
+
+/* Corporate evolution: existing font, primary blue and white tokens remain authoritative. */
+.corporate-experience { --corporate-ink: 215 65% 16%; --primary: 210 85% 38%; --accent-foreground: 210 75% 38%; }
+.dark .corporate-experience { --primary: 210 85% 72%; --accent-foreground: 210 75% 80%; }
+.corporate-experience .corporate-header { position: relative; z-index: 20; background: hsl(var(--background)); border-bottom: 1px solid hsl(var(--border)); }
+.corporate-menu { display: flex; align-items: center; gap: 1.75rem; font-size: .875rem; font-weight: 600; }
+.corporate-menu > a { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; }
+.corporate-menu a[aria-current="page"], .corporate-divisions a[aria-current="page"] { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 6px; }
+.corporate-menu .corporate-contact { padding: .6rem 1rem; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-radius: var(--radius); }
+.corporate-divisions { display: flex; flex-wrap: wrap; gap: .5rem 2rem; border-top: 1px solid hsl(var(--border)); padding: .25rem 0; }
+.corporate-divisions a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .75rem; font-weight: 600; }
+.corporate-menu-button { width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid hsl(var(--border)); border-radius: var(--radius); }
+.corporate-experience .company-hero { min-height: 640px; background: hsl(var(--corporate-ink)); }
+.corporate-experience .company-hero > div:first-child > img { opacity: .45; }
+.corporate-experience .company-hero h1 { max-width: 950px; margin-inline: auto; font-size: clamp(2.35rem, 5.5vw, 4.75rem); line-height: 1.08; letter-spacing: -.04em; text-wrap: balance; }
+.corporate-experience .company-hero .hero-gradient { background: linear-gradient(100deg, hsl(var(--corporate-ink) / .96), hsl(var(--corporate-ink) / .45)); }
+.corporate-experience main > section { padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+.corporate-experience .business-card { border-radius: 1rem; box-shadow: 0 10px 35px hsl(var(--corporate-ink) / .06); transition: box-shadow .25s, border-color .25s; }
+.corporate-experience .business-card h3 { font-size: 1.5rem; letter-spacing: -.025em; }
+.business-eyebrow { margin-bottom: 1rem; font-size: .7rem; font-weight: 700; letter-spacing: .16em; color: hsl(var(--primary)); }
+.business-text-link { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; font-size: .875rem; font-weight: 600; color: hsl(var(--primary)); }
+.business-process-card { padding: 2rem; border: 1px solid hsl(var(--border)); border-radius: 1rem; background: hsl(var(--card)); }
+.business-process-card svg { color: hsl(var(--primary)); }
+.business-guide-link { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid hsl(var(--border)); border-radius: .75rem; background: hsl(var(--card)); font-size: .875rem; font-weight: 600; }
+.business-guide-link svg { flex-shrink: 0; }
+.corporate-skip { position: absolute; left: 1rem; top: -100px; z-index: 100; background: hsl(var(--background)); padding: 1rem; }
+.corporate-skip:focus { top: 1rem; }
+.corporate-experience button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; }
+@media (max-width: 1023px) {
+  .corporate-menu { display: none; position: absolute; top: 80px; inset-inline: 0; padding: 1.25rem; background: hsl(var(--background)); border-bottom: 1px solid hsl(var(--border)); box-shadow: 0 12px 20px #0001; }
+  .corporate-menu.is-open { display: flex; align-items: stretch; flex-direction: column; gap: .35rem; }
+  .corporate-menu > a { padding-inline: 1rem; }
+  .corporate-experience .company-hero { min-height: 580px; }
+}
+@media (hover: hover) { .corporate-experience .business-card:hover { border-color: hsl(var(--primary) / .5); box-shadow: 0 18px 50px hsl(var(--corporate-ink) / .12); } }
+@media (prefers-reduced-motion: reduce) { .corporate-experience *, .corporate-experience *::before, .corporate-experience *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.corporate-search { position: relative; }
+.corporate-search-panel { position: absolute; top: calc(100% + .5rem); right: 0; width: min(25rem, calc(100vw - 2.5rem)); padding: 1.25rem; background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: .75rem; box-shadow: 0 15px 35px #0002; max-height: 65vh; overflow-y: auto; }
+@media (max-width: 1023px) { .corporate-search { padding-inline: 1rem; } .corporate-search-panel { position: static; width: 100%; max-height: 40vh; margin-bottom: 1rem; } }
+
+@media (max-width: 380px) { .corporate-header a[aria-label="KN TRADERS home"] > span { font-size: 1rem; } .corporate-header a[aria-label="KN TRADERS home"] > span > span { display: none; } .corporate-header a[aria-label="KN TRADERS home"] img { height: 40px; } .corporate-divisions { gap: .25rem 1rem; } }

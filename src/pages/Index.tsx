@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import SellerFaq from "@/components/scrap/SellerFaq";
 import PublicSeoContent from "@/components/PublicSeoContent";
 import HeroSection from "@/components/HeroSection";
@@ -16,7 +17,7 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <header className="border-b border-border bg-background">
-        <div className="container mx-auto px-4 py-2 flex justify-end"><LanguageToggle /></div>
+        <div className="container mx-auto px-4 py-2 flex items-center justify-between gap-3"><Link to="/" className="text-sm font-semibold text-primary underline underline-offset-4">KN TRADERS · All businesses</Link><LanguageToggle /></div>
       </header>
       <main>
         {/* Main Content */}

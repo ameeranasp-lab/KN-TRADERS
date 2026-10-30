@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
-const server=spawn('node',['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185'],{stdio:'inherit'});
+const server=process.env.SCRAP_TEST_EXTERNAL_SERVER==='1' ? null : spawn('node',['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185'],{stdio:'inherit'});
 let browser;
 try {
   let ready=false;
@@ -12,7 +12,7 @@ try {
     await new Promise(resolve=>setTimeout(resolve,200));
   }
   assert(ready,'preview server did not start');
-  browser=await chromium.launch();
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
   await mkdir('test-results',{recursive:true});
   const fixtures=[
     ['copper','Metal','Copper',200,'kg'],['iron','Metal','Iron',35,'kg'],
@@ -41,7 +41,7 @@ try {
       if(path.endsWith('/site_settings'))data={features:{showRates:true,rateHistoryChart:true,bookingsOpen:true,whatsappButton:true,priceChat:true,cinematicAnimations:false,festivalTheme:false,photoUpload:false}};
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data),headers:{'access-control-allow-origin':'*'}});
     });
-    await page.goto('http://127.0.0.1:4185/',{waitUntil:'networkidle'});
+    await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});
     await page.locator('[data-catalog-controls]').waitFor();
     await page.screenshot({path:'test-results/scrap-hero-'+width+'.png',fullPage:false});
     assert.match(await page.locator('[data-catalog-count]').innerText(),/8 \/ 11/);
@@ -109,5 +109,5 @@ try {
   }
 } finally {
   await browser?.close();
-  server.kill('SIGTERM');
+  server?.kill('SIGTERM');
 }

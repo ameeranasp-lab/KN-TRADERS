@@ -1,4 +1,7 @@
 import React from 'react';
+import { StaticRouter } from 'react-router-dom/server';
+import CompanyIntroduction from '../src/components/business/CompanyIntroduction';
+import { businessServices } from '../src/lib/businessPreview';
 import { businessPreviewAssets } from '../scripts/businessPreviewPages';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -68,7 +71,7 @@ export function contentFor(path: string) {
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{page?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <PublicSeoContent /> : page ? <PublicRouteInfo path={path} /> : null}
+    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <StaticRouter location="/"><p>Scrap Trading · Logistics · Real Estate</p><p>From metal and industrial scrap to transport and property requirements. Start a conversation with KN TRADERS, based in Pattambi, Kerala.</p><h2>Three areas. One company.</h2><ul>{businessServices.map(s => <li key={s.name}><a href={s.path}>{s.name}</a><p>{s.description}</p></li>)}</ul><CompanyIntroduction /><a href="/contact">Discuss your enquiry</a></StaticRouter> : path === '/scrap-trading' ? <PublicSeoContent /> : page ? <PublicRouteInfo path={path} /> : null}
     {page && <noscript><p>Enable JavaScript for the interactive price list and booking form, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }

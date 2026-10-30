@@ -46,10 +46,10 @@ describe('public HTML SEO', () => {
     expect(descriptions.size).toBe(publicPaths.length);
   });
   it('targets scrap dealer searches with accurate nationwide service metadata', () => {
-    const home = getPageSeo('/')!;
+    const home = getPageSeo('/scrap-trading')!;
     expect(home.title.toLowerCase()).toContain('scrap dealer');
     expect(home.description.toLowerCase()).toContain('across india');
-    const homeHtml = contentFor('/');
+    const homeHtml = contentFor('/scrap-trading');
     expect(homeHtml.toLowerCase()).toContain('metal scrap dealer');
     expect(homeHtml).toContain('href="/blog/industrial-scrap-collection-kerala-factories"');
     const service = schemaFor('/')!['@graph'].find(node => node['@type'] === 'Service');

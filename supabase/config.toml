@@ -19,3 +19,6 @@ project_id = "vuseiucoppcabzietzyk"
     verify_jwt = false
   [functions.upload-scrap-photo]
     verify_jwt = false
+
+[functions.business-enquiry]
+verify_jwt = false

@@ -34,3 +34,16 @@ describe('metadata on client navigation', () => {
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, follow');
   });
 });
+
+it('owns preview metadata and clears it on corporate and utility navigation',()=>{
+ const view=render(<MemoryRouter initialEntries={['/logistics']}><RouteSeo/><Link to="/">Corporate</Link><Link to="/admin">Staff</Link></MemoryRouter>);
+ expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+ expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content','noindex, follow');
+ fireEvent.click(view.getByText('Corporate'));
+ expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+ expect(document.title).toBe(getPageSeo('/')?.title);
+ expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/^index/);
+ fireEvent.click(view.getByText('Staff'));
+ expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+ expect(document.querySelector('script[data-seo="page"]')).toBeNull();
+});

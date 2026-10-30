@@ -28,7 +28,7 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait" initial={false}>
       <Suspense fallback={<RouteLoader />} key={location.pathname}>
         <Routes location={location}>
-          <Route path="/" element={wrap(<Index />)} />
+          <Route path="/scrap-trading" element={wrap(<Index />)} />
           <Route path="/book" element={<Navigate to="/booking" replace />} />
           <Route path="/booking" element={wrap(<BookingPage />)} />
           <Route path="/booking/confirmation" element={wrap(<BookingConfirmation />)} />

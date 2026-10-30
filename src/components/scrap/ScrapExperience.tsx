@@ -46,7 +46,7 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
     else document.documentElement.removeAttribute('data-kn-quote-open');
     return () => document.documentElement.removeAttribute('data-kn-quote-open');
   }, [open]);
-  return <Context.Provider value={value}>{children}{showRates && (route.pathname === '/' || route.pathname === '/rates') && <EstimateSummary rates={rates} hidden={open} />}{open && <QuickQuote requested={requested} onClose={() => { setOpen(false); setRequested(undefined); }} />}</Context.Provider>;
+  return <Context.Provider value={value}>{children}{showRates && (['/', '/scrap-trading', '/rates'].includes(route.pathname)) && <EstimateSummary rates={rates} hidden={open} />}{open && <QuickQuote requested={requested} onClose={() => { setOpen(false); setRequested(undefined); }} />}</Context.Provider>;
 }
 export function LanguageToggle() {
   const { language, setLanguage, t } = useScrapExperience();

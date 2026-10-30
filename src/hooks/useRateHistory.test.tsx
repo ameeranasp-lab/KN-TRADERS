@@ -35,7 +35,7 @@ describe('history subscription lifecycle', () => {
     await waitFor(()=>expect(result.current.every(h=>!h.isLoading)).toBe(true));
     expect(new Set(mocks.channels.map(c=>c.topic)).size).toBe(mocks.channels.length);
     const count=mocks.channels.length;
-    await act(async()=>{await result.current[0].refetch();mocks.channels.at(-1)?.callback?.();});
+    await act(async()=>{await result.current[0].refetch();mocks.channels[mocks.channels.length - 1]?.callback?.();});
     expect(mocks.channels.length).toBe(count);
     unmount();
   });

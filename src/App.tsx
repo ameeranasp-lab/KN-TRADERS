@@ -48,9 +48,9 @@ const App = () => (
             <Sonner position="top-center" />
             <FestivalOverlay />
             <BrowserRouter>
+              <RouteSeo />
               <BusinessBoundary>
               <ScrapExperienceProvider>
-              <RouteSeo />
               <SteelFX />
               <GatedWhatsApp />
               <FestivalBanner />

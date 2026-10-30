@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import EnquirySubmission from '@/components/business/EnquirySubmission';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +24,7 @@ export default function ContactUs() {
     phone: '',
     message: '',
   });
+  const [division,setDivision] = useState('General business');
   const [loading, setLoading] = useState(false);
 
   const [token, setToken] = useState('');
@@ -33,10 +36,10 @@ export default function ContactUs() {
     e.preventDefault();
     if (!emailEnabled || !token || loading) return;
     setLoading(true); setStatus('');
-    const fingerprint = JSON.stringify(formData);
+    const fingerprint = JSON.stringify({division,...formData});
     if (request.current?.fingerprint !== fingerprint) request.current = {fingerprint,id:crypto.randomUUID()};
     try {
-      const { data, error } = await supabase.functions.invoke('contact-enquiry', {body:{...formData, token, requestId:request.current.id}});
+      const { data, error } = await supabase.functions.invoke('contact-enquiry', {body:{...formData,message:`Area of enquiry: ${division}\n\n${formData.message}`, token, requestId:request.current.id}});
       if (error || data?.accepted !== true) throw new Error('Submission not confirmed');
       setStatus('Your enquiry has been accepted for email delivery. Our team will reply using your contact details.');
       setFormData({ name: '', email: '', phone: '', message: '' });
@@ -101,11 +104,12 @@ export default function ContactUs() {
             <Card className="shadow-medium">
               <CardHeader>
                 <CardTitle>Get In Touch</CardTitle>
-                <CardDescription>Tell us about your scrap, quantity and location.</CardDescription>
+                <CardDescription>Choose a business division and tell us what you need.</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <fieldset disabled={loading} className="space-y-4">
+                  <div className="space-y-2"><Label htmlFor="contact-division">Area of enquiry</Label><select id="contact-division" className="w-full border rounded-md bg-background p-3" value={division} onChange={e=>setDivision(e.target.value)}>{['General business','Scrap Trading','Logistics','Real Estate','International Enquiry'].map(d=><option key={d}>{d}</option>)}</select><p className="text-xs text-muted-foreground">For more detail, use our <Link className="underline" to="/logistics#contact">transport brief</Link> or <Link className="underline" to="/real-estate#contact">property brief</Link>.</p></div>
                   <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -176,6 +180,7 @@ export default function ContactUs() {
                   </motion.div>
                   </fieldset>
                   {!emailEnabled && <p className="text-sm text-muted-foreground">Email enquiries are being connected. Please <a className="underline" href="tel:+919497871067">call</a>, <a className="underline" href="https://wa.me/919497871067">WhatsApp</a> or <a className="underline" href="mailto:kntraders1975@gmail.com">email us directly</a>.</p>}
+                  <EnquirySubmission division="CORPORATE" values={{name:formData.name,phone:formData.phone,email:formData.email,company:'',service:division,location:'',requirement:formData.message}} />
                   {status && <p role="status" className="text-sm text-muted-foreground">{status}</p>}
                 </form>
               </CardContent>

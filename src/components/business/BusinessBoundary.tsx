@@ -6,7 +6,7 @@ const BusinessExperience = lazy(() => import('./BusinessExperience'));
 
 export default function BusinessBoundary({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
-  const business = isBusinessPath(normalizePath(pathname));
+  const business = normalizePath(pathname) === '/' || isBusinessPath(normalizePath(pathname));
   useEffect(() => {
     if (!business) return;
     let frame = 0;
