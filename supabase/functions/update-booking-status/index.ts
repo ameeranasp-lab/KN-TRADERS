@@ -120,11 +120,13 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Booking status updated:", booking.id, newStatus);
 
     // Send customer notification (internal call - no auth needed as we're using service role)
+    let emailAccepted = false;
     if (booking.email) {
       const { error: emailError } = await supabase.functions.invoke("send-customer-notification", {
         body: { booking, status: newStatus },
       });
 
+      emailAccepted = !emailError;
       if (emailError) {
         console.error("Error sending customer notification:", emailError);
       }
@@ -136,7 +138,7 @@ const handler = async (req: Request): Promise<Response> => {
       generateHtmlResponse(
         "success", 
         `Booking ${statusText}`, 
-        `The booking has been successfully ${newStatus}.${booking.email ? ' The customer has been notified via email.' : ''}`
+        `The booking has been successfully ${newStatus}.${emailAccepted ? ' The customer email was submitted for delivery.' : booking.email ? ' The booking was updated, but the customer email could not be submitted. Contact the customer separately.' : ''}`
       ),
       {
         status: 200,
