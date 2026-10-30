@@ -1,3 +1,4 @@
+import SellerFaq from "@/components/scrap/SellerFaq";
 import PublicSeoContent from "@/components/PublicSeoContent";
 import HeroSection from "@/components/HeroSection";
 import QuickNavigation from "@/components/QuickNavigation";
@@ -17,11 +18,12 @@ const Index = () => {
       <main>
         {/* Main Content */}
         <HeroSection />
+        <PinEnquiry />
         <QuickNavigation />
         <ProcessStrip />
         <PublicSeoContent />
         <ScrapRates />
-        <PinEnquiry />
+        <SellerFaq />
       </main>
       
       {/* Contact Section */}

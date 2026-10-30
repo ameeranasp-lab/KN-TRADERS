@@ -1,12 +1,12 @@
-import { categoriesFor, normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
+import { PinEnquiry } from "@/components/scrap/ScrapExperience";
+import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
+import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
-import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
-import { useState } from "react";
+import { QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { ArrowLeft, Search, TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Search, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
 import { motion, AnimatePresence } from "framer-motion";
@@ -46,8 +46,6 @@ export default function RatesPage() {
   const { openQuote, t, language } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
 
 
   const { rates, lastUpdated, isLoading } = useScrapRates();
@@ -55,14 +53,8 @@ export default function RatesPage() {
   const showRates = useFeature("showRates");
 
 
-  const categories = categoriesFor(rates);
-
-  const filteredRates = rates.filter(rate => {
-    const matchesSearch = rate.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         rate.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || normalizeCategory(rate.category) === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const catalog = useRateCatalog(rates);
+  const filteredRates = catalog.matches;
 
 
   return (
@@ -111,6 +103,7 @@ export default function RatesPage() {
         </div>
       </motion.header>
 
+      <PinEnquiry />
       {!showRates ? (
         <section className="py-16">
           <div className="container mx-auto px-4 max-w-2xl">
@@ -145,53 +138,8 @@ export default function RatesPage() {
             </div>
           </motion.div>
 
-          {/* Search and Filter */}
-          <motion.div 
-            className="max-w-4xl mx-auto mb-8"
-            variants={fadeInUp}
-            initial="hidden"
-            animate="visible"
-          >
-            <Card className="bg-white/80 backdrop-blur-sm border-orange-200 shadow-medium">
-              <CardContent className="p-6">
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="flex-1 relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-orange-400 w-4 h-4" />
-                    <Input
-                      placeholder="Search materials..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 border-orange-200 focus:border-orange-400"
-                    />
-                  </div>
-                  <div className="flex gap-2 flex-wrap">
-                    {categories.map((category) => (
-                      <motion.div 
-                        key={category}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        <Button
-                          variant={selectedCategory === category ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setSelectedCategory(category)}
-                          className={selectedCategory === category 
-                            ? "bg-orange-500 hover:bg-orange-600" 
-                            : "border-orange-300 text-orange-600 hover:bg-orange-50"
-                          }
-                        >
-                          {category}
-                        </Button>
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
           <LanguageToggle />
-          <p lang={language} className="text-xs text-muted-foreground text-center my-4">{t.categories}</p>
-          <EstimateSummary rates={rates} />
+          <div className="max-w-6xl mx-auto"><RateControls catalog={catalog} /></div>
           {/* Rates Grid */}
           <motion.div 
             className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -200,7 +148,7 @@ export default function RatesPage() {
             animate="visible"
           >
             <AnimatePresence mode="popLayout">
-              {filteredRates.map((rate, index) => (
+              {catalog.visible.map((rate, index) => (
                 <motion.div
                   key={rate.id}
                   layout
@@ -257,7 +205,9 @@ export default function RatesPage() {
             </AnimatePresence>
           </motion.div>
 
-          {filteredRates.length === 0 && (
+          <CatalogPagination catalog={catalog} />
+
+        {filteredRates.length === 0 && (
             <motion.div 
               className="text-center py-12"
               initial={{ opacity: 0 }}

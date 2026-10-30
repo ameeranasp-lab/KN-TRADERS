@@ -105,6 +105,8 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
           
+          <p lang={language} className="text-sm opacity-90 max-w-2xl mx-auto px-4">{t.heroCoverage}</p>
+          <a href="#pickup-enquiry" className="inline-flex min-h-11 items-center underline underline-offset-4" lang={language}>{t.pinTitle} →</a>
           <LanguageToggle />
           {/* Quick Stats */}
           <motion.div 

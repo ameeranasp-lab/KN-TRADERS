@@ -54,7 +54,7 @@ const App = () => (
               <SteelFX />
               <GatedWhatsApp />
               <FestivalBanner />
-              <div className="pb-16 md:pb-0">
+              <div className="kn-route-shell">
                 <AnimatedRoutes />
               </div>
               <GatedWidgets />

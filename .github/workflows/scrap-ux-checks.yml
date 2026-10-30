@@ -5,6 +5,7 @@ on:
       - 'src/**'
       - 'package*.json'
       - '.github/workflows/scrap-ux-checks.yml'
+      - 'scripts/check-scrap-journey.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,5 +22,14 @@ jobs:
         with:
           node-version: 22
       - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: npx vitest run src/lib/scrapUx.test.ts src/hooks/useRateHistory.test.tsx
+      - run: npx vitest run src/lib/scrapUx.test.ts src/hooks/useRateHistory.test.tsx src/lib/scrapCatalog.test.ts src/lib/quoteBooking.test.ts src/components/scrap/ScrapExperience.test.tsx src/pages/BookingPage.test.tsx src/utils/pricingCalculator.test.ts
       - run: npm run build
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/check-scrap-journey.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scrap-journey-screenshots
+          path: test-results/scrap-*.png
+          if-no-files-found: ignore

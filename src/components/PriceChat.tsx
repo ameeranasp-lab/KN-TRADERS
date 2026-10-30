@@ -28,7 +28,7 @@ export default function PriceChat() {
     {
       role: "assistant",
       content:
-        "Hi! I'm the KN TRADERS price assistant. Tell me what scrap you have — with rough weights — and I'll work out exactly what we'll pay you today.",
+        "Hi! I'm the KN TRADERS price assistant. Tell me what scrap you have — with rough weights — and I'll help estimate its value. Our team confirms the final grade, weight, price and collection arrangements.",
     },
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -126,7 +126,7 @@ export default function PriceChat() {
       <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-40 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-3 py-2.5 text-primary-foreground shadow-lg sm:px-4 sm:py-3 md:bottom-28 md:right-8"
+        className="kn-floating-contact kn-price-launcher fixed right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-3 py-2.5 text-primary-foreground shadow-lg sm:px-4 sm:py-3 md:right-8"
         aria-label="Ask the AI price assistant"
         initial={reduceMotion ? undefined : { scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -147,7 +147,7 @@ export default function PriceChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: reduceMotion ? 0.15 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-3 bottom-56 z-50 flex h-[62vh] max-h-[560px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[400px] md:bottom-44"
+            className="kn-floating-contact kn-price-panel fixed inset-x-3 z-50 flex h-[62vh] max-h-[560px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[400px]"
           >
             <div className="flex items-center gap-3 border-b border-border bg-primary px-4 py-3 text-primary-foreground">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/15">
@@ -155,7 +155,7 @@ export default function PriceChat() {
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold leading-tight">KN Traders Price Assistant</p>
-                <p className="text-[11px] opacity-80">Live rates • instant estimates</p>
+                <p className="text-[11px] opacity-80">Indicative estimates • confirm with our team</p>
               </div>
             </div>
 
