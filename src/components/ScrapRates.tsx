@@ -128,6 +128,7 @@ export default function ScrapRates() {
                     <p className="text-[10px] md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2">
                       {item.description}
                     </p>
+                    {item.lastUpdated && <p className="text-xs text-muted-foreground mb-2">Updated <time dateTime={item.lastUpdated}>{new Date(item.lastUpdated).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</time></p>}
                     <QuantityInput rate={item} />
                     <motion.div whileTap={{ scale: 0.95 }}>
                       <Button 

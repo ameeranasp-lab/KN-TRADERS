@@ -129,7 +129,7 @@ export default function BookingPage() {
     setScrapItems(items => items.filter(item => item.id !== id));
   };
 
-  // Handle adding AI-analyzed items to the scrap list
+  // Photo suggestions require customer-entered quantity and human review; do not copy guessed weight/prices.
   const handleAddAIItems = (analyzedItems: AnalyzedItem[]) => {
     const newItems: ScrapItem[] = analyzedItems.map(item => {
       // Map AI-detected material to closest available material in our catalog
@@ -144,8 +144,8 @@ export default function BookingPage() {
         id: `ai-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         material: matchedMaterial,
         category: item.category,
-        quantity: item.estimatedWeight.toString(),
-        estimatedValue: item.estimatedPrice
+        quantity: '',
+        estimatedValue: 0
       };
     });
 

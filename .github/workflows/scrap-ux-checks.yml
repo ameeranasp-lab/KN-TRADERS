@@ -52,6 +52,7 @@ jobs:
         run: npm run check:business-db
       - run: npm run build
       - run: npm run check:seo
+      - run: npm run check:client-secrets
       - run: npx playwright install --with-deps chromium
       - run: node scripts/check-scrap-journey.mjs
       - run: node scripts/check-enterprise-browser.mjs

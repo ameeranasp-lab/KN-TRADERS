@@ -192,6 +192,7 @@ export default function RatesPage() {
                           </span>
                         </div>
                       </div>
+                      {rate.lastUpdated && <p className="text-xs text-muted-foreground mt-3">Updated <time dateTime={rate.lastUpdated}>{new Date(rate.lastUpdated).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</time></p>}
                       <QuantityInput rate={rate} />
                       <Button variant="outline" className="mt-3 min-h-11 w-full h-auto py-2 whitespace-normal" onClick={() => openQuote(rate)} lang={language}>{t.sell}</Button>
                     </CardContent>

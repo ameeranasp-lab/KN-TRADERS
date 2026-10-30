@@ -65,3 +65,17 @@ describe('quote cart journey',()=>{
    expect(screen.getByText(/Nationwide enquiries accepted/)).toHaveTextContent('team confirms pickup availability');
  });
 });
+
+it('can request human assessment without a published material price or a made-up calculation',()=>{
+ setup();
+ fireEvent.click(screen.getByRole('button',{name:'Sell Now'}));
+ const dialog=screen.getByRole('dialog');
+ fireEvent.click(within(dialog).getByRole('button',{name:'Remove Copper'}));
+ fireEvent.change(within(dialog).getByLabelText('Pickup location'),{target:{value:'Pattambi yard'}});
+ fireEvent.change(within(dialog).getByLabelText('Optional details'),{target:{value:'Please assess a mixed machinery lot.'}});
+ fireEvent.click(within(dialog).getByRole('button',{name:'Review quote'}));
+ const link=within(dialog).getByRole('link',{name:'Continue in WhatsApp'});
+ expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain('Please assess a mixed machinery lot.');
+ expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain('Quote required');
+ expect(within(dialog).queryByRole('link',{name:'Use the full Sell Scrap form'})).toBeNull();
+});

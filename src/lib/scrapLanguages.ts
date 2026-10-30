@@ -1,5 +1,10 @@
 export type ScrapLanguage = 'en' | 'hi' | 'ml';
 const en = {
+  sortRecent: "Recently updated",
+  priceAvailability: "Price availability",
+  allPrices: "All materials",
+  publishedPrice: "Published indicative price",
+  resetFilters: "Reset filters",
   quoteRequired: "Quote required",
   pricedOnly: "The total includes priced items only. Other selected materials need a confirmed quote.",
   cart: "Your quote cart",
@@ -42,6 +47,11 @@ const en = {
 };
 export type CopyKey = keyof typeof en;
 const hi: typeof en = {
+  sortRecent: "हाल में अपडेट किया गया",
+  priceAvailability: "भाव उपलब्धता",
+  allPrices: "सभी सामग्री",
+  publishedPrice: "प्रकाशित अनुमानित भाव",
+  resetFilters: "फ़िल्टर रीसेट करें",
   quoteRequired: "भाव की पुष्टि आवश्यक है",
   pricedOnly: "कुल में केवल प्रकाशित भाव वाली सामग्री शामिल है। अन्य चुनी गई सामग्री का भाव टीम तय करेगी।",
   cart: "आपकी भाव सूची",
@@ -77,6 +87,11 @@ const hi: typeof en = {
   pinTitle: 'पिकअप पूछताछ', pin: 'भारतीय पिन कोड', pinCheck: 'पूछताछ विकल्प देखें', pinError: '1–9 से शुरू होने वाला छह अंकों का भारतीय पिन दर्ज करें।', pinResult: 'भारत भर से पूछताछ स्वीकार है। हमारी पट्टांबी टीम पिकअप की उपलब्धता और माल ढुलाई व्यवस्था की पुष्टि करेगी।', pinEnquiry: 'पिन के साथ पूछें', scope: 'कबाड़ टूल की भाषा', preview: 'चुनी गई फोटो का पूर्वावलोकन', close: 'बंद करें',
 };
 const ml: typeof en = {
+  sortRecent: "അടുത്തിടെ പുതുക്കിയത്",
+  priceAvailability: "നിരക്കിന്റെ ലഭ്യത",
+  allPrices: "എല്ലാ ഇനങ്ങളും",
+  publishedPrice: "പ്രസിദ്ധീകരിച്ച ഏകദേശ നിരക്ക്",
+  resetFilters: "ഫിൽട്ടറുകൾ നീക്കുക",
   quoteRequired: "നിരക്ക് സ്ഥിരീകരിക്കണം",
   pricedOnly: "പ്രസിദ്ധീകരിച്ച നിരക്കുള്ള ഇനങ്ങൾ മാത്രമാണ് മൊത്തത്തിൽ ഉൾപ്പെടുന്നത്. മറ്റ് ഇനങ്ങളുടെ നിരക്ക് ടീം സ്ഥിരീകരിക്കും.",
   cart: "നിങ്ങളുടെ വില അന്വേഷണ പട്ടിക",

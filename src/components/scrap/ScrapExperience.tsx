@@ -158,7 +158,7 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
     const next: Record<string, string> = {};
     if (location.trim().length < 2 || location.trim().length > 300) next.location = t.locationError;
     if (details.length > 2000) next.details = t.detailsError;
-    if (!lines.length) next.quantity = t.cartEmpty;
+    if (!lines.length && details.trim().length < 5) next.quantity = t.noSelection;
     else if (invalid) next.quantity = t.quantityError;
     if (errors.photo) next.photo = errors.photo;
     setErrors(next);
@@ -176,7 +176,7 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
       {file && <p className="text-xs text-muted-foreground">{t.photoHelp}</p>}
       <p className="text-xs text-muted-foreground">{t.noCheckoutCharge}</p>
       <p className="text-xs text-muted-foreground">{t.notBooking}</p>
-      {!invalid && lines.length > 0 && <Button asChild className="w-full min-h-11 h-auto py-3 whitespace-normal"><a href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer"><MessageCircle />{t.handoff}</a></Button>}
+      {!invalid && (lines.length > 0 || details.trim().length >= 5) && <Button asChild className="w-full min-h-11 h-auto py-3 whitespace-normal"><a href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer"><MessageCircle />{t.handoff}</a></Button>}
       {!invalid && lines.length > 0 && <Button asChild variant="outline" className="w-full min-h-11 h-auto py-3 whitespace-normal"><Link to="/booking" state={bookingState} onClick={onClose}>{t.fullBooking}</Link></Button>}
       <Button type="button" variant="ghost" className="w-full min-h-11 h-auto whitespace-normal" onClick={() => setReview(false)}>{t.back}</Button>
     </div> : <form onSubmit={submit} noValidate className="space-y-4">

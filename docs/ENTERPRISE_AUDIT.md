@@ -19,6 +19,7 @@ React 18/Vite, Tailwind/shadcn, Framer Motion, Supabase and Firebase. Shared log
 | Critical | Legacy public scrap booking inserts remain a direct browser path. | Document release blocker; controlled server validation/abuse protection requires a staged backend rollout, not silently weaker policies. |
 | High | Logistics and property are still noindex preview routes with thin initial HTML. | Distinct shared visible/static service content, accurate schema, controlled public registry and generated-HTML checks. |
 | High | No CI gate covers the full current test suite, TypeScript, corporate accessibility and SEO together. | Extend the existing PR workflow with repeatable isolated validation and artifacts. |
+| High | Photo analysis invents a fallback rate of ₹25 and applies guessed weight, including mixed pricing units. | Remove model-derived valuation; retain explicit preliminary visual suggestions and customer-entered quantities. |
 | High | AI chat prompt promises free pickup and distance charges not approved by the business. | Replace with assessment/confirmation rules; avoid treating inactive rates as official live prices. |
 | High | Booking item persistence loses material name and unit; individual items and dates are insufficiently validated. | Preserve units/materials and reject invalid item/date combinations with regression tests. |
 | Medium | Name validation rejects Malayalam/Hindi; PIN validation permits a leading zero. | Unicode-aware names and valid Indian PIN format. |

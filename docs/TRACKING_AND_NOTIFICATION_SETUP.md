@@ -36,3 +36,9 @@ The existing new-booking email trigger must be inspected: repository migration h
 6. Review sender, retention and operational response settings before enabling frontend/server flags.
 
 Rollback: disable the tracking feature flags and restore the prior tested frontend if needed. Do not restore false delivery behavior. Keep private records and existing policies intact. Do not drop tables or expose service keys to the browser.
+
+## Existing AI features
+
+No AI provider was called during implementation or tests. Existing chat/photo features still require their configured server-side gateway credentials; no new Lovable editing request was made. The chat prompt now distinguishes indicative prices from final quotations and rejects invented transport charges. Photo upload no longer automatically requests paid model analysis. Optional analysis is explicitly disclosed, does not supply a weight/grade/value and ignores model-supplied numerical valuations. Suggested materials require customer-entered quantity and human review.
+
+Real model behavior, multilingual quality, production usage limits and provider privacy/retention settings remain unverified. Do not describe mock-based policy tests as proof that every model response is correct.

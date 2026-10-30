@@ -13,3 +13,12 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// JSDOM has no layout observer; browser tests verify the actual rendered sizing.
+if (!globalThis.ResizeObserver) {
+ globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+ } as unknown as typeof ResizeObserver;
+}

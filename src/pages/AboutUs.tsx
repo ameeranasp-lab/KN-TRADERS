@@ -44,22 +44,22 @@ const AboutUs = () => {
     {
       icon: Recycle,
       title: "Metal Scrap Handling",
-      description: "Specializing in ferrous and non-ferrous metals including Aluminium, Copper, Brass, Steel, and Iron. We process and recycle metals responsibly to minimize environmental impact."
+      description: "Discuss aluminium, copper, brass, steel and iron lots with our team. Share the grade where known, condition, approximate quantity and any mixed materials."
     },
     {
       icon: Building2,
       title: "MS Scrap & Industrial Materials",
-      description: "We handle Mild Steel (MS) scrap, industrial cables, machinery scrap, and heavy industrial materials. Our equipment and expertise allow us to manage large-scale industrial scrap collection."
+      description: "For factory and industrial lots, send an inventory, location and site-access details. The team reviews the material, scope, handling and transport requirements before agreeing to proceed."
     },
     {
       icon: Shield,
       title: "Electronic Scrap (E-Waste)",
-      description: "Safe and responsible handling of electronic waste including mobile phones, laptops, computer components, PCB boards, televisions, and cables. We follow proper e-waste recycling protocols."
+      description: "Electrical and electronic equipment needs individual review. Disclose batteries, fluids, condition and other relevant contents. Regulated materials require specific approval and appropriate handling arrangements."
     },
     {
       icon: Users,
       title: "Old Machinery & Transformers",
-      description: "We purchase and dismantle old machinery, transformers, motors, radiators, and heavy equipment. Our team has the expertise to handle complex industrial equipment safely."
+      description: "For installed or heavy assets, share the equipment description, condition, dimensions, photographs and access restrictions. Decommissioning, loading and other responsibilities must be agreed separately."
     }
   ];
 
@@ -92,7 +92,7 @@ const AboutUs = () => {
       step: 5,
       icon: Truck,
       title: "Doorstep Collection",
-      description: "Our trained collection team arrives at your doorstep with proper equipment. We handle all the heavy lifting and loading of scrap materials."
+      description: "Confirm who provides loading, lifting equipment, safe access and transport before a collection is arranged. A website enquiry alone does not provide those services."
     },
     {
       step: 6,
@@ -110,7 +110,7 @@ const AboutUs = () => {
       step: 8,
       icon: ThumbsUp,
       title: "Service Completion",
-      description: "Once payment is done, you receive a digital receipt. We ensure your premises are left clean after collection. Your satisfaction is our priority."
+      description: "Agree how the transaction, weighing and payment will be recorded. Retain the confirmed quotation and any records issued for your transaction."
     }
   ];
 
@@ -123,7 +123,7 @@ const AboutUs = () => {
     {
       icon: Scale,
       title: "Fair Pricing",
-      description: "We offer competitive market rates for all scrap materials. Our pricing is updated regularly to reflect current market conditions, ensuring you always get fair value."
+      description: "Published figures are indicative. Ask the team to confirm the applicable grade, quantity, market conditions and commercial terms for your material before proceeding."
     },
     {
       icon: Heart,
@@ -138,12 +138,12 @@ const AboutUs = () => {
     {
       icon: Shield,
       title: "Safety First",
-      description: "We prioritize safety in all our operations. Our team is trained in proper handling procedures, especially for electronic and industrial scrap materials."
+      description: "Describe site conditions, access restrictions and any special handling concerns in advance. The team will review the requirement before agreeing to any collection or handling arrangement."
     },
     {
       icon: Leaf,
       title: "Environmental Responsibility",
-      description: "We are committed to responsible recycling practices. Every piece of scrap we collect is processed in an environmentally friendly manner, contributing to a greener planet."
+      description: "Provide accurate material information and discuss safe handling before proceeding. Confirm the appropriate arrangements for the specific lot rather than assuming every item is accepted."
     }
   ];
 
@@ -206,7 +206,7 @@ const AboutUs = () => {
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
-                At KN TRADERS, we believe that responsible recycling is not just a business—it's our contribution to environmental sustainability. Every piece of scrap we collect is processed through proper channels, reducing waste and promoting a circular economy.
+                Separating materials and sharing accurate details helps the assessment process. Ask our team about the handling arrangements for your specific lot, especially where special permissions or treatment may be required.
               </p>
             </div>
           </div>
@@ -255,7 +255,7 @@ const AboutUs = () => {
       <section className="py-12 md:py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-4">Materials We Handle</h2>
+            <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-4">Materials for Assessment</h2>
             <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
           </div>
           

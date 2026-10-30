@@ -9,16 +9,16 @@ import { toast } from '@/hooks/use-toast';
 export interface AnalyzedItem {
   category: string;
   material: string;
-  estimatedWeight: number;
+  estimatedWeight: number | null;
   confidence: 'high' | 'medium' | 'low';
   description: string;
-  ratePerKg: number;
-  estimatedPrice: number;
+  ratePerKg: number | null;
+  estimatedPrice: number | null;
 }
 
 export interface PhotoAnalysis {
   items: AnalyzedItem[];
-  totalEstimate: number;
+  totalEstimate: number | null;
   overallDescription: string;
   tips: string;
   analyzedAt: string;
@@ -84,7 +84,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
 
       toast({
         title: 'AI Analysis Complete',
-        description: `Found ${data.items?.length || 0} scrap items with estimated value of ₹${data.totalEstimate || 0}`,
+        description: `${data.items?.length || 0} possible material suggestion(s). Confirm the material and enter your own quantity; human review is required.`,
       });
     } catch (error) {
       console.error('Error analyzing photo:', error);
@@ -115,7 +115,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         
-        if (!file.type.startsWith('image/')) {
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
           toast({
             title: 'Invalid File',
             description: `${file.name} is not an image`,
@@ -167,13 +167,10 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         onPhotosChange(newPhotos);
         toast({
           title: 'Photos Uploaded',
-          description: `Successfully uploaded ${data.urls.length} photo(s). Analyzing...`,
+          description: `${data.urls.length} photo(s) uploaded. Optional preliminary assistance is available below.`,
         });
 
-        // Analyze each new photo with AI
-        for (const url of data.urls) {
-          analyzePhoto(url);
-        }
+        // Uploading alone does not send the photo to an AI provider.
       }
 
       if (data.errors && data.errors.length > 0) {
@@ -219,17 +216,15 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
     }
   };
 
-  const totalAIEstimate = Object.values(photoData).reduce((sum, pd) => {
-    return sum + (pd.analysis?.totalEstimate || 0);
-  }, 0);
+
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium flex items-center gap-2">
+        <h3 className="text-sm font-medium flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary" />
-          AI-Powered Scrap Analysis {photos.length > 0 && `(${photos.length}/${maxPhotos})`}
-        </label>
+          Material photos & optional assistance {photos.length > 0 && `(${photos.length}/${maxPhotos})`}
+        </h3>
         {photos.length < maxPhotos && (
           <Button
             type="button"
@@ -247,35 +242,16 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
       <input
         id="photo-upload"
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         multiple
         className="hidden"
         onChange={handleFileSelect}
         disabled={uploading}
       />
 
+      <p className="text-xs text-muted-foreground">Uploading alone does not run AI analysis. Choosing optional assistance sends the selected photo to our configured AI provider for preliminary suggestions. Human review and your own quantity are required.</p>
       {photos.length > 0 && (
         <div className="space-y-4">
-          {/* AI Estimate Summary */}
-          {totalAIEstimate > 0 && (
-            <Card className="bg-primary/5 border-primary/20">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-primary" />
-                    <span className="font-medium">AI Estimated Total</span>
-                  </div>
-                  <Badge variant="default" className="text-lg px-4 py-1">
-                    ₹{totalAIEstimate.toLocaleString()}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  *Estimates based on AI image analysis. Actual values may vary upon inspection.
-                </p>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Photo Grid with Analysis */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {photos.map((url, index) => {
@@ -294,6 +270,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                         variant="destructive"
                         size="icon"
                         className="absolute top-2 right-2 w-7 h-7"
+                        aria-label={`Remove photo ${index + 1}`}
                         onClick={() => removePhoto(index)}
                       >
                         <X className="w-4 h-4" />
@@ -316,7 +293,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-sm text-green-600">
                             <CheckCircle2 className="w-4 h-4" />
-                            <span className="font-medium">Analysis Complete</span>
+                            <span className="font-medium">Preliminary suggestions</span>
                           </div>
                           {data.analysis.items.length > 0 && onAddItemsToBooking && !data.itemsAdded && (
                             <Button
@@ -324,19 +301,19 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                               variant="default"
                               size="sm"
                               onClick={() => {
-                                onAddItemsToBooking(data.analysis!.items);
+                                onAddItemsToBooking(data.analysis!.items.map(item=>({...item,estimatedWeight:null,estimatedPrice:null,ratePerKg:null})));
                                 setPhotoData(prev => ({
                                   ...prev,
                                   [url]: { ...prev[url], itemsAdded: true }
                                 }));
                                 toast({
                                   title: 'Items Added',
-                                  description: `Added ${data.analysis!.items.length} item(s) to your booking`,
+                                  description: 'Suggested materials added for review. Enter a measured or customer-estimated quantity before requesting a quote.',
                                 });
                               }}
                             >
                               <Plus className="w-3 h-3 mr-1" />
-                              Add to Booking
+                              Review suggested materials
                             </Button>
                           )}
                           {data.itemsAdded && (
@@ -361,14 +338,11 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                                   {item.description}
                                 </div>
                                 <div className="flex justify-between mt-1 text-xs">
-                                  <span>~{item.estimatedWeight} kg @ ₹{item.ratePerKg}/kg</span>
-                                  <span className="font-semibold text-primary">₹{item.estimatedPrice}</span>
+                                  <span>Possible material only · quantity, grade and price need confirmation.</span>
                                 </div>
                               </div>
                             ))}
-                            <div className="text-right font-semibold text-primary">
-                              Photo Total: ₹{data.analysis.totalEstimate}
-                            </div>
+
                           </div>
                         ) : (
                           <p className="text-sm text-muted-foreground">{data.analysis.overallDescription}</p>
@@ -429,10 +403,10 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
               <Sparkles className="w-5 h-5 text-primary absolute -top-1 -right-1" />
             </div>
             <p className="text-sm font-medium text-center mb-1">
-              Upload photos for AI price estimation
+              Share photos to help assess your materials
             </p>
             <p className="text-xs text-muted-foreground text-center mb-4">
-              Our AI will analyze your scrap and estimate its value
+              Optional AI assistance suggests possible materials. It cannot confirm grade, purity, weight, value or acceptance.
             </p>
             <Button
               type="button"
@@ -444,7 +418,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
               {uploading ? 'Uploading...' : 'Choose Photos'}
             </Button>
             <p className="text-xs text-muted-foreground text-center mt-3">
-              Supported: JPG, PNG (Max 5MB each, up to {maxPhotos} photos)
+              Supported: JPG, PNG, WebP (Max 5MB each, up to {maxPhotos} photos)
             </p>
           </CardContent>
         </Card>

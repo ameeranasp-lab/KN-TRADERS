@@ -76,7 +76,7 @@ export default function TermsAcceptance({ accepted, onAcceptChange, error }: Ter
                       <h3 className="font-semibold text-base mb-2">3. Pricing and Payment</h3>
                       <ul className="list-disc pl-5 text-muted-foreground space-y-1 leading-relaxed">
                         <li>Prices shown are estimates and may vary based on actual weight and quality</li>
-                        <li>Final payment is made at the time of pickup after weighing</li>
+                        <li>Confirm the payment method, timing and final buying price with our team before proceeding</li>
                         <li>Transport charges depend on the location and collection requirements and must be agreed before pickup</li>
                         <li>We reserve the right to refuse materials that don't meet our quality standards</li>
                       </ul>
@@ -96,9 +96,7 @@ export default function TermsAcceptance({ accepted, onAcceptChange, error }: Ter
                       <h3 className="font-semibold text-base mb-2">5. Privacy and Data Protection</h3>
                       <p className="text-muted-foreground leading-relaxed">
                         We collect and store your personal information (name, phone, email, address) 
-                        solely for providing our services. Your data is protected and will not be 
-                        shared with third parties except as required by law. We use OTP verification 
-                        to protect access to your order history.
+                        to assess and respond to your enquiry. Website hosting, private storage, verification and communication providers may process the information needed for that purpose. Optional photo assistance sends the selected image to an AI provider only when you request analysis. Do not include unnecessary identity or bank documents. Contact us about correction or deletion; enquiry history requires verification when online tracking is available.
                       </p>
                     </section>
 
@@ -138,7 +136,7 @@ export default function TermsAcceptance({ accepted, onAcceptChange, error }: Ter
                     </section>
 
                     <p className="text-xs text-muted-foreground pt-4 border-t">
-                      Last updated: January 2026
+                      Content updated: 30 October 2026. Confirm transaction-specific terms with the team.
                     </p>
                   </div>
                 </ScrollArea>
