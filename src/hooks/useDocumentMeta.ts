@@ -42,7 +42,7 @@ export function useDocumentMeta({ title, description, canonicalUrl, ogImage = DE
     setMeta('name', 'twitter:image', ogImage);
     setMeta('name', 'twitter:card', 'summary_large_image');
     document.head.querySelectorAll('link[rel="canonical"], link[hreflang]').forEach(node => node.remove());
-    if (canonicalUrl && !noindex) {
+    if (canonicalUrl) {
       const link = document.createElement('link');
       link.rel = 'canonical'; link.href = canonicalUrl; document.head.appendChild(link);
     }

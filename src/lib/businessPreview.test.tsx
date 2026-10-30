@@ -12,7 +12,7 @@ afterEach(() => { cleanup(); document.head.innerHTML = ''; });
 describe('business expansion isolation', () => {
   it('keeps Scrap Trading primary and preserves its homepage destination', () => {
     expect(businessServices.map(s => s.name)).toEqual(['Scrap Trading', 'Logistics', 'Real Estate']);
-    expect(businessServices[0]).toMatchObject({ primary: true, path: '/' });
+    expect(businessServices[0]).toMatchObject({ primary: true, path: '/scrap-trading' });
   });
   it.each(businessPaths)('excludes %s from the production sitemap registry and generated indexing', path => {
     expect(publicPaths).not.toContain(path);

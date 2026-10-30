@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { businessPreviewPages, isBusinessPath } from '../lib/businessPreview';
 import { blogArticles } from '../data/blogArticles';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { getPageSeo, normalizePath, canonicalFor, schemaFor, safeJson } from '../lib/seo';
@@ -8,11 +9,12 @@ export default function RouteSeo() {
   const { pathname } = useLocation();
   const path = normalizePath(pathname);
   const page = getPageSeo(path);
+  const preview = isBusinessPath(path) ? businessPreviewPages[path] : undefined;
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   useDocumentMeta({
-    title: page?.title ?? 'KN TRADERS',
-    description: page?.description ?? 'KN TRADERS customer and account services.',
-    canonicalUrl: page ? canonicalFor(path) : undefined,
+    title: page?.title ?? preview?.title ?? 'KN TRADERS',
+    description: page?.description ?? preview?.description ?? 'KN TRADERS customer and account services.',
+    canonicalUrl: page || preview ? canonicalFor(path) : undefined,
     noindex: !page,
     ogType: article ? 'article' : 'website',
     author: article?.author,

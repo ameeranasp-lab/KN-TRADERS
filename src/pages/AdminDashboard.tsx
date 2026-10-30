@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { LogOut, ArrowLeft, ClipboardList, IndianRupee, SlidersHorizontal, Sparkles } from 'lucide-react';
+import BusinessEnquiries from '@/components/admin/BusinessEnquiries';
 import DashboardStats from '@/components/admin/DashboardStats';
 import BookingsTable from '@/components/admin/BookingsTable';
 import RateManager from '@/components/admin/RateManager';
@@ -188,12 +189,14 @@ export default function AdminDashboard() {
 
         <NotificationSettings />
         <Tabs defaultValue="bookings" className="space-y-4">
-          <TabsList className="grid h-auto w-full grid-cols-4 gap-1 p-1">
-            <TabsTrigger value="bookings" className="min-h-11 px-1"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Bookings</span></TabsTrigger>
-            <TabsTrigger value="rates" className="min-h-11 px-1"><IndianRupee className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Rates</span></TabsTrigger>
-            <TabsTrigger value="controls" className="min-h-11 px-1"><SlidersHorizontal className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Controls</span></TabsTrigger>
-            <TabsTrigger value="festivals" className="min-h-11 px-1"><Sparkles className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Festivals</span></TabsTrigger>
+          <TabsList className="grid h-auto w-full grid-cols-5 gap-1 p-1">
+            <TabsTrigger aria-label="Bookings" value="bookings" className="min-h-11 px-1"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Bookings</span></TabsTrigger>
+            <TabsTrigger value="enquiries" className="min-h-11 px-1" aria-label="Business enquiries"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Enquiries</span></TabsTrigger>
+            <TabsTrigger aria-label="Rates" value="rates" className="min-h-11 px-1"><IndianRupee className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Rates</span></TabsTrigger>
+            <TabsTrigger aria-label="Controls" value="controls" className="min-h-11 px-1"><SlidersHorizontal className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Controls</span></TabsTrigger>
+            <TabsTrigger aria-label="Festivals" value="festivals" className="min-h-11 px-1"><Sparkles className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Festivals</span></TabsTrigger>
           </TabsList>
+          <TabsContent value="enquiries"><BusinessEnquiries /></TabsContent>
           <TabsContent value="bookings">
             <Card><CardHeader className="p-4 sm:p-6"><CardTitle>Pickup requests</CardTitle></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><BookingsTable bookings={bookings} onUpdate={fetchBookings} /></CardContent></Card>
           </TabsContent>

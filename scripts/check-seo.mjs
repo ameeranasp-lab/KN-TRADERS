@@ -4,8 +4,9 @@ import { JSDOM } from 'jsdom';
 const base = 'https://kntraders.com';
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-assert.equal(urls.length, 14);
+assert.equal(urls.length, 15);
 assert.ok(urls.includes(`${base}/bulk-industrial-scrap`));
+assert.ok(urls.includes(`${base}/scrap-trading`));
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
 for (const slug of ['iron-steel-scrap-price-per-kg-india', 'brass-scrap-price-per-kg-india']) {
   assert.ok(urls.includes(`${base}/blog/${slug}`));
@@ -26,7 +27,7 @@ for (const url of urls) {
   for (const script of doc.querySelectorAll('script[src]')) await access(`dist${script.getAttribute('src')}`);
   for (const link of doc.querySelectorAll('a[href^="/"]')) {
     const target = new URL(link.getAttribute('href'), base);
-    assert.ok(urls.includes(`${base}${target.pathname}`), `${path}: unknown internal link ${target.pathname}`);
+    assert.ok(urls.includes(`${base}${target.pathname}`) || ['/services','/logistics','/real-estate'].includes(target.pathname), `${path}: unknown internal link ${target.pathname}`);
   }
   titles.add(doc.title);
 }

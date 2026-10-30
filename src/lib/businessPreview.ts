@@ -9,7 +9,7 @@ export function isBusinessPath(path: string): path is BusinessPath {
   return Object.prototype.hasOwnProperty.call(businessPreviewPages, path.replace(/\/+$/, ''));
 }
 export const businessServices = [
-  { name: 'Scrap Trading', path: '/', description: 'Metal and industrial scrap enquiries, buying rates and material assessment.', primary: true },
+  { name: 'Scrap Trading', path: '/scrap-trading', description: 'Metal and industrial scrap enquiries, buying rates and material assessment.', primary: true },
   { name: 'Logistics', path: '/logistics', description: 'Discuss your transport requirement and the arrangements with our team.', primary: false },
   { name: 'Real Estate', path: '/real-estate', description: 'Start a conversation about your property requirements.', primary: false },
 ] as const;
