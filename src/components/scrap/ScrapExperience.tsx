@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useScrapRates, type ScrapRate } from '@/hooks/useScrapRates';
 import { scrapCopy, materialTranslation, type ScrapLanguage } from '@/lib/scrapLanguages';
-import { canEstimate, isPiece, parseQuantity, photoError, selectionTotal, validPin, whatsappUrl } from '@/lib/scrapUx';
+import { canEstimate, lineEstimate, isPiece, parseQuantity, photoError, selectionTotal, validPin, whatsappUrl } from '@/lib/scrapUx';
 import { useFeature } from '@/hooks/useSiteSettings';
 import { cartLines, readQuoteCart } from '@/lib/scrapCatalog';
 import { ClipboardList, Scale, Handshake, RotateCcw, MessageCircle, X } from 'lucide-react';
@@ -66,7 +66,7 @@ export function QuantityInput({ rate }: { rate: ScrapRate }) {
   return <div lang={language} className="space-y-1 mt-3">
     <label htmlFor={id} className="text-xs text-muted-foreground">{t.quantity} (<span lang="en">{rate.unit}</span>)</label>
     <Input id={id} aria-label={`${t.quantity} ${rate.material} (${rate.unit})`} className="h-11 min-w-0" inputMode={isPiece(rate.unit) ? 'numeric' : 'decimal'} value={raw} onChange={e => setQuantity(rate.id, e.target.value)} disabled={!canEstimate(rate.rate)} data-material-id={rate.id} placeholder="0" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} />
-    <p className="text-xs text-muted-foreground">{t.lineEstimate}: <output data-line-estimate={rate.id}>{!invalid && canEstimate(rate.rate) && Number(raw) > 0 ? (Number(raw) * rate.rate).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : '—'}</output></p>
+    <p className="text-xs text-muted-foreground">{t.lineEstimate}: <output data-line-estimate={rate.id}>{!invalid && canEstimate(rate.rate) && Number(raw) > 0 ? lineEstimate(rate.rate, Number(raw)).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : '—'}</output></p>
     {invalid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive leading-relaxed">{t.quantityError}</p>}
     {!canEstimate(rate.rate) && <p className="text-xs text-muted-foreground">{t.unavailable}</p>}
   </div>;
@@ -136,7 +136,11 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
     const url = URL.createObjectURL(file); setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  const selected = rates.filter(r => (quantities[r.id] ?? '').trim() !== '' && quantities[r.id] !== '0' || r.id === chosen);
+  const selected = rates.filter(r => {
+    const raw = quantities[r.id] ?? '';
+    const amount = parseQuantity(raw, r.unit);
+    return (amount !== null && amount > 0) || (amount === null && raw.trim() !== '') || r.id === chosen;
+  });
   const lines = cartLines(rates, quantities);
   const invalid = selected.some(r => parseQuantity(quantities[r.id] ?? '', r.unit) === null || !canEstimate(r.rate) || (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) <= 0);
   const money = (value: number) => value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });

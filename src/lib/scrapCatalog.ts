@@ -1,5 +1,5 @@
 import type { ScrapRate } from '@/data/scrapRates';
-import { categoriesFor, normalizeCategory, parseQuantity, canEstimate } from './scrapUx';
+import { categoriesFor, normalizeCategory, parseQuantity, canEstimate, lineEstimate } from './scrapUx';
 export type SortOrder = 'category' | 'name' | 'low' | 'high';
 export interface CatalogFilter { search: string; category: string; unit: string; sort: SortOrder }
 export function filterCatalog(rates: ScrapRate[], filter: CatalogFilter, translate: (name: string) => string = () => '') {
@@ -31,5 +31,5 @@ export function readQuoteCart(raw: string | null): Record<string,string> {
 }
 export function cartLines(rates: ScrapRate[], quantities: Record<string,string>) {
   return rates.filter(r => canEstimate(r.rate) && (parseQuantity(quantities[r.id] ?? '',r.unit) ?? 0) > 0)
-    .map(r => ({ ...r, quantity: quantities[r.id], estimatedValue: r.rate * Number(quantities[r.id]) }));
+    .map(r => ({ ...r, quantity: quantities[r.id], estimatedValue: lineEstimate(r.rate, Number(quantities[r.id])) }));
 }

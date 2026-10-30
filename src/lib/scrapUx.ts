@@ -27,10 +27,14 @@ export function parseQuantity(raw: string, unit: string): number | null {
   return value;
 }
 export const canEstimate = (rate: number) => Number.isFinite(rate) && rate > 0;
+export function lineEstimate(rate: number, quantity: number) {
+  const value = rate * quantity;
+  return canEstimate(rate) && quantity > 0 && Number.isFinite(value) ? Math.round((value + Number.EPSILON) * 100) / 100 : 0;
+}
 export function selectionTotal(rates: ScrapRate[], quantities: Record<string, string>) {
   return rates.reduce((sum, r) => {
     const q = parseQuantity(quantities[r.id] ?? '', r.unit);
-    return sum + (q !== null && canEstimate(r.rate) ? q * r.rate : 0);
+    return sum + (q !== null && canEstimate(r.rate) ? lineEstimate(r.rate, q) : 0);
   }, 0);
 }
 export const validPin = (value: string) => /^[1-9]\d{5}$/.test(value);

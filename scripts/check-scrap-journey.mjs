@@ -63,7 +63,7 @@ try {
     await page.getByRole('group',{name:'Material categories'}).getByRole('button',{name:'Metal',exact:true}).click();
     assert.equal(await page.locator('[data-material-id="copper"]').inputValue(),'50');
 
-    const nav=await page.getByRole('navigation',{name:'Mobile navigation'}).boundingBox();
+    const nav=width<768 ? await page.getByRole('navigation',{name:'Mobile navigation'}).boundingBox() : null;
     const whatsapp=await page.getByRole('link',{name:'Contact us on WhatsApp'}).boundingBox();
     const dock=await page.getByRole('region',{name:'Your quote cart'}).boundingBox();
     if(width<768){
