@@ -1,0 +1,25 @@
+name: Scrap UX checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'package*.json'
+      - '.github/workflows/scrap-ux-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: local-validation-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx vitest run src/lib/scrapUx.test.ts src/hooks/useRateHistory.test.tsx
+      - run: npm run build
