@@ -36,9 +36,9 @@ export default function RateHistoryChart({ availableMaterials }: { availableMate
         </div>
         <p className="text-xs text-muted-foreground">Actual recorded observations · INR/{displayed.unit}{isTruncated ? ' · Latest available observations (history limit reached)' : ''}</p>
         <div className="h-64 md:h-80 w-full min-w-0" role="img" aria-label={`${displayed.material} recorded rates over ${effectiveDays} days, ${displayed.data.length} observations`}>
-          <ResponsiveContainer width="100%" height="100%"><LineChart data={displayed.data} margin={{ top: 10, right: 15, left: 0, bottom: 5 }}>
+          <ResponsiveContainer width="100%" height="100%"><LineChart data={displayed.data.map(p => ({ ...p, time: Date.parse(p.recorded_at) }))} margin={{ top: 10, right: 15, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="recorded_at" tickFormatter={v => new Date(v).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })} tick={{ fontSize: 10 }} interval="preserveStartEnd" />
+            <XAxis dataKey="time" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={v => new Date(v).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })} tick={{ fontSize: 10 }} interval="preserveStartEnd" />
             <YAxis width={55} tick={{ fontSize: 10 }} tickFormatter={v => `₹${v}`} domain={['auto', 'auto']} />
             <Tooltip labelFormatter={v => new Date(v).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'} formatter={v => [`₹${v}/${displayed.unit}`, displayed.material]} />
             <Line type="linear" dataKey="rate" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 2 }} isAnimationActive={false} />

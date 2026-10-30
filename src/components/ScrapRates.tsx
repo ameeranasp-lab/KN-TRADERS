@@ -1,6 +1,6 @@
 import { categoriesFor, normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
-import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, useScrapExperience } from "@/components/scrap/ScrapExperience";
+import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -81,7 +81,7 @@ export default function ScrapRates() {
             <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Today's Scrap Rates</h2>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground mb-2 px-4">
-            Fixed, transparent prices — same on every screen
+            Indicative buying rates — confirm your final quote with our team
           </p>
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-4 md:mb-6">
             <Badge variant="secondary" className="text-xs bg-success/10 text-success border border-success/20">
@@ -149,11 +149,11 @@ export default function ScrapRates() {
               >
                 <Card className="shadow-soft hover:shadow-medium transition-shadow group cursor-pointer h-full">
                   <CardHeader className="pb-2 p-3 md:p-6 md:pb-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge variant="secondary" className="text-[10px] md:text-xs px-1.5 md:px-2">
                         {normalizeCategory(item.category)}
                       </Badge>
-                      {trendFor(item) && <Badge variant="outline" className="text-xs">7d {trendFor(item)?.percentage.toFixed(1)}% · ₹{trendFor(item)?.delta.toFixed(2)}/{item.unit}</Badge>}
+                      {trendFor(item) && <WeeklyTrend trend={trendFor(item)} unit={item.unit} />}
                     </div>
                     <CardTitle className="text-sm md:text-lg leading-tight"><MaterialLabel material={item.material} /></CardTitle>
                   </CardHeader>

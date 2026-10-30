@@ -1,6 +1,6 @@
 import { categoriesFor, normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
-import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, useScrapExperience } from "@/components/scrap/ScrapExperience";
+import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -221,7 +221,7 @@ export default function RatesPage() {
                             {normalizeCategory(rate.category)}
                           </Badge>
                         </div>
-                        {trendFor(rate) && <Badge variant="outline">7d {trendFor(rate)?.percentage.toFixed(1)}% · ₹{trendFor(rate)?.delta.toFixed(2)}/{rate.unit}</Badge>}
+                        {trendFor(rate) && <WeeklyTrend trend={trendFor(rate)} unit={rate.unit} />}
                       </div>
                     </CardHeader>
                     <CardContent>

@@ -11,6 +11,7 @@ export function useRateHistory(materialName?: string) {
   const mounted = useRef(false);
   const request = useRef(0);
   const id = useId();
+  const subscription = useRef(0);
   const refetch = useCallback(async () => {
     const version = ++request.current;
     const now = Date.now();
@@ -46,7 +47,9 @@ export function useRateHistory(materialName?: string) {
   // A stable instance topic; refetching or changing a filter never re-subscribes.
   useEffect(() => {
     mounted.current = true;
-    const channel = supabase.channel(`rate-history-changes-${id}`)
+    // StrictMode can start a new effect before async removeChannel finishes.
+    // Each subscription lifetime needs its own topic, including effect replays.
+    const channel = supabase.channel(`rate-history-changes-${id}-${++subscription.current}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'scrap_rate_history' }, () => { void fetchRef.current(); })
       .subscribe();
     return () => { mounted.current = false; request.current++; void supabase.removeChannel(channel); };

@@ -59,7 +59,7 @@ export function EstimateSummary({ rates }: { rates: ScrapRate[] }) {
   const selected = rates.filter(r => (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) > 0);
   const invalid = rates.some(r => parseQuantity(quantities[r.id] ?? '', r.unit) === null);
   if (!selected.length && !invalid) return null;
-  return <div lang={language} className="my-6 border-y border-border bg-background/95 py-5 space-y-3">
+  return <div lang={language} className="sticky bottom-20 md:bottom-4 z-30 my-6 border border-border rounded-lg bg-background/95 backdrop-blur-sm p-4 shadow-lg space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm text-muted-foreground">{t.estimate}</p><output aria-live="polite" className="text-2xl font-bold text-foreground">{invalid ? '—' : selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</output></div>
       <div className="flex flex-wrap gap-2"><Button variant="outline" className="h-11" onClick={reset}><RotateCcw />{t.reset}</Button><Button className="h-11" disabled={invalid} onClick={() => openQuote()}><MessageCircle />{t.quote}</Button></div>
     </div>
@@ -89,7 +89,7 @@ export function PinEnquiry() {
   </div></section>;
 }
 export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onClose: () => void }) {
-  const { t, language, quantities, setQuantity } = useScrapExperience();
+  const { t, language, quantities } = useScrapExperience();
   const { rates } = useScrapRates();
   const [location, setLocation] = useState(''), [details, setDetails] = useState('');
   const [file, setFile] = useState<File | null>(null), [preview, setPreview] = useState('');
@@ -102,7 +102,10 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
     return () => URL.revokeObjectURL(url);
   }, [file]);
   const selected = rates.filter(r => (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) > 0 || r.id === chosen);
-  const message = `${t.quote} — KN TRADERS\n${selected.map(r => `${r.material}: ${parseQuantity(quantities[r.id] ?? '', r.unit) || 'Quantity to confirm'} ${r.unit}`).join('\n')}\n${t.location}: ${location.trim()}\n${t.details}: ${details.trim()}\n${t.estimate}: ${selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}\n${t.disclaimer}${file ? '\n' + t.photoHelp : ''}\n${t.notBooking}`;
+  const total = selectionTotal(selected, quantities);
+  const hasEstimate = selected.some(r => canEstimate(r.rate) && (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) > 0);
+  const estimateText = hasEstimate ? total.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : '—';
+  const message = `${t.quote} — KN TRADERS\n${selected.map(r => `${r.material}: ${parseQuantity(quantities[r.id] ?? '', r.unit) || 'Quantity to confirm'} ${r.unit}`).join('\n')}\n${t.location}: ${location.trim()}\n${t.details}: ${details.trim()}\n${t.estimate}: ${estimateText}\n${t.disclaimer}${file ? '\n' + t.photoHelp : ''}\nPreferred language: ${language === 'ml' ? 'Malayalam' : language === 'hi' ? 'Hindi' : 'English'}\n${t.notBooking}`;
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
@@ -134,10 +137,22 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
       }} /><p id={`${id}-photo-help`} className="text-xs text-muted-foreground leading-relaxed">{t.photoHelp}</p>
       {errors.photo && <p id={`${id}-photo-error`} role="alert" className="text-sm text-destructive">{errors.photo}</p>}
       {preview && <div className="flex items-center gap-3"><img src={preview} alt={t.preview} className="w-24 h-24 object-contain rounded-md border border-border" /><Button type="button" variant="outline" className="min-h-11 whitespace-normal" onClick={() => { setFile(null); const input = document.getElementById(`${id}-photo`); if (input instanceof HTMLInputElement) input.value = ''; }}><X />{t.removePhoto}</Button></div>}</div>
-      <p className="text-sm font-semibold">{t.estimate}: {selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</p>
+      <p className="text-sm font-semibold">{t.estimate}: {estimateText}</p>
       <p className="text-xs text-muted-foreground">{t.notBooking}</p>
       <Button type="submit" className="w-full min-h-11 h-auto py-3 whitespace-normal"><MessageCircle />{t.handoff}</Button>
       <Button asChild variant="link" className="w-full min-h-11 h-auto whitespace-normal"><Link to="/booking" onClick={onClose}>{t.fullBooking}</Link></Button>
     </form>
   </DialogContent></Dialog>;
+}
+
+/** Direction and text convey changes without relying on colour alone. */
+export function WeeklyTrend({ trend, unit }: { trend: { delta: number; percentage: number } | null; unit: string }) {
+  if (!trend) return null;
+  const positive = trend.delta > 0;
+  const negative = trend.delta < 0;
+  const sign = positive ? '+' : negative ? '−' : '';
+  return <span className={`inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border px-2 py-1 text-[10px] md:text-xs ${positive ? 'text-green-700 dark:text-green-400' : negative ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}>
+    <span aria-hidden="true">{positive ? '▲' : negative ? '▼' : '—'}</span>
+    <span>{sign}{Math.abs(trend.percentage).toFixed(1)}% · {sign}₹{Math.abs(trend.delta).toFixed(2)}/{unit} · 7d</span>
+  </span>;
 }
