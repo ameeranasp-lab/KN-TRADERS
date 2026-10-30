@@ -1,95 +1,56 @@
-import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-
-export interface RateHistoryPoint {
-  recorded_at: string;
-  rate: number;
-}
-
-export interface MaterialHistory {
-  material: string;
-  unit: string;
-  data: RateHistoryPoint[];
-}
+import { useState, useEffect, useCallback, useRef, useId } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { DAY, HISTORY_CAP, HISTORY_PAGE, groupHistory, type HistoryPoint, type HistorySeries } from '@/lib/scrapUx';
+export type RateHistoryPoint = HistoryPoint;
+export type MaterialHistory = HistorySeries;
 
 export function useRateHistory(materialName?: string) {
   const [history, setHistory] = useState<MaterialHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchHistory();
-    
-    // Subscribe to realtime updates
-    const channel = supabase
-      .channel('rate-history-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'scrap_rate_history'
-        },
-        () => {
-          // Refetch on new inserts
-          fetchHistory();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [materialName]);
-
-  const fetchHistory = async () => {
+  const [isTruncated, setIsTruncated] = useState(false);
+  const mounted = useRef(false);
+  const request = useRef(0);
+  const id = useId();
+  const refetch = useCallback(async () => {
+    const version = ++request.current;
+    const now = Date.now();
+    if (!mounted.current) return;
     setIsLoading(true);
     try {
-      // Get data from the past 7 days
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-      let query = supabase
-        .from('scrap_rate_history')
-        .select('item_name, rate, unit, recorded_at')
-        .gte('recorded_at', sevenDaysAgo.toISOString())
-        .order('recorded_at', { ascending: true });
-
-      if (materialName) {
-        query = query.eq('item_name', materialName);
+      const rows: Parameters<typeof groupHistory>[0] = [];
+      let truncated = false;
+      for (let offset = 0; offset < HISTORY_CAP; offset += HISTORY_PAGE) {
+        let query = supabase.from('scrap_rate_history').select('item_name, rate, unit, recorded_at')
+          .gte('recorded_at', new Date(now - 30 * DAY).toISOString())
+          .lte('recorded_at', new Date(now).toISOString())
+          .order('recorded_at', { ascending: false }).order('id', { ascending: false })
+          .range(offset, offset + HISTORY_PAGE - 1);
+        if (materialName) query = query.eq('item_name', materialName);
+        const { data, error } = await query;
+        if (!mounted.current || version !== request.current) return;
+        if (error) throw error;
+        rows.push(...(data ?? []));
+        if ((data?.length ?? 0) < HISTORY_PAGE) break;
+        if (offset + HISTORY_PAGE === HISTORY_CAP) truncated = true;
       }
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error('Error fetching rate history:', error);
-        return;
-      }
-
-      // Group by material
-      const grouped: Record<string, MaterialHistory> = {};
-      
-      data?.forEach((record: any) => {
-        const name = record.item_name;
-        if (!grouped[name]) {
-          grouped[name] = {
-            material: name,
-            unit: record.unit,
-            data: []
-          };
-        }
-        grouped[name].data.push({
-          recorded_at: record.recorded_at,
-          rate: Number(record.rate)
-        });
-      });
-
-      setHistory(Object.values(grouped));
-    } catch (err) {
-      console.error('Error in fetchHistory:', err);
+      setHistory(groupHistory(rows, now));
+      setIsTruncated(truncated);
+    } catch {
+      if (mounted.current && version === request.current) { setHistory([]); setIsTruncated(false); }
     } finally {
-      setIsLoading(false);
+      if (mounted.current && version === request.current) setIsLoading(false);
     }
-  };
-
-  return { history, isLoading, refetch: fetchHistory };
+  }, [materialName]);
+  const fetchRef = useRef(refetch);
+  fetchRef.current = refetch;
+  // A stable instance topic; refetching or changing a filter never re-subscribes.
+  useEffect(() => {
+    mounted.current = true;
+    const channel = supabase.channel(`rate-history-changes-${id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'scrap_rate_history' }, () => { void fetchRef.current(); })
+      .subscribe();
+    return () => { mounted.current = false; request.current++; void supabase.removeChannel(channel); };
+  }, [id]);
+  useEffect(() => { void refetch(); return () => { request.current++; }; }, [refetch]);
+  return { history, isLoading, isTruncated, refetch };
 }

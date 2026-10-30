@@ -8,13 +8,16 @@ import {
   mobileViewport 
 } from "@/hooks/useMobileAnimations";
 
+import { useScrapExperience } from "@/components/scrap/ScrapExperience";
+
 export default function QuickNavigation() {
+  const { openQuote, t } = useScrapExperience();
   const navigate = useNavigate();
   
   const handleNavigation = (action: string) => {
     switch (action) {
       case 'booking':
-        navigate('/booking');
+        openQuote();
         break;
       case 'rates':
         navigate('/rates');
@@ -39,7 +42,7 @@ export default function QuickNavigation() {
   const navigationItems = [
     {
       icon: Calendar,
-      title: "Sell Scrap",
+      title: t.sellScrap,
       description: "Sell your scrap for cash",
       variant: "hero" as const,
       action: "booking"

@@ -1,3 +1,6 @@
+import { categoriesFor, normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
+import { useRateHistory } from "@/hooks/useRateHistory";
+import { EstimateSummary, QuantityInput, MaterialLabel, LanguageToggle, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -38,6 +41,9 @@ const scaleIn = {
 };
 
 export default function ScrapRates() {
+  const { openQuote, t, language } = useScrapExperience();
+  const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
+  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const navigate = useNavigate();
@@ -48,42 +54,15 @@ export default function ScrapRates() {
   const cinematic = useFeature("cinematicAnimations");
 
 
-  const handleSellNow = (item: typeof rates[0]) => {
-    navigate("/booking", { 
-      state: { 
-        preselectedItem: {
-          category: item.material,
-          rate: item.rate,
-          unit: item.unit
-        }
-      }
-    });
-  };
-
-  const categories = ["All", ...Array.from(new Set(rates.map(item => item.category)))];
+  const categories = categoriesFor(rates);
 
   const filteredRates = rates.filter(item => {
     const matchesSearch = item.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+    const matchesCategory = selectedCategory === "All" || normalizeCategory(item.category) === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case "up": return <TrendingUp className="w-4 h-4 text-green-500" />;
-      case "down": return <TrendingDown className="w-4 h-4 text-red-500" />;
-      default: return <Minus className="w-4 h-4 text-muted-foreground" />;
-    }
-  };
-
-  const getTrendColor = (trend: string) => {
-    switch (trend) {
-      case "up": return "text-green-600";
-      case "down": return "text-red-500";
-      default: return "text-muted-foreground";
-    }
-  };
 
   if (!showRates) return null;
 
@@ -136,7 +115,7 @@ export default function ScrapRates() {
                     variant={selectedCategory === category ? "default" : "outline"}
                     size="sm"
                     onClick={() => setSelectedCategory(category)}
-                    className="h-10 px-4 whitespace-nowrap"
+                    className="h-11 px-4 whitespace-nowrap"
                   >
                     {category}
                   </Button>
@@ -146,6 +125,9 @@ export default function ScrapRates() {
           </motion.div>
         </motion.div>
 
+        <LanguageToggle />
+        <p lang={language} className="text-xs text-muted-foreground text-center my-4">{t.categories}</p>
+        <EstimateSummary rates={rates} />
         {/* Rates Grid - Mobile optimized */}
         <motion.div 
           className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"
@@ -169,22 +151,17 @@ export default function ScrapRates() {
                   <CardHeader className="pb-2 p-3 md:p-6 md:pb-2">
                     <div className="flex items-center justify-between">
                       <Badge variant="secondary" className="text-[10px] md:text-xs px-1.5 md:px-2">
-                        {item.category}
+                        {normalizeCategory(item.category)}
                       </Badge>
-                      <motion.div
-                        animate={item.trend === "up" ? { y: [0, -3, 0] } : item.trend === "down" ? { y: [0, 3, 0] } : {}}
-                        transition={{ repeat: Infinity, duration: 1.5 }}
-                      >
-                        {getTrendIcon(item.trend)}
-                      </motion.div>
+                      {trendFor(item) && <Badge variant="outline" className="text-xs">7d {trendFor(item)?.percentage.toFixed(1)}% · ₹{trendFor(item)?.delta.toFixed(2)}/{item.unit}</Badge>}
                     </div>
-                    <CardTitle className="text-sm md:text-lg leading-tight">{item.material}</CardTitle>
+                    <CardTitle className="text-sm md:text-lg leading-tight"><MaterialLabel material={item.material} /></CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
                     <div className="flex items-end justify-between mb-1.5 md:mb-2">
                       <div>
                         <motion.div 
-                          className={`text-lg md:text-2xl font-bold ${getTrendColor(item.trend)}`}
+                          className="text-lg md:text-2xl font-bold text-foreground"
                           key={item.rate}
                           initial={{ scale: 1.1, opacity: 0.7 }}
                           animate={{ scale: 1, opacity: 1 }}
@@ -198,14 +175,15 @@ export default function ScrapRates() {
                     <p className="text-[10px] md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2">
                       {item.description}
                     </p>
+                    <QuantityInput rate={item} />
                     <motion.div whileTap={{ scale: 0.95 }}>
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="w-full h-9 md:h-10 text-xs md:text-sm group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                        onClick={() => handleSellNow(item)}
+                        className="w-full min-h-11 h-auto py-2 mt-3 whitespace-normal text-xs md:text-sm group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                        onClick={() => openQuote(item)}
                       >
-                        Sell Now
+                        <span lang={language}>{t.sell}</span>
                       </Button>
                     </motion.div>
                   </CardContent>

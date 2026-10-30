@@ -1,5 +1,11 @@
 # Project showcase
 
+## Approved scrap UX
+- [ ] Correct footer, safe history subscriptions/charts and real weekly trends
+- [ ] Normalize filters, shared quantity calculator and quote dialog
+- [ ] Add process/PIN enquiries and English/Hindi/Malayalam controls
+- [ ] Verify tests and phone/desktop flows without publishing
+
 ## Business expansion preview
 - [x] Add isolated /services, /logistics and /real-estate pages in the existing brand
 - [x] Keep new enquiries call/WhatsApp-only and preview pages noindex, outside the sitemap

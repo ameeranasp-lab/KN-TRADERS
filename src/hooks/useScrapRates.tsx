@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useId } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { FIXED_SCRAP_RATES, type ScrapRate } from "@/data/scrapRates";
 import { setLiveRates } from "@/utils/pricingCalculator";
@@ -13,6 +13,7 @@ export { FIXED_SCRAP_RATES };
  * fallback so the site never renders empty prices.
  */
 export function useScrapRates() {
+  const channelId = useId();
   const [rates, setRates] = useState<ScrapRate[]>(FIXED_SCRAP_RATES);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -56,7 +57,7 @@ export function useScrapRates() {
     fetchRates();
 
     const channel = supabase
-      .channel("live-scrap-rates")
+      .channel(`live-scrap-rates-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "live_scrap_rates" }, () => {
         fetchRates();
       })
@@ -65,7 +66,7 @@ export function useScrapRates() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchRates]);
+  }, [fetchRates, channelId]);
 
   const getTimeAgo = useCallback((date: Date): string => {
     const mins = Math.floor((Date.now() - date.getTime()) / 60000);
