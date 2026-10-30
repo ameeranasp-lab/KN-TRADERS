@@ -16,7 +16,7 @@ describe('service-specific customer and search content', () => {
    expect(screen.getByRole('link',{name:serviceProfiles[path].action})).toHaveAttribute('href',path+'#contact');
    const html = contentFor(path);
    for(const step of guide.steps) expect(html).toContain(step.title);
-   expect(html).toContain(guide.limitation.replaceAll('&','&amp;'));
+   expect(html).toContain(guide.limitation.replace(/&/g,'&amp;'));
    expect(publicPaths).toContain(path);
    const schema = schemaFor(path)!['@graph'].find(n=>n['@type']==='Service')!;
    expect(schema).toMatchObject({url:'https://kntraders.com'+path,serviceType:serviceProfiles[path].serviceType});

@@ -31,12 +31,12 @@ export default function OrderHistory() {
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
 
-  const handleRequestOTP = async (method: 'phone' | 'email', identifier: string) => {
+  const handleRequestOTP = async (method: 'phone' | 'email', identifier: string, token: string) => {
     setLoading(true);
     try {
       const body = method === 'phone' 
-        ? { phone: identifier, action: 'request', method: 'phone' }
-        : { email: identifier, action: 'request', method: 'email' };
+        ? { phone: identifier, action: 'request', method: 'phone', token }
+        : { email: identifier, action: 'request', method: 'email', token };
 
       const { data, error } = await supabase.functions.invoke('send-tracking-otp', {
         body
@@ -47,21 +47,18 @@ export default function OrderHistory() {
         return { success: false, error: 'Failed to send OTP. Please try again.' };
       }
 
-      if (data.error) {
-        return { success: false, error: data.error };
+      if (data?.success !== true || data?.accepted !== true) {
+        return { success: false, error: 'Verification is unavailable. Please try again or contact us.' };
       }
 
       toast({
-        title: 'OTP Sent',
+        title: 'Verification requested',
         description: method === 'phone' 
           ? 'Please check your phone for the verification code'
           : 'Please check your email for the verification code',
       });
 
-      return { 
-        success: true, 
-        otp_for_testing: data.otp_for_testing 
-      };
+      return { success: true, accepted: true };
     } catch (err) {
       console.error('OTP request error:', err);
       return { success: false, error: 'Network error. Please try again.' };
@@ -85,11 +82,11 @@ export default function OrderHistory() {
         return { success: false, error: 'Verification failed. Please try again.' };
       }
 
-      if (data.error) {
-        return { success: false, error: data.error };
+      if (data?.error) {
+        return { success: false, error: 'Verification was not confirmed. Please try again or request a new code.' };
       }
 
-      if (data.verified && data.bookings) {
+      if (data?.success === true && data?.verified === true && Array.isArray(data?.bookings)) {
         return { success: true, bookings: data.bookings };
       }
 
@@ -289,9 +286,9 @@ export default function OrderHistory() {
                             <p className="font-medium">{booking.address}</p>
                           </div>
                           <div>
-                            <p className="text-sm text-muted-foreground">Scheduled Date</p>
+                            <p className="text-sm text-muted-foreground">Requested Date</p>
                             <p className="font-medium">
-                              {new Date(booking.preferred_date).toLocaleDateString()} at {booking.preferred_time}
+                              {new Date(booking.preferred_date + 'T12:00:00').toLocaleDateString('en-IN')} at {booking.preferred_time}
                             </p>
                           </div>
                         </div>
@@ -310,9 +307,9 @@ export default function OrderHistory() {
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: idx * 0.05 }}
                               >
-                                <span>{item.category}</span>
+                                <span>{item.material || item.category}</span>
                                 <span className="text-sm">
-                                  {item.weight} kg × ₹{item.rate} = ₹{(item.weight * item.rate).toFixed(2)}
+                                  {item.weight} {item.unit || 'kg'} · {Number.isFinite(Number(item.rate)) ? (Number(item.weight) * Number(item.rate)).toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Quote required'}
                                 </span>
                               </motion.div>
                             ))}
