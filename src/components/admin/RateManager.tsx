@@ -111,7 +111,7 @@ export default function RateManager() {
   };
 
   const saveSettings = async (next: { margin?: number; auto?: boolean }) => {
-    const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    const payload: { updated_at: string; target_margin_percent?: number; auto_apply?: boolean } = { updated_at: new Date().toISOString() };
     if (next.margin !== undefined) payload.target_margin_percent = next.margin;
     if (next.auto !== undefined) payload.auto_apply = next.auto;
     const { error } = await supabase.from("rate_settings").update(payload).eq("id", true);
