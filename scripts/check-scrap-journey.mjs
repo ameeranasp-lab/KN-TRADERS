@@ -91,6 +91,7 @@ try {
     await page.screenshot({path:'test-results/scrap-review-'+width+'.png',fullPage:false});
     await dialog.getByRole('link',{name:'Use the full Sell Scrap form',exact:true}).click();
     await page.waitForURL('**/booking');
+    await page.waitForFunction(()=>document.querySelector('#address')?.value==='Pattambi yard');
     assert.equal(await page.locator('#address').inputValue(),'Pattambi yard');
     assert.equal(await page.locator('input[placeholder="Quantity (kg/pieces)"]').count(),2);
     assert.deepEqual((await page.locator('input[placeholder="Quantity (kg/pieces)"]').evaluateAll(nodes=>nodes.map(n=>n.value))).sort(),['2','50']);
