@@ -10,7 +10,6 @@ import { ArrowLeft, Search, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/kn-traders-logo-new.png";
 import { motion, AnimatePresence } from "framer-motion";
-import { useScrapRates } from "@/hooks/useScrapRates";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
 import RatesGuideContent from "@/components/RatesGuideContent";
@@ -43,12 +42,11 @@ const scaleIn = {
 
 export default function RatesPage() {
   const navigate = useNavigate();
-  const { openQuote, t, language } = useScrapExperience();
+  const { openQuote, t, language, rates, ratesLoading: isLoading, ratesUpdatedAt: lastUpdated } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
 
 
-  const { rates, lastUpdated, isLoading } = useScrapRates();
   const showChart = useFeature("rateHistoryChart");
   const showRates = useFeature("showRates");
 

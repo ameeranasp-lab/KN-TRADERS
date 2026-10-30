@@ -13,7 +13,7 @@ import { cartLines, readQuoteCart } from '@/lib/scrapCatalog';
 import { ClipboardList, Scale, Handshake, RotateCcw, MessageCircle, X } from 'lucide-react';
 
 type Experience = {
-  rates: ScrapRate[];
+  rates: ScrapRate[]; ratesLoading: boolean; ratesUpdatedAt: Date | null;
   language: ScrapLanguage; setLanguage: (language: ScrapLanguage) => void;
   quantities: Record<string, string>; setQuantity: (id: string, value: string) => void;
   reset: () => void; openQuote: (material?: ScrapRate) => void;
@@ -28,7 +28,7 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
   const [language, updateLanguage] = useState<ScrapLanguage>(() => {
     try { const saved = localStorage.getItem('kn-scrap-language'); return saved === 'hi' || saved === 'ml' ? saved : 'en'; } catch { return 'en'; }
   });
-  const { rates } = useScrapRates();
+  const { rates, isLoading: ratesLoading, lastUpdated: ratesUpdatedAt } = useScrapRates();
   const route = useLocation();
   const showRates = useFeature('showRates');
   const [quantities, setQuantities] = useState<Record<string, string>>(() => {
@@ -40,7 +40,7 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [requested, setRequested] = useState<ScrapRate | undefined>();
   const setLanguage = (value: ScrapLanguage) => { updateLanguage(value); try { localStorage.setItem('kn-scrap-language', value); } catch {} };
-  const value: Experience = { rates, language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}), openQuote: material => { setRequested(material); setOpen(true); } };
+  const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}), openQuote: material => { setRequested(material); setOpen(true); } };
   useEffect(() => {
     if (open) document.documentElement.setAttribute('data-kn-quote-open','true');
     else document.documentElement.removeAttribute('data-kn-quote-open');
@@ -161,8 +161,8 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
   };
   const remove = (rate: ScrapRate) => { setQuantity(rate.id, '0'); if (chosen === rate.id) setChosen(''); };
   const bookingState = { quoteItems: lines.map(r => ({ material: r.material, category: r.category, quantity: r.quantity, unit: r.unit })), quoteLocation: location.trim(), quoteNotes: details.trim() };
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent lang={language} className="w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto p-5 sm:p-6" aria-describedby={id + '-description'}>
-    <DialogHeader><DialogTitle>{review ? t.reviewDetails : t.cart}</DialogTitle><DialogDescription id={id + '-description'}>{t.disclaimer}</DialogDescription></DialogHeader>
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent lang={language} className="w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto p-5 sm:p-6">
+    <DialogHeader><DialogTitle>{review ? t.reviewDetails : t.cart}</DialogTitle><DialogDescription>{t.disclaimer}</DialogDescription></DialogHeader>
     <LanguageToggle />
     <ol className="flex gap-4 text-xs text-muted-foreground" aria-label={t.quote}><li aria-current={!review ? 'step' : undefined}>1. {t.editCart}</li><li aria-current={review ? 'step' : undefined}>2. {t.review}</li></ol>
     {review ? <div className="space-y-4">

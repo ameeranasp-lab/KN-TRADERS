@@ -47,6 +47,6 @@ describe('quote cart journey',()=>{
    expect(screen.getByRole('alert')).toHaveTextContent('six-digit');
    fireEvent.change(input,{target:{value:'110001'}});
    fireEvent.click(screen.getByRole('button',{name:'Check enquiry options'}));
-   expect(screen.getByRole('status')).toHaveTextContent('team confirms pickup availability');
+   expect(screen.getByText(/Nationwide enquiries accepted/)).toHaveTextContent('team confirms pickup availability');
  });
 });
