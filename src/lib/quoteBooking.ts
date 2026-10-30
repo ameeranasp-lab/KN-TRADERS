@@ -10,7 +10,7 @@ export function quoteBookingItems(raw: unknown) {
     // Resolve only against the current catalogue; never trust a transferred rate or total.
     if (!Object.prototype.hasOwnProperty.call(scrapRates,row.category)) return [];
     const category = scrapRates[row.category];
-    if (!Object.prototype.hasOwnProperty.call(category,row.material) || !canEstimate(category[row.material])) return [];
+    if (!Object.prototype.hasOwnProperty.call(category,row.material)) return [];
     const unit=getRateUnit(row.material);
     if (row.unit !== unit || !(Number(parseQuantity(row.quantity,unit)) > 0)) return [];
     const key=JSON.stringify([row.category,row.material]);

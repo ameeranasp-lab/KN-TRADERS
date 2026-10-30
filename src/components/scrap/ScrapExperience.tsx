@@ -9,11 +9,12 @@ import { useScrapRates, type ScrapRate } from '@/hooks/useScrapRates';
 import { scrapCopy, materialTranslation, type ScrapLanguage } from '@/lib/scrapLanguages';
 import { canEstimate, lineEstimate, isPiece, parseQuantity, photoError, selectionTotal, validPin, whatsappUrl } from '@/lib/scrapUx';
 import { useFeature } from '@/hooks/useSiteSettings';
-import { cartLines, readQuoteCart } from '@/lib/scrapCatalog';
+import { cartLines } from '@/lib/scrapCatalog';
+import { loadEstimateCart, saveEstimateCart } from '@/lib/estimatePersistence';
 import { ClipboardList, Scale, Handshake, RotateCcw, MessageCircle, X } from 'lucide-react';
 
 type Experience = {
-  rates: ScrapRate[]; ratesLoading: boolean; ratesUpdatedAt: Date | null;
+  rates: ScrapRate[]; ratesLoading: boolean; ratesUpdatedAt: Date | null; ratesError: string | null; refreshRates: () => Promise<void>;
   language: ScrapLanguage; setLanguage: (language: ScrapLanguage) => void;
   quantities: Record<string, string>; setQuantity: (id: string, value: string) => void;
   reset: () => void; openQuote: (material?: ScrapRate) => void;
@@ -28,19 +29,19 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
   const [language, updateLanguage] = useState<ScrapLanguage>(() => {
     try { const saved = localStorage.getItem('kn-scrap-language'); return saved === 'hi' || saved === 'ml' ? saved : 'en'; } catch { return 'en'; }
   });
-  const { rates, isLoading: ratesLoading, lastUpdated: ratesUpdatedAt } = useScrapRates();
+  const { rates, isLoading: ratesLoading, lastUpdated: ratesUpdatedAt, error: ratesError, refresh: refreshRates } = useScrapRates();
   const route = useLocation();
   const showRates = useFeature('showRates');
   const [quantities, setQuantities] = useState<Record<string, string>>(() => {
-    try { return readQuoteCart(sessionStorage.getItem('kn-quote-cart')); } catch { return {}; }
+    return loadEstimateCart();
   });
   useEffect(() => {
-    try { sessionStorage.setItem('kn-quote-cart', JSON.stringify(quantities)); } catch {}
+    saveEstimateCart(quantities);
   }, [quantities]);
   const [open, setOpen] = useState(false);
   const [requested, setRequested] = useState<ScrapRate | undefined>();
   const setLanguage = (value: ScrapLanguage) => { updateLanguage(value); try { localStorage.setItem('kn-scrap-language', value); } catch {} };
-  const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}), openQuote: material => { setRequested(material); setOpen(true); } };
+  const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, ratesError: ratesError ?? null, refreshRates: refreshRates ?? (async () => {}), language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}), openQuote: material => { setRequested(material); setOpen(true); } };
   useEffect(() => {
     if (open) document.documentElement.setAttribute('data-kn-quote-open','true');
     else document.documentElement.removeAttribute('data-kn-quote-open');
@@ -65,7 +66,7 @@ export function QuantityInput({ rate }: { rate: ScrapRate }) {
   const invalid = parseQuantity(raw, rate.unit) === null;
   return <div lang={language} className="space-y-1 mt-3">
     <label htmlFor={id} className="text-xs text-muted-foreground">{t.quantity} (<span lang="en">{rate.unit}</span>)</label>
-    <Input id={id} aria-label={`${t.quantity} ${rate.material} (${rate.unit})`} className="h-11 min-w-0" inputMode={isPiece(rate.unit) ? 'numeric' : 'decimal'} value={raw} onChange={e => setQuantity(rate.id, e.target.value)} disabled={!canEstimate(rate.rate)} data-material-id={rate.id} placeholder="0" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} />
+    <Input id={id} aria-label={`${t.quantity} ${rate.material} (${rate.unit})`} className="h-11 min-w-0" inputMode={isPiece(rate.unit) ? 'numeric' : 'decimal'} value={raw} onChange={e => setQuantity(rate.id, e.target.value)} data-material-id={rate.id} placeholder="0" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} />
     <p className="text-xs text-muted-foreground">{t.lineEstimate}: <output data-line-estimate={rate.id}>{!invalid && canEstimate(rate.rate) && Number(raw) > 0 ? lineEstimate(rate.rate, Number(raw)).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : '—'}</output></p>
     {invalid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive leading-relaxed">{t.quantityError}</p>}
     {!canEstimate(rate.rate) && <p className="text-xs text-muted-foreground">{t.unavailable}</p>}
@@ -91,13 +92,13 @@ export function EstimateSummary({ rates, hidden = false }: { rates: ScrapRate[];
   if (!visible) return null;
   return <div ref={ref} lang={language} role="region" aria-label={t.cart} className="kn-quote-dock border border-border rounded-lg bg-background/95 backdrop-blur-sm p-3 md:p-4 shadow-lg">
     <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0"><p className="text-xs text-muted-foreground">{t.cart} · {selected.length}</p><p className="text-[10px] text-muted-foreground">{t.estimate}</p><output data-cart-total aria-live="polite" aria-atomic="true" className="text-xl md:text-2xl font-bold text-foreground">{invalid ? '—' : selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</output></div>
+      <div className="min-w-0"><p className="text-xs text-muted-foreground">{t.cart} · {selected.length}</p><p className="text-[10px] text-muted-foreground">{t.estimate}</p><output data-cart-total aria-live="polite" aria-atomic="true" className="text-xl md:text-2xl font-bold text-foreground">{invalid ? '—' : selected.some(r => canEstimate(r.rate)) ? selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : t.quoteRequired}</output></div>
       <div className="flex shrink-0 gap-2">
         <Button variant="outline" size="icon" className="h-11 w-11" onClick={reset} aria-label={t.reset}><RotateCcw className="h-4 w-4" /></Button>
         <Button className="min-h-11 h-auto py-2 whitespace-normal max-w-36" disabled={invalid || !selected.length} onClick={() => openQuote()}>{t.review}</Button>
       </div>
     </div>
-    <p className="mt-2 text-[10px] md:text-xs text-muted-foreground">{t.disclaimer}</p>
+    <p className="mt-2 text-[10px] md:text-xs text-muted-foreground">{selected.some(r => !canEstimate(r.rate)) ? t.pricedOnly : t.disclaimer}</p>
   </div>;
 }
 export function ProcessStrip() {
@@ -142,13 +143,13 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
     return (amount !== null && amount > 0) || (amount === null && raw.trim() !== '') || r.id === chosen;
   });
   const lines = cartLines(rates, quantities);
-  const invalid = selected.some(r => parseQuantity(quantities[r.id] ?? '', r.unit) === null || !canEstimate(r.rate) || (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) <= 0);
+  const invalid = selected.some(r => parseQuantity(quantities[r.id] ?? '', r.unit) === null || (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) <= 0);
   const money = (value: number) => value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
-  const estimateText = !invalid && lines.length ? money(selectionTotal(rates, quantities)) : '—';
+  const estimateText = !invalid && lines.some(r => canEstimate(r.rate)) ? money(selectionTotal(rates, quantities)) : t.quoteRequired;
   const message = [t.quote + ' — KN TRADERS',
-    ...lines.map(r => r.material + ': ' + r.quantity + ' ' + r.unit + ' × ' + money(r.rate) + '/' + r.unit + ' = ' + money(r.estimatedValue)),
+    ...lines.map(r => r.material + ': ' + r.quantity + ' ' + r.unit + (canEstimate(r.rate) ? ' × ' + money(r.rate) + '/' + r.unit + ' = ' + money(r.estimatedValue) : ' · ' + t.quoteRequired)),
     t.location + ': ' + location.trim(), t.details + ': ' + details.trim(),
-    t.estimate + ': ' + estimateText, t.disclaimer, t.noCheckoutCharge,
+    t.estimate + ': ' + estimateText, ...(lines.some(r => !canEstimate(r.rate)) ? [t.pricedOnly] : []), t.disclaimer, t.noCheckoutCharge,
     ...(file ? [t.photoHelp] : []),
     'Preferred language: ' + (language === 'ml' ? 'Malayalam' : language === 'hi' ? 'Hindi' : 'English'),
     t.notBooking].join('\n');
@@ -205,8 +206,9 @@ export function QuoteLineReview() {
   const { t, rates, quantities } = useScrapExperience();
   const lines = cartLines(rates, quantities);
   return <div className="space-y-3">
-    <ul className="divide-y divide-border">{lines.map(r => <li key={r.id} className="py-3 text-sm flex justify-between gap-3"><div className="min-w-0"><MaterialLabel material={r.material} /><p className="text-xs text-muted-foreground">{r.quantity} {r.unit} × ₹{r.rate}/{r.unit}</p></div><span className="shrink-0 font-semibold">{r.estimatedValue.toLocaleString('en-IN', {style:'currency',currency:'INR'})}</span></li>)}</ul>
-    <p className="flex justify-between gap-2 text-sm font-semibold"><span>{t.estimate}</span><output data-review-total>{selectionTotal(rates, quantities).toLocaleString('en-IN', {style:'currency',currency:'INR'})}</output></p>
+    <ul className="divide-y divide-border">{lines.map(r => <li key={r.id} className="py-3 text-sm flex justify-between gap-3"><div className="min-w-0"><MaterialLabel material={r.material} /><p className="text-xs text-muted-foreground">{r.quantity} {r.unit}{canEstimate(r.rate) ? ` × ₹${r.rate}/${r.unit}` : ` · ${t.quoteRequired}`}</p></div><span className="shrink-0 font-semibold">{canEstimate(r.rate) ? r.estimatedValue.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.quoteRequired}</span></li>)}</ul>
+    {lines.some(r => !canEstimate(r.rate)) && <p className="text-xs text-muted-foreground">{t.pricedOnly}</p>}
+    <p className="flex justify-between gap-2 text-sm font-semibold"><span>{t.estimate}</span><output data-review-total>{lines.some(r => canEstimate(r.rate)) ? selectionTotal(rates, quantities).toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.quoteRequired}</output></p>
   </div>;
 }
 

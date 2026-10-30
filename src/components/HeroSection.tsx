@@ -3,7 +3,7 @@ import { Truck, Recycle, Phone, Calendar } from "lucide-react";
 import heroImage from "@/assets/hero-scrap-collection.jpg";
 import logo from "@/assets/kn-traders-logo-new.png";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { 
   fadeInUp, 
   staggerContainer, 
@@ -15,7 +15,8 @@ import { useScrapExperience } from "@/components/scrap/ScrapExperience";
 
 export default function HeroSection() {
   const { openQuote, t, language } = useScrapExperience();
-  const cinematic = useFeature("cinematicAnimations");
+  const reduced = useReducedMotion();
+  const cinematic = useFeature("cinematicAnimations") && !reduced;
   
 
   
@@ -77,7 +78,7 @@ export default function HeroSection() {
               <Button 
                 variant="accent" 
                 size="lg" 
-                className="animate-glow w-full sm:w-auto min-h-12 h-auto text-base py-3 whitespace-normal"
+                className={`${cinematic ? "animate-glow " : ""}w-full sm:w-auto min-h-12 h-auto text-base py-3 whitespace-normal`}
                 onClick={() => openQuote()}
                 lang={language}
               >
@@ -105,20 +106,20 @@ export default function HeroSection() {
       </div>
       
       {/* Floating Icons */}
-      <motion.div 
+      {cinematic && <motion.div 
         className="absolute top-20 left-10 hidden md:block"
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
       >
         <Recycle className="w-8 h-8 text-success opacity-60" />
-      </motion.div>
-      <motion.div 
+      </motion.div>}
+      {cinematic && <motion.div 
         className="absolute bottom-32 right-16 hidden md:block"
         animate={{ y: [0, -10, 0], rotate: [0, 5, 0, -5, 0] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       >
         <Truck className="w-8 h-8 text-secondary opacity-60" />
-      </motion.div>
+      </motion.div>}
     </section>
   );
 }

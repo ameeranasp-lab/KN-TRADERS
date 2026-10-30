@@ -7,6 +7,7 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== 'POST') return new Response(JSON.stringify({error:'Use POST.'}),{status:405,headers:{...corsHeaders,'Content-Type':'application/json'}});
 
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   if (!LOVABLE_API_KEY) {
@@ -37,33 +38,35 @@ Deno.serve(async (req) => {
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
 
-    const { data: rates } = await supabase
+    const { data: rates, error: rateError } = await supabase
       .from("live_scrap_rates")
       .select("category, material, rate, unit, description")
+      .eq("is_active", true)
       .order("sort_order");
 
+    if (rateError) return new Response(JSON.stringify({error:'Current rates could not be loaded. Please contact KN TRADERS.'}),{status:503,headers:{...corsHeaders,'Content-Type':'application/json'}});
     const rateTable = (rates ?? [])
-      .map((r) => `- ${r.material} (${r.category}): ₹${r.rate} per ${r.unit} — ${r.description}`)
+      .map((r) => `- ${r.material} (${r.category}): ${Number.isFinite(Number(r.rate)) && Number(r.rate)>0 ? `₹${Number(r.rate)} per ${r.unit}` : 'Request Current Quote'} — ${r.description}`)
       .join("\n");
 
     const system = `You are the KN TRADERS scrap pricing assistant. KN TRADERS buys scrap in Pattambi, Palakkad, Kerala, India.
 
-TODAY'S OFFICIAL BUYING RATES (the only rates you may quote):
+PUBLIC INDICATIVE RATES (not a binding offer, guaranteed live market feed or final quotation):
 ${rateTable}
 
 Business facts:
-- Free doorstep pickup within 5 km of Pattambi. Beyond that, ₹10 per extra km.
+- Enquiries are welcome across India. Acceptance, collection and transport depend on material, quantity, condition, location and commercial feasibility. The team must confirm arrangements. Never invent a distance, transport fee, free collection promise or guaranteed availability.
 - Phone / WhatsApp: +91 94978 71067.
-- Customers book a pickup on the Sell Scrap page; they can also send photos of their scrap for an AI estimate.
+- Customers request a quotation or assessment on the Sell Scrap page. Submission is an enquiry, not a confirmed pickup. Photos are preliminary aids for human assessment; do not infer exact grade, purity, weight or acceptance.
 
 How to answer:
 - Quote ONLY the rates listed above. Never invent, round differently, or guess a rate. If an item is not listed, say it is not in the published list and ask them to send a photo or call.
 - Do the arithmetic for the customer: quantity × rate, then a clear total in ₹.
-- If quantities are vague, ask one short clarifying question, then estimate a range.
+- If quantities or units are unclear, ask a clarifying question. Do not guess weight from an image or convert a per-piece item into kilograms. Quote-only materials have no calculable value.
 - Be warm, brief and practical. Use short markdown lists, bold totals.
-- Always end value estimates with a gentle nudge to "Sell Now" and book a free pickup.
-- Never promise prices higher than the listed rates and never negotiate above them.
-- Reply in the language the customer writes in (English, Malayalam or Manglish).`;
+- End estimates with the indicative-pricing disclaimer: inspection, grade, quantity, location and market conditions affect the final quote; request confirmation from KN TRADERS.
+- Never negotiate or approve prices, payment timing, transport, a booking or regulated-material acceptance. Escalate company policies and uncertain questions to the official phone/WhatsApp contact.
+- Reply in the language the customer writes in (English, Hindi, Malayalam or Manglish).`;
 
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -87,7 +90,7 @@ How to answer:
           : status === 402
             ? "AI credits exhausted. Please contact us on WhatsApp."
             : "The assistant is unavailable right now.";
-      console.error("AI gateway error", status, await aiRes.text().catch(() => ""));
+      console.error("AI gateway could not accept the request:", status);
       return new Response(JSON.stringify({ error: message }), {
         status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -105,7 +108,7 @@ How to answer:
   } catch (error) {
     console.error("ai-price-chat error", error);
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      JSON.stringify({ error: "The assistant is unavailable. Please contact KN TRADERS." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }

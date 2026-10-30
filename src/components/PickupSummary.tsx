@@ -34,7 +34,7 @@ export default function PickupSummary({ scrapItems }: PickupSummaryProps) {
         <div className="flex justify-between items-center">
           <span className="text-muted-foreground">Estimated Item Value:</span>
           <Badge variant="secondary" className="text-base">
-            ₹{totalItemValue}
+            {totalItemValue > 0 ? `₹${totalItemValue}` : 'Quote required'}
           </Badge>
         </div>
         
@@ -50,17 +50,18 @@ export default function PickupSummary({ scrapItems }: PickupSummaryProps) {
 
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Truck className="w-4 h-4 text-green-600" />
-          Transport costs will be discussed after the deal is agreed.
+          The team confirms transport arrangements separately. This is an enquiry, not a confirmed pickup.
         </p>
 
         <div className="border-t pt-4">
           <div className="flex justify-between items-center text-lg font-semibold">
             <span>Before transport:</span>
             <Badge variant={finalAmount > 0 ? "default" : "secondary"} className="text-lg px-4 py-2">
-              ₹{Math.max(0, finalAmount)}
+              {finalAmount > 0 ? `₹${finalAmount}` : 'Quote required'}
             </Badge>
           </div>
         </div>
+      <p className="text-xs text-muted-foreground">The estimate includes priced materials only. Any unpriced items need a separate quotation after assessment.</p>
       </CardContent>
     </Card>
   );

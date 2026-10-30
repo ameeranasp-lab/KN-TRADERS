@@ -2,149 +2,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Package, Plus } from "lucide-react";
-import { calculateItemValue } from "@/utils/pricingCalculator";
+import { useScrapExperience } from "./scrap/ScrapExperience";
+import { getRateUnit } from "@/utils/pricingCalculator";
+import { parseQuantity, canEstimate } from "@/lib/scrapUx";
 
-interface ScrapItem {
-  id: string;
-  material: string;
-  category: string;
-  quantity: string;
-  estimatedValue: number;
+interface ScrapItem { id:string;material:string;category:string;quantity:string;estimatedValue:number }
+interface Props {
+ scrapItems:ScrapItem[];
+ onAddItem:()=>void;
+ onUpdateItem:(id:string,field:keyof ScrapItem,value:string)=>void;
+ onRemoveItem:(id:string)=>void;
 }
-
-interface ScrapItemsListProps {
-  scrapItems: ScrapItem[];
-  onAddItem: () => void;
-  onUpdateItem: (id: string, field: keyof ScrapItem, value: string) => void;
-  onRemoveItem: (id: string) => void;
-}
-
-const scrapMaterials = [
-  { category: "Metal", materials: ["Aluminium", "Copper", "Brass", "Steel", "Iron"] },
-  { category: "Paper", materials: ["Newspaper", "Cardboard", "Books", "Magazines"] },
-  { category: "Plastic", materials: ["PET Bottles", "Containers", "Bags", "Electronics Cases"] },
-  { category: "Electronics", materials: ["Mobile Phones", "Laptops", "TVs", "Cables"] },
-  { category: "Industrial", materials: ["MS Scrap", "Transformers", "Machinery Scrap", "Industrial Cables", "Motors", "Radiators", "Lead Batteries"] }
-];
-
-export default function ScrapItemsList({ 
-  scrapItems, 
-  onAddItem, 
-  onUpdateItem, 
-  onRemoveItem 
-}: ScrapItemsListProps) {
-  const totalEstimatedValue = scrapItems.reduce(
-    (total, item) => total + (Number(item.estimatedValue) || 0),
-    0,
-  );
-
-  const handleItemUpdate = (id: string, field: keyof ScrapItem, value: string) => {
-    onUpdateItem(id, field, value);
-    
-    // Recalculate estimated value when category, material, or quantity changes
-    if (field === 'category' || field === 'material' || field === 'quantity') {
-      const item = scrapItems.find(item => item.id === id);
-      if (item) {
-        const updatedItem = { ...item, [field]: value };
-        const estimatedValue = calculateItemValue(
-          field === 'category' ? value : item.category,
-          field === 'material' ? value : item.material,
-          field === 'quantity' ? value : item.quantity
-        );
-        onUpdateItem(id, 'estimatedValue', estimatedValue.toString());
-      }
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Label className="flex items-center gap-2">
-          <Package className="w-4 h-4" />
-          Scrap Materials
-        </Label>
-        <Button variant="outline" size="sm" onClick={onAddItem}>
-          <Plus className="w-4 h-4 mr-2" />
-          Add Item
-        </Button>
-      </div>
-
-      {scrapItems.length === 0 ? (
-        <div className="text-center py-8 bg-accent/30 rounded-lg border-2 border-dashed border-border">
-          <Package className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-          <p className="text-muted-foreground mb-4">No items added yet</p>
-          <Button variant="outline" onClick={onAddItem}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add First Item
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {scrapItems.map((item) => (
-            <div key={item.id} className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 border rounded-lg bg-card">
-              <Select
-                value={item.category}
-                onValueChange={(value) => handleItemUpdate(item.id, "category", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {scrapMaterials.map((cat) => (
-                    <SelectItem key={cat.category} value={cat.category}>
-                      {cat.category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value={item.material}
-                onValueChange={(value) => handleItemUpdate(item.id, "material", value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Material" />
-                </SelectTrigger>
-                <SelectContent>
-                  {scrapMaterials
-                    .find(cat => cat.category === item.category)
-                    ?.materials.map((material) => (
-                      <SelectItem key={material} value={material}>
-                        {material}
-                      </SelectItem>
-                    )) || []}
-                </SelectContent>
-              </Select>
-              <Input
-                placeholder="Quantity (kg/pieces)"
-                value={item.quantity}
-                onChange={(e) => handleItemUpdate(item.id, "quantity", e.target.value)}
-              />
-              <div className="flex items-center">
-                <Badge variant="outline" className="text-sm">
-                  ₹{item.estimatedValue}
-                </Badge>
-              </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => onRemoveItem(item.id)}
-              >
-                Remove
-              </Button>
-            </div>
-          ))}
-          
-          {totalEstimatedValue > 0 && (
-            <div className="text-right">
-              <Badge variant="secondary" className="text-lg px-4 py-2">
-                Estimated Value: ₹{totalEstimatedValue}
-              </Badge>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
+export default function ScrapItemsList({scrapItems,onAddItem,onUpdateItem,onRemoveItem}:Props) {
+ const {rates,ratesLoading,ratesError}=useScrapExperience();
+ const categories=[...new Set(rates.map(rate=>rate.category))];
+ return <div className="space-y-4">
+  <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-semibold flex items-center gap-2"><Package className="h-4 w-4" aria-hidden="true"/>Scrap materials</h3><Button type="button" variant="outline" size="sm" disabled={ratesLoading || !rates.length || scrapItems.length>=100} onClick={onAddItem}><Plus className="h-4 w-4 mr-2" aria-hidden="true"/>Add Item</Button></div>
+  {ratesLoading && <p role="status" className="text-sm text-muted-foreground">Loading material catalogue…</p>}
+  {ratesError && <p role="alert" className="text-sm text-destructive">{ratesError}</p>}
+  {!ratesLoading && !rates.length && <p className="text-sm text-muted-foreground">The catalogue is unavailable. <a className="underline" href="https://wa.me/919497871067">Ask our team for a quote</a>.</p>}
+  {!scrapItems.length && rates.length>0 && <div className="text-center p-6 rounded-lg border border-dashed"><p className="text-muted-foreground mb-3">Add the materials you would like assessed.</p><Button type="button" variant="outline" onClick={onAddItem}>Add First Item</Button></div>}
+  {scrapItems.map((item,index)=>{
+   const unit=getRateUnit(item.material);
+   const invalid=parseQuantity(item.quantity,unit)===null;
+   const rate=rates.find(rate=>rate.category===item.category && rate.material===item.material);
+   return <div key={item.id} className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 border rounded-lg bg-card items-end">
+    <div className="space-y-2 min-w-0"><Label htmlFor={item.id+'-category'}>Category</Label><Select value={item.category} onValueChange={value=>onUpdateItem(item.id,'category',value)}><SelectTrigger id={item.id+'-category'}><SelectValue placeholder="Category"/></SelectTrigger><SelectContent>{categories.map(category=><SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent></Select></div>
+    <div className="space-y-2 min-w-0"><Label htmlFor={item.id+'-material'}>Material</Label><Select value={item.material} disabled={!item.category} onValueChange={value=>onUpdateItem(item.id,'material',value)}><SelectTrigger id={item.id+'-material'}><SelectValue placeholder="Material"/></SelectTrigger><SelectContent>{rates.filter(rate=>rate.category===item.category).map(rate=><SelectItem key={rate.id} value={rate.material}>{rate.material}</SelectItem>)}</SelectContent></Select></div>
+    <div className="space-y-2 min-w-0"><Label htmlFor={item.id+'-quantity'}>Quantity ({unit})</Label><Input id={item.id+'-quantity'} inputMode={unit==='piece'?'numeric':'decimal'} placeholder="Quantity (kg/pieces)" value={item.quantity} disabled={!item.material} onChange={event=>onUpdateItem(item.id,'quantity',event.target.value)} aria-invalid={invalid} aria-describedby={invalid?item.id+'-error':undefined}/>{invalid&&<p id={item.id+'-error'} className="text-xs text-destructive">Use a positive quantity; pieces must be whole numbers.</p>}</div>
+    <output aria-label={'Estimate for material '+(index+1)} className="text-sm font-semibold min-h-11 flex items-center">{rate && canEstimate(rate.rate) && !invalid ? item.estimatedValue.toLocaleString('en-IN',{style:'currency',currency:'INR'}) : 'Quote required'}</output>
+    <Button type="button" variant="outline" aria-label={'Remove material '+(index+1)} onClick={()=>onRemoveItem(item.id)}>Remove</Button>
+   </div>;
+  })}
+ </div>;
 }

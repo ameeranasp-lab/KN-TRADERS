@@ -42,6 +42,8 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
   const [signedPhotoUrls, setSignedPhotoUrls] = useState<string[]>([]);
   const [loadingPhotos, setLoadingPhotos] = useState(false);
 
+  useEffect(() => { setStatus(booking?.status || 'pending'); }, [booking?.id, booking?.status]);
+
   // Generate signed URLs for photos (bucket is now private for security)
   useEffect(() => {
     const fetchSignedUrls = async () => {
@@ -104,10 +106,11 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
       return;
     }
 
-    // Send customer notification if status changed to accepted or declined
+    let emailAccepted = false;
+    // Provider acknowledgement is separate from a saved decision.
     if ((status === 'accepted' || status === 'declined') && booking.email) {
       try {
-        await supabase.functions.invoke('send-customer-notification', {
+        const { data, error: deliveryError } = await supabase.functions.invoke('send-customer-notification', {
           body: {
             booking: {
               ...booking,
@@ -116,6 +119,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
             status,
           },
         });
+        emailAccepted = !deliveryError && data?.accepted === true;
       } catch (emailError) {
         console.error('Failed to send customer notification:', emailError);
       }
@@ -123,7 +127,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
 
     toast({
       title: 'Success',
-      description: 'Booking status updated' + (booking.email ? ' and customer notified' : ''),
+      description: 'Booking status updated.' + (emailAccepted ? ' Email provider accepted the notification.' : booking.email && (status === 'accepted' || status === 'declined') ? ' Email was not confirmed; retry from the pickup record.' : ''),
     });
     onUpdate();
     onClose();
@@ -203,7 +207,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
               Schedule
             </h3>
             <div className="space-y-1">
-              <p><span className="font-medium">Date:</span> {new Date(booking.preferred_date).toLocaleDateString()}</p>
+              <p><span className="font-medium">Date:</span> {new Date(booking.preferred_date + 'T12:00:00').toLocaleDateString()}</p>
               <p><span className="font-medium">Time:</span> {booking.preferred_time}</p>
             </div>
           </div>
@@ -223,10 +227,10 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
                     <div>
                       <p className="font-medium">{item.material || 'N/A'}</p>
                       <p className="text-sm text-muted-foreground">
-                        {item.category} • {item.quantity}
+                        {item.category} • {item.quantity ?? item.weight} {item.unit || 'kg'}
                       </p>
                     </div>
-                    <p className="font-semibold">₹{item.estimatedValue || 0}</p>
+                    <p className="font-semibold">{item.quote_required || item.rate === null ? 'Quote required' : Number(item.estimatedValue ?? (Number(item.quantity ?? item.weight) * Number(item.rate))).toLocaleString('en-IN', {style:'currency',currency:'INR'})}</p>
                   </div>
                 ))
               ) : (

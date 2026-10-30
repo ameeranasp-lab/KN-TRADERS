@@ -30,6 +30,6 @@ export function readQuoteCart(raw: string | null): Record<string,string> {
   } catch { return {}; }
 }
 export function cartLines(rates: ScrapRate[], quantities: Record<string,string>) {
-  return rates.filter(r => canEstimate(r.rate) && (parseQuantity(quantities[r.id] ?? '',r.unit) ?? 0) > 0)
+  return rates.filter(r => (parseQuantity(quantities[r.id] ?? '',r.unit) ?? 0) > 0)
     .map(r => ({ ...r, quantity: quantities[r.id], estimatedValue: lineEstimate(r.rate, Number(quantities[r.id])) }));
 }

@@ -1,4 +1,4 @@
-// 🔒 FIXED RATES — Single Source of Truth (shared by UI + MCP server)
+// Legacy reference fixtures. Not approved current prices and never a public fallback.
 export interface ScrapRate {
   id: string;
   category: string;
@@ -10,10 +10,9 @@ export interface ScrapRate {
   lastUpdated?: string;
 }
 
-// 🔒 FIXED RATES — Single Source of Truth
-// These rates are based on average Kerala scrap market prices (2025-2026).
-// Do NOT modify per-screen. All screens import from this file.
-// Auto AI updates are DISABLED to ensure consistency.
+// Historical reference list retained for regression fixtures.
+// Public UI, calculator and MCP rates read active database records.
+// Do not publish these figures or claim they are live market prices.
 export const FIXED_SCRAP_RATES: ScrapRate[] = [
   // Metal
   { id: "1", category: "Metal", material: "Aluminium", rate: 140, unit: "kg", trend: "stable", description: "Cans, foils, utensils" },

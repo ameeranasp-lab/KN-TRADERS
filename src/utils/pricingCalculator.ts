@@ -1,5 +1,5 @@
 import { canEstimate, parseQuantity, lineEstimate } from "@/lib/scrapUx";
-import { FIXED_SCRAP_RATES, type ScrapRate } from "@/data/scrapRates";
+import type { ScrapRate } from "@/data/scrapRates";
 
 type RatesMap = Record<string, Record<string, number>>;
 
@@ -10,23 +10,12 @@ const buildMap = (items: ScrapRate[]): RatesMap =>
     return acc;
   }, {} as RatesMap);
 
-/**
- * Live rates map — seeded with the fallback list and replaced with the
- * AI-managed rates from the database as soon as they load (useScrapRates
- * calls setLiveRates). Exported as `let` so importers always read the
- * current values.
- */
-export let scrapRates: RatesMap = buildMap(FIXED_SCRAP_RATES);
-
-let unitsByMaterial: Record<string, string> = FIXED_SCRAP_RATES.reduce(
-  (acc, i) => ({ ...acc, [i.material]: i.unit }),
-  {} as Record<string, string>,
-);
-
+/** Updated from the active public database snapshot. Empty means unavailable. */
+export let scrapRates: RatesMap = {};
+let unitsByMaterial: Record<string,string> = {};
 export const setLiveRates = (items: ScrapRate[]) => {
-  if (!items.length) return;
-  scrapRates = buildMap(items);
-  unitsByMaterial = items.reduce((acc, i) => ({ ...acc, [i.material]: i.unit }), {} as Record<string, string>);
+ scrapRates=buildMap(items);
+ unitsByMaterial=Object.fromEntries(items.map(item=>[item.material,item.unit]));
 };
 
 export const getRateUnit = (material: string): string => unitsByMaterial[material] ?? "kg";
@@ -50,6 +39,6 @@ export const getPickupEstimate = (items: { estimatedValue: number }[]) => ({
   pickup_fee: null,
   total_estimate: items.reduce((sum, item) => {
     const value = Number(item.estimatedValue);
-    return sum + (Number.isFinite(value) && value > 0 ? value : 0);
-  }, 0),
+    return sum + (Number.isFinite(value) && value > 0 ? Math.round(value * 100) : 0);
+  }, 0) / 100,
 });

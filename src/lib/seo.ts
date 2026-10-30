@@ -47,13 +47,13 @@ export function schemaFor(pathname: string) {
   return { '@context': 'https://schema.org', '@graph': [
     {
       '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME,
-      alternateName: 'KN Traders Scrap Solutions', url: canonicalFor('/'), logo: DEFAULT_IMAGE,
+      alternateName: 'KN Traders', url: canonicalFor('/'), logo: DEFAULT_IMAGE,
       telephone: '+919497871067', email: ['info@kntraders.com', 'kntraders1975@gmail.com'],
       address: { '@type': 'PostalAddress', addressLocality: 'Pattambi', addressRegion: 'Kerala', addressCountry: 'IN' },
       areaServed: { '@type': 'Country', name: 'India' },
       contactPoint: { '@type': 'ContactPoint', telephone: '+919497871067', contactType: 'Business enquiries', url: canonicalFor('/contact') },
     },
-    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, alternateName: 'KN Traders Scrap Solutions', url: canonicalFor('/'), publisher: { '@id': `${SITE_URL}/#organization` } },
+    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, alternateName: 'KN Traders', url: canonicalFor('/'), publisher: { '@id': `${SITE_URL}/#organization` } },
     ...(service ? [{
       '@type': 'Service',
       '@id': `${url}#service`,

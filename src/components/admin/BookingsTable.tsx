@@ -109,7 +109,7 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
                 <Badge className={getStatusColor(booking.status)}>{booking.status}</Badge>
               </div>
               <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />{new Date(booking.preferred_date).toLocaleDateString('en-IN')} • {booking.preferred_time}</p>
+                <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />{new Date(booking.preferred_date + 'T12:00:00').toLocaleDateString('en-IN')} • {booking.preferred_time}</p>
                 <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span className="line-clamp-2">{booking.address}</span></p>
               </div>
               <div className="mt-4 grid grid-cols-4 gap-2">
@@ -151,7 +151,7 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
                   <TableCell className="font-medium">{booking.name}</TableCell>
                   <TableCell>{booking.phone}</TableCell>
                   <TableCell className="max-w-xs truncate">{booking.address}</TableCell>
-                  <TableCell>{new Date(booking.preferred_date).toLocaleDateString()}</TableCell>
+                  <TableCell>{new Date(booking.preferred_date + 'T12:00:00').toLocaleDateString()}</TableCell>
                   <TableCell>{booking.scrap_items?.length || 0} items</TableCell>
                   <TableCell className="font-semibold">₹{booking.total_estimate || 0}</TableCell>
                   <TableCell>

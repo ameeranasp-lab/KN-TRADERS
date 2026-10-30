@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { FIXED_SCRAP_RATES } from "../../data/scrapRates";
+import { normalizePublishedRates } from "../publicRates";
 
 export const env = (key: string): string =>
   ((globalThis as any).Deno?.env?.get?.(key) as string) ??
@@ -20,31 +20,13 @@ export function supabaseAnon() {
   });
 }
 
-/**
- * Live AI-managed buying rates. Falls back to the bundled list if the table
- * cannot be reached so tools never return an empty price sheet.
- */
+/** Read active public records; never return bundled seed prices on failure. */
 export async function getLiveRates(): Promise<LiveRate[]> {
-  try {
-    const { data, error } = await supabaseAnon()
-      .from("live_scrap_rates")
-      .select("category, material, rate, unit, description")
-      .order("sort_order");
-    if (error || !data?.length) throw error ?? new Error("no rates");
-    return data.map((r) => ({
-      category: r.category,
-      material: r.material,
-      rate: Number(r.rate),
-      unit: r.unit,
-      description: r.description ?? "",
-    }));
-  } catch {
-    return FIXED_SCRAP_RATES.map((r) => ({
-      category: r.category,
-      material: r.material,
-      rate: r.rate,
-      unit: r.unit,
-      description: r.description,
-    }));
-  }
+ const {data,error}=await supabaseAnon().from("live_scrap_rates")
+  .select("id,category,material,rate,unit,description,updated_at")
+  .eq("is_active",true).order("sort_order");
+ if(error || !Array.isArray(data))throw new Error("Published rates are unavailable. Please contact KN TRADERS for a current quote.");
+ const result=normalizePublishedRates(data);
+ if(result.conflicts.length)throw new Error("Conflicting material rates require administrator review.");
+ return result.rates;
 }

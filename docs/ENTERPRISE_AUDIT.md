@@ -34,7 +34,7 @@ Historical migrations include broad policies later tightened; source alone does 
 
 ## Route and data boundaries
 
-Public: /, /scrap-trading, /rates, /booking, /bulk-industrial-scrap, /about, /contact, /blog and existing article URLs. Logistics and real estate are informational/enquiry services; preserve their separate questions, commercial conditions and contact handoffs. /services duplicates company home and must not become a competing indexed page. Auth, admin, customer history, confirmation, missing and OAuth routes must remain excluded from sitemap/indexing. Preserve /book handoff.
+Public: /, /scrap-trading, /rates, /booking, /bulk-industrial-scrap, /about, /contact, /blog and existing article URLs. Logistics and real estate are informational/enquiry services; preserve their separate questions, commercial conditions and contact handoffs. /services duplicates company home and uses the homepage canonical rather than becoming a competing indexed page. Auth, admin, customer history, confirmation, missing and OAuth routes must remain excluded from sitemap/indexing. Preserve /book handoff.
 
 Private entities already include bookings, OTPs, action tokens, staff roles, uploads/limits and separate business enquiries/history/requests. Public rate/history and settings tables require approval/public-field review before any pricing architecture change. No destructive operations or speculative schema replacement.
 

@@ -6,8 +6,10 @@ import { format } from "date-fns";
 
 interface ScrapItem {
   category: string;
+  material?: string;
+  unit?: string;
   weight: number;
-  rate: number;
+  rate: number | null;
 }
 
 interface BookingDetails {
@@ -46,7 +48,7 @@ export default function BookingConfirmation() {
     );
   }
 
-  const formattedDate = format(new Date(booking.preferred_date), "EEEE, MMMM d, yyyy");
+  const formattedDate = format(new Date(booking.preferred_date + 'T12:00:00'), "EEEE, MMMM d, yyyy");
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
@@ -76,7 +78,7 @@ export default function BookingConfirmation() {
             {/* Booking Details Card */}
             <Card className="shadow-medium animate-slide-up">
               <CardHeader className="border-b">
-                <CardTitle className="text-lg">Booking Details</CardTitle>
+                <CardTitle className="text-lg">Enquiry Details</CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-6">
                 {/* Customer Info */}
@@ -132,10 +134,10 @@ export default function BookingConfirmation() {
                       <div key={index} className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Package className="w-4 h-4 text-muted-foreground" />
-                          <span>{item.category}</span>
+                          <span>{item.material || item.category}</span>
                         </div>
                         <span className="text-sm text-muted-foreground">
-                          {item.weight} kg @ ₹{item.rate}/kg
+                          {item.weight} {item.unit || 'kg'} · {item.rate === null ? 'Quote required' : `₹${item.rate}/${item.unit || 'kg'}`}
                         </span>
                       </div>
                     ))}
@@ -146,10 +148,10 @@ export default function BookingConfirmation() {
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between text-lg font-semibold">
                     <span>Estimated Total</span>
-                    <span className="text-primary">₹{booking.total_estimate.toLocaleString()}</span>
+                    <span className="text-primary">{booking.scrap_items.some(item => Number(item.rate) > 0) ? booking.total_estimate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Quote required'}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    *Material estimate before transport. Final amount depends on weight, quality and agreed collection charges.
+                    *The estimate covers priced items only and is not a binding purchase offer. Other materials require a quote. Final terms depend on inspection and separately agreed transport.
                   </p>
                 </div>
 
@@ -173,7 +175,7 @@ export default function BookingConfirmation() {
                 onClick={() => navigate("/booking")}
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Book Another Pickup
+                Submit Another Enquiry
               </Button>
               <Button 
                 variant="default" 

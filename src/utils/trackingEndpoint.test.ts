@@ -39,7 +39,7 @@ class Query {
   for(const {key,ascending} of [...this.orders].reverse())matches.sort((a,b)=>String(a[key]).localeCompare(String(b[key]))*(ascending?1:-1));
   matches=matches.slice(0,this.limitCount);
   if(this.operation==='update'){
-   if(failClaim && Object.hasOwn(this.payload,'attempts'))matches=[];
+   if(failClaim && Object.prototype.hasOwnProperty.call(this.payload,'attempts'))matches=[];
    for(const row of matches)Object.assign(row,this.payload);
   }
   return {data:single?(matches[0]?{...matches[0]}:null):matches.map(row=>({...row})),count:matches.length,error:null};

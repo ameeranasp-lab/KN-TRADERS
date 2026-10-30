@@ -4,6 +4,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+  "X-Robots-Tag": "noindex, nofollow",
+  "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 
 const handler = async (req: Request): Promise<Response> => {
@@ -21,7 +26,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Token is required for security
-    if (!token) {
+    if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
       console.error("No token provided");
       return new Response(generateHtmlResponse("error", "Invalid Request", "A valid action token is required."), {
         status: 400,
@@ -69,6 +74,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const bookingId = tokenData.booking_id;
     const newStatus = tokenData.action;
+    if (!['accepted','declined'].includes(newStatus)) return new Response(generateHtmlResponse('error','Invalid Action','This action is unavailable.'),{status:400,headers:{...corsHeaders,'Content-Type':'text/html'}});
 
     if (req.method !== 'POST') {
       return new Response(generateConfirmationHtml(token, newStatus), {
@@ -88,18 +94,6 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Mark token as used first to prevent race conditions
-    const { error: updateTokenError } = await supabase
-      .from("booking_action_tokens")
-      .update({ used_at: new Date().toISOString() })
-      .eq("booking_id", bookingId)
-      .is("used_at", null);
-
-    if (updateTokenError) {
-      console.error("Error marking token as used:", updateTokenError);
-      // Continue anyway - the update itself is more important
-    }
-
     // Update booking status
     const { data: booking, error: updateError } = await supabase
       .from("bookings")
@@ -117,17 +111,18 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    console.log("Booking status updated:", booking.id, newStatus);
+    // Conditional pending-status update allows only one decision. Consume links after saving.
+    const {error:consumeError}=await supabase.from("booking_action_tokens").update({used_at:new Date().toISOString()}).eq("booking_id",bookingId).is("used_at",null);
+    if(consumeError)console.error("Action-token cleanup requires retry; booking decision is already saved.");
+    let emailAccepted=false;
 
     // Send customer notification (internal call - no auth needed as we're using service role)
     if (booking.email) {
-      const { error: emailError } = await supabase.functions.invoke("send-customer-notification", {
+      const { data: delivery, error: emailError } = await supabase.functions.invoke("send-customer-notification", {
         body: { booking, status: newStatus },
       });
 
-      if (emailError) {
-        console.error("Error sending customer notification:", emailError);
-      }
+      emailAccepted = !emailError && delivery?.accepted === true;
     }
 
     // Return success HTML response
@@ -136,7 +131,7 @@ const handler = async (req: Request): Promise<Response> => {
       generateHtmlResponse(
         "success", 
         `Booking ${statusText}`, 
-        `The booking has been successfully ${newStatus}.${booking.email ? ' The customer has been notified via email.' : ''}`
+        `The booking has been successfully ${newStatus}.${emailAccepted ? ' The email provider accepted the notification; delivery is not yet confirmed.' : booking.email ? ' Email notification was not confirmed. Retry from the admin record.' : ''}`
       ),
       {
         status: 200,
@@ -169,7 +164,7 @@ function generateHtmlResponse(type: "success" | "error" | "warning", title: stri
     <html>
       <head>
         <title>${title}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
         <style>
           body {
             font-family: Arial, sans-serif;
@@ -226,7 +221,7 @@ function generateHtmlResponse(type: "success" | "error" | "warning", title: stri
 function generateConfirmationHtml(token: string, action: string): string {
   const safeAction = action === 'accepted' ? 'Accept' : 'Decline';
   const color = action === 'accepted' ? '#10b981' : '#ef4444';
-  return `<!DOCTYPE html><html><head><title>Confirm ${safeAction}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f3f4f6}.card{background:#fff;padding:2rem;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.12);max-width:440px;margin:1rem;text-align:center}button{min-height:48px;width:100%;border:0;border-radius:6px;background:${color};color:#fff;font-size:1rem;font-weight:700;padding:.75rem 1rem}p{color:#6b7280;line-height:1.5}</style></head><body><main class="card"><h1>${safeAction} pickup?</h1><p>This action will update the request and notify the customer. It cannot be undone from this link.</p><form method="post"><input type="hidden" name="token" value="${token}"><button type="submit">Confirm ${safeAction}</button></form></main></body></html>`;
+  return `<!DOCTYPE html><html><head><title>Confirm ${safeAction}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f3f4f6}.card{background:#fff;padding:2rem;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.12);max-width:440px;margin:1rem;text-align:center}button{min-height:48px;width:100%;border:0;border-radius:6px;background:${color};color:#fff;font-size:1rem;font-weight:700;padding:.75rem 1rem}p{color:#6b7280;line-height:1.5}</style></head><body><main class="card"><h1>${safeAction} pickup?</h1><p>This action will update the request and attempt a configured email notification. It cannot be undone from this link.</p><form method="post"><input type="hidden" name="token" value="${token}"><button type="submit">Confirm ${safeAction}</button></form></main></body></html>`;
 }
 
 serve(handler);

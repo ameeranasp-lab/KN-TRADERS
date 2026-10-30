@@ -34,12 +34,12 @@ const AboutUs = () => {
     {
       icon: Truck,
       title: "Doorstep Scrap Pickup",
-      description: "We offer convenient doorstep pickup services, saving you time and effort. Our trained collection team arrives at your location to collect scrap materials directly from your home or business premises."
+      description: "Share your location, material and approximate quantity. Our Pattambi team reviews collection feasibility and discusses transport arrangements before a pickup is confirmed."
     },
     {
       icon: Scale,
       title: "Scrap Buying & Selling",
-      description: "We buy all types of scrap materials at competitive market rates. Our transparent pricing ensures you receive fair value for your recyclable items. We also supply quality scrap materials to industries and manufacturers."
+      description: "Discuss metal, machinery and industrial scrap with our team. Acceptance depends on the material, grade, condition, quantity and location. Special or regulated goods require separate review."
     },
     {
       icon: Recycle,
@@ -80,13 +80,13 @@ const AboutUs = () => {
       step: 3,
       icon: ClipboardCheck,
       title: "Select Scrap Items",
-      description: "Choose the type and estimated quantity of scrap materials you want to sell. Our system provides real-time price estimates based on current market rates."
+      description: "Choose your material and approximate quantity. Where a public rate is available, the calculator provides an indicative estimate; the team confirms the actual quotation."
     },
     {
       step: 4,
       icon: Clock,
       title: "Schedule Pickup",
-      description: "Select your preferred date and time slot for pickup. Our team will arrive during your chosen time window for maximum convenience."
+      description: "Share a preferred date and time window. A submitted preference is not an appointment; our team confirms availability and collection arrangements separately."
     },
     {
       step: 5,
@@ -98,13 +98,13 @@ const AboutUs = () => {
       step: 6,
       icon: Scale,
       title: "Inspection & Weighing",
-      description: "All materials are carefully inspected for quality and accurately weighed using calibrated equipment. You can witness the entire weighing process for complete transparency."
+      description: "Discuss inspection, material grade and the weighing method before agreeing to a transaction. Ask the team how the weight and any deductions will be recorded for your lot."
     },
     {
       step: 7,
       icon: Wallet,
       title: "Fair Pricing & Payment",
-      description: "Based on material type, quality, and weight, we calculate the final amount using our transparent pricing system. Payment is made immediately upon completion."
+      description: "The final amount depends on the assessed grade, quantity and agreed terms. Confirm the payment method, timing, recipient and any transport arrangements with the team before proceeding."
     },
     {
       step: 8,
@@ -133,7 +133,7 @@ const AboutUs = () => {
     {
       icon: CheckCircle,
       title: "Reliability",
-      description: "When we commit to a pickup time, we honor it. Our reliable service has earned the trust of thousands of customers across India."
+      description: "Clear material details and location help our team assess your request. Confirm the scope, timing and responsibilities directly before making an arrangement."
     },
     {
       icon: Shield,
@@ -194,7 +194,7 @@ const AboutUs = () => {
             
             <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground">
               <p className="text-base md:text-lg leading-relaxed">
-                <strong className="text-foreground">KN TRADERS</strong> is a professionally managed scrap trading company headquartered in <strong className="text-foreground">Pattambi, Palakkad District, Kerala</strong>. With years of experience in the recycling industry, we have established ourselves as a reliable name in the collection, purchase, and processing of various scrap materials across India.
+                <strong className="text-foreground">KN TRADERS</strong> is a professionally managed scrap trading company headquartered in <strong className="text-foreground">Pattambi, Palakkad District, Kerala</strong>. Metal and industrial scrap trading is our primary activity. We also receive logistics and real-estate enquiries, with each requirement reviewed separately by our team.
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
@@ -202,7 +202,7 @@ const AboutUs = () => {
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
-                What sets us apart is our commitment to transparency, fair pricing, and customer satisfaction. We use modern equipment for accurate weighing, maintain up-to-date market rates, and ensure prompt payment to all our customers. Our trained team handles all types of scrap materials with expertise and care.
+                Our website helps you prepare a clear enquiry. Material prices are indicative, and acceptance, inspection, weighing, payment and transport terms require confirmation. We do not guarantee collection at every address.
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">

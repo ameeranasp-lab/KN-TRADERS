@@ -1,3 +1,4 @@
+import { businessDetails } from "@/lib/businessDetails";
 import { Link } from "react-router-dom";
 import SellerFaq from "@/components/scrap/SellerFaq";
 import PublicSeoContent from "@/components/PublicSeoContent";
@@ -85,7 +86,7 @@ const Index = () => {
                   className="flex items-center justify-center gap-2 md:gap-3"
                 >
                   <Clock className="w-4 h-4 md:w-5 md:h-5" />
-                  <span className="text-xs md:text-base">Everyday: 10AM–10PM IST</span>
+                  <span className="text-xs md:text-base">{businessDetails.hours.days}: {businessDetails.hours.time}</span>
                 </motion.div>
                 <div className="mt-3 md:mt-4 text-xs md:text-sm opacity-90">
                   Website: <a href="https://kntraders.com" className="underline hover:opacity-80">kntraders.com</a>
@@ -143,7 +144,7 @@ const Index = () => {
             viewport={{ once: true }}
           />
           <h3 className="text-xl font-bold mb-1">KN TRADERS</h3>
-          <p className="text-sm opacity-80">© 2026 KN Traders. All rights reserved.</p>
+          <p className="text-sm opacity-80">© {new Date().getFullYear()} KN Traders. All rights reserved.</p>
         </div>
       </motion.footer>
     </div>

@@ -34,8 +34,8 @@ export function lineEstimate(rate: number, quantity: number) {
 export function selectionTotal(rates: ScrapRate[], quantities: Record<string, string>) {
   return rates.reduce((sum, r) => {
     const q = parseQuantity(quantities[r.id] ?? '', r.unit);
-    return sum + (q !== null && canEstimate(r.rate) ? lineEstimate(r.rate, q) : 0);
-  }, 0);
+    return sum + (q !== null && canEstimate(r.rate) ? Math.round(lineEstimate(r.rate, q) * 100) : 0);
+  }, 0) / 100;
 }
 export const validPin = (value: string) => /^[1-9]\d{5}$/.test(value);
 export function photoError(file: Pick<File, 'type' | 'size'>): 'photoType' | 'photoSize' | null {
