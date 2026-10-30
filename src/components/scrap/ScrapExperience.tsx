@@ -144,3 +144,15 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
     </form>
   </DialogContent></Dialog>;
 }
+
+/** Direction and text convey changes without relying on colour alone. */
+export function WeeklyTrend({ trend, unit }: { trend: { delta: number; percentage: number } | null; unit: string }) {
+  if (!trend) return null;
+  const positive = trend.delta > 0;
+  const negative = trend.delta < 0;
+  const sign = positive ? '+' : negative ? '−' : '';
+  return <span className={`inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border px-2 py-1 text-[10px] md:text-xs ${positive ? 'text-green-700 dark:text-green-400' : negative ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground'}`}>
+    <span aria-hidden="true">{positive ? '▲' : negative ? '▼' : '—'}</span>
+    <span>{sign}{Math.abs(trend.percentage).toFixed(1)}% · {sign}₹{Math.abs(trend.delta).toFixed(2)}/{unit} · 7d</span>
+  </span>;
+}
