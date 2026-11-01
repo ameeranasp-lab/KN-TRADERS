@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 const base=process.env.CORPORATE_TEST_URL || 'http://127.0.0.1:4185';
 const now=Date.now(),verifiedAt=new Date(now-86400000).toISOString(),validUntil=new Date(now+86400000).toISOString();
 const approval={approved:true,verifiedAt,evidence:'Synthetic automated test fixture, not KN TRADERS evidence'};
@@ -11,6 +12,13 @@ const fixture={schemaVersion:1,revision:'synthetic-browser-test-only',publishedA
  fleet:[],testimonials:[],metrics:[],
 };
 const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+const accessibility=[];
+async function checkAccessibility(page,width,step){
+ const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+ accessibility.push({width,step,violations:result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
+ await writeFile('test-results/logistics-accessibility.json',JSON.stringify(accessibility,null,2));
+ assert.deepEqual(result.violations.map(v=>v.id),[],'Logistics '+step+' accessibility violations');
+}
 try {
  await mkdir('test-results',{recursive:true});
  for(const width of [320,390,1440]){
@@ -29,6 +37,7 @@ try {
   await page.getByLabel('Destination PIN code',{exact:true}).fill('682001');
   await page.getByText('Route listed in partner coverage',{exact:true}).waitFor();
   assert.match(await page.getByText(/Estimated transit:/).innerText(),/2–4 days/);
+  await checkAccessibility(page,width,'route');
   await page.getByLabel('Collection address, city & PIN *',{exact:true}).fill('Synthetic collection address');
   await page.getByLabel('Delivery address, city & PIN *',{exact:true}).fill('Synthetic delivery address');
   await page.getByRole('button',{name:'Continue',exact:true}).click();
@@ -49,8 +58,10 @@ try {
   const helper=page.getByRole('link',{name:'Contact us on WhatsApp',exact:true});
   assert(await helper.isVisible(),'helper is missing during cargo step');
   assert.match(new URL(await helper.getAttribute('href')).searchParams.get('text'),/logistics enquiry/);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'freight layout overflows');
   await page.screenshot({path:'test-results/logistics-synthetic-tools-'+width+'.png',fullPage:false});
+  const layout=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,class:el.getAttribute('class'),left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})).filter(el=>el.right>innerWidth+1||el.left < -1).slice(-12)}));
+  assert(layout.scrollWidth<=layout.width+1,'freight layout overflows: '+JSON.stringify(layout));
+  await checkAccessibility(page,width,'cargo');
   await page.getByRole('button',{name:'Continue',exact:true}).click();
   await page.getByLabel('Your name *',{exact:true}).waitFor();
   assert(await helper.isVisible(),'helper is missing during contact step');

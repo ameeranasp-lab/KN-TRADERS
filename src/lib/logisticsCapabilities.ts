@@ -44,6 +44,7 @@ export const logisticsCapabilitiesSchema=z.object({
  for(const key of ['tiers','lanes','rates','fleet','testimonials','metrics'] as const)
   if(new Set(v[key].map(row=>row.id)).size!==v[key].length)add('Duplicate '+key+' IDs');
  if(Object.values(v).some(value=>Array.isArray(value)&&value.length) && !v.publishedAt)add('Published data needs a publication date');
+ if(new Set(v.tiers.map(t=>t.name.trim().replace(/\s+/g,' ').toLowerCase())).size!==v.tiers.length)add('Vehicle tier names must distinguish their variants');
  const tierIds=new Set(v.tiers.map(t=>t.id)),laneIds=new Set(v.lanes.map(l=>l.id));
  for(const row of v.lanes)if(row.tierIds.some(id=>!tierIds.has(id)))add('Lane references an unknown tier');
  for(const row of v.rates) {
@@ -90,8 +91,9 @@ export function freightWeightKg(raw:string,unit:'kg'|'tonnes'){
 export function estimateFreight(data:LogisticsCapabilities|null,originPin:string,destinationPin:string,vehicle:string,weight:string,unit:'kg'|'tonnes',now=Date.now()){
  const coverage=routeCoverage(data,originPin,destinationPin,now);
  if(coverage.status!=='listed'||!data)return {status:'requires-review' as const};
- const tier=coverage.tiers.find(t=>t.name===vehicle);
- if(!tier)return {status:'choose-tier' as const};
+ const choices=coverage.tiers.filter(t=>t.name===vehicle);
+ if(choices.length!==1)return {status:choices.length>1?'conflict' as const:'choose-tier' as const};
+ const tier=choices[0];
  const kg=freightWeightKg(weight,unit);
  if(kg===null)return {status:'enter-weight' as const};
  if(kg>tier.payloadKg)return {status:'capacity-review' as const};

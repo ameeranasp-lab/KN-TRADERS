@@ -16,7 +16,9 @@ import RatesGuideContent from '../src/components/RatesGuideContent';
 import { publicPaths, getPageSeo, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
 
 export function publishedLogisticsData() {
-  const source=JSON.parse(readFileSync('public/data/logistics-capabilities.json','utf8'));
+  const raw=readFileSync('public/data/logistics-capabilities.json','utf8');
+  if(raw.length>2_000_000)throw new Error('Published logistics data exceeds the supported snapshot size. Use a scoped server integration.');
+  const source=JSON.parse(raw);
   const result=logisticsCapabilitiesSchema.safeParse(source);
   if(!result.success)throw new Error('Published logistics data failed approval/schema validation.');
   for(const kind of ['tiers','lanes','rates','fleet','testimonials','metrics'] as const) {

@@ -57,3 +57,11 @@ describe('publication schema',()=>{
   data.lanes[0].tierIds=['unknown'];expect(logisticsCapabilitiesSchema.safeParse(data).success).toBe(false);
  });
 });
+
+it('rejects ambiguous vehicle class names instead of choosing a rate or payload silently',()=>{
+ const data=logisticsFixture(now);
+ data.tiers.push({...data.tiers[0],id:'second-tier'});
+ data.lanes[0].tierIds.push('second-tier');
+ expect(logisticsCapabilitiesSchema.safeParse(data).success).toBe(false);
+ expect(estimateFreight(data,...pins,data.tiers[0].name,'500','kg',now).status).toBe('conflict');
+});

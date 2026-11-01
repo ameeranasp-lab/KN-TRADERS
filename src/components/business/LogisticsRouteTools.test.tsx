@@ -73,3 +73,17 @@ it('withdraws a displayed estimate at rate expiry without losing the enquiry fie
  expect(screen.getByLabelText('Cargo weight')).toHaveValue('500');
  expect(screen.getByLabelText('Origin PIN code')).toHaveValue('679303');
 });
+
+it('keeps valid coverage visible during a background refresh',()=>{
+ const data=logisticsFixture();
+ render(<LogisticsRouteChecker source={{data,loading:true,error:null,refresh:async()=>{}}} originPin="679303" destinationPin="682001" onChange={()=>{}}/>);
+ expect(screen.getByText('Route listed in partner coverage')).toBeInTheDocument();
+ expect(screen.queryByText('Checking published route information…')).toBeNull();
+});
+it('preserves paise from the approved tariff in the displayed range',()=>{
+ const data=logisticsFixture();data.rates[0].baseMinINR=1000.25;
+ render(<Harness data={data}/>);fillPins();
+ fireEvent.change(screen.getByLabelText('Cargo weight'),{target:{value:'500'}});
+ fireEvent.change(screen.getByLabelText('Published vehicle option for estimate'),{target:{value:'Synthetic LCV (test only)'}});
+ expect(document.querySelector('[data-freight-estimate]')).toHaveTextContent('₹3,000.25');
+});

@@ -26,7 +26,7 @@ export function LogisticsRouteChecker({source,originPin,destinationPin,onChange}
  const result=routeCoverage(source.data,originPin,destinationPin,now);
  const complete=validLogisticsPin(originPin)&&validLogisticsPin(destinationPin);
  const message='Hello KN TRADERS, please check transport availability from PIN '+(originPin||'to discuss')+' to PIN '+(destinationPin||'to discuss')+'. Please confirm the vehicle options, transit estimate and commercial terms.';
- return <div className="rounded-lg border border-border bg-background p-4 sm:p-5 space-y-4" aria-labelledby={id+'-title'}>
+ return <div className="rounded-lg border border-border bg-background p-4 sm:p-5 space-y-4 min-w-0 break-words" aria-labelledby={id+'-title'}>
   <div className="flex items-start gap-3"><MapPin className="h-5 w-5 text-accent-foreground shrink-0 mt-1" aria-hidden="true"/><div><h4 id={id+'-title'} className="font-semibold">Check your route by PIN code</h4><p className="text-xs text-muted-foreground mt-1">Published partner coverage is checked as you type. A listed route still needs vehicle and booking confirmation.</p></div></div>
   <div className="grid sm:grid-cols-2 gap-4">
    {([['originPin','Origin PIN code',originPin],['destinationPin','Destination PIN code',destinationPin]] as const).map(([field,label,value])=><div key={field} className="space-y-2">
@@ -36,7 +36,7 @@ export function LogisticsRouteChecker({source,originPin,destinationPin,onChange}
   </div>
   <p id={id+'-help'} className="text-xs text-muted-foreground">Use six-digit Indian PIN codes starting with 1–9. PIN areas do not identify an exact collection address.</p>
   <div role="status" aria-live="polite" className="text-sm rounded-md bg-accent/40 p-4 space-y-3">
-   {!complete?<p>Enter both PIN codes to check the published route information.</p>:source.loading?<p>Checking published route information…</p>:result.status==='listed'?<>
+   {!complete?<p>Enter both PIN codes to check the published route information.</p>:source.loading&&!source.data?<p>Checking published route information…</p>:result.status==='listed'?<>
     <p className="font-semibold flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true"/>Route listed in partner coverage</p>
     <p className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0" aria-hidden="true"/>Estimated transit: {result.lane.transitMinDays}–{result.lane.transitMaxDays} days</p>
     <ul className="space-y-2">{result.tiers.map(tier=><li key={tier.id} className="flex gap-2"><Truck className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true"/><span>{tier.name} · up to {tier.payloadKg.toLocaleString('en-IN')} kg declared payload</span></li>)}</ul>
@@ -55,10 +55,10 @@ export function LogisticsFreightEstimator({source,originPin,destinationPin,vehic
  const request=result.status==='estimated'?
   ['Hello KN TRADERS, please review this indicative freight estimate.','Origin PIN: '+originPin,'Destination PIN: '+destinationPin,'Vehicle preference: '+result.tier.name,'Cargo weight: '+weight+' '+unit,'Published route distance: '+result.distanceKm+' km','Indicative range: '+money(result.minINR)+' – '+money(result.maxINR),'Rate card: '+result.rate.id,'Please confirm current availability, cargo suitability, extra charges and the final quotation.'].join('\n'):
   'Hello KN TRADERS, please assess freight from PIN '+originPin+' to PIN '+destinationPin+'. Vehicle preference: '+vehicle+'. Cargo weight: '+(weight?weight+' '+unit:'to discuss')+'. Please confirm the final quote.';
- return <div className="rounded-lg border border-primary/20 bg-accent/30 p-4 sm:p-5 space-y-4">
+ return <div className="rounded-lg border border-primary/20 bg-accent/30 p-4 sm:p-5 space-y-4 min-w-0 break-words">
   <h4 className="font-semibold">Indicative freight estimate</h4>
   <p className="text-xs text-muted-foreground">Uses the published route distance and approved weight bracket. Size, packaging, access and special cargo can change suitability and charges.</p>
-  <div className="space-y-2"><Label htmlFor={id+'-vehicle'}>Published vehicle option for estimate</Label><select id={id+'-vehicle'} className="logistics-select" value={coverage.tiers.some(t=>t.name===vehicle)?vehicle:''} onChange={e=>onVehicle(e.target.value)}><option value="">Choose a listed vehicle option</option>{coverage.tiers.map(tier=><option key={tier.id} value={tier.name}>{tier.name}</option>)}</select></div>
+  <div className="space-y-2"><Label htmlFor={id+'-vehicle'}>Published vehicle option for estimate</Label><select id={id+'-vehicle'} className="logistics-select min-w-0 max-w-full" value={coverage.tiers.some(t=>t.name===vehicle)?vehicle:''} onChange={e=>onVehicle(e.target.value)}><option value="">Choose a listed vehicle option</option>{coverage.tiers.map(tier=><option key={tier.id} value={tier.name}>{tier.name}</option>)}</select></div>
   <div role="status" aria-live="polite" className="space-y-3 text-sm">
    {result.status==='estimated'?<>
     <p className="text-2xl font-bold" data-freight-estimate>{money(result.minINR)} – {money(result.maxINR)}</p>
@@ -68,6 +68,6 @@ export function LogisticsFreightEstimator({source,originPin,destinationPin,vehic
     <p className="text-xs text-muted-foreground">Rate card {result.rate.id}, valid until <time dateTime={result.rate.validUntil}>{new Date(result.rate.validUntil).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</time>. This is an estimate, not a booking, guaranteed vehicle or binding quotation.</p>
    </>:<p>{result.status==='enter-weight'?'Enter a positive cargo weight above to calculate a published estimate.':result.status==='choose-tier'?'Choose a listed vehicle option to check its weight bracket.':result.status==='capacity-review'?'This weight exceeds the declared payload of the selected option. Ask the team about a suitable arrangement; no automatic multi-vehicle price is assumed.':result.status==='conflict'?'The published rate brackets need review. Ask our team for a quote.':'No approved price bracket and road distance are available for these details. Ask our team for a quote.'}</p>}
   </div>
-  <Button type="button" variant="outline" asChild><a href={whatsapp(request)} target="_blank" rel="noopener noreferrer">Discuss this freight quote on WhatsApp</a></Button>
+  <Button type="button" variant="outline" className="h-auto min-h-11 w-full sm:w-auto max-w-full whitespace-normal text-center" asChild><a href={whatsapp(request)} target="_blank" rel="noopener noreferrer">Discuss this freight quote on WhatsApp</a></Button>
  </div>;
 }
