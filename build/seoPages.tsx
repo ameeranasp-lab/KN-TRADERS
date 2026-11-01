@@ -1,4 +1,8 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { logisticsCapabilitiesSchema } from '../src/lib/logisticsCapabilities';
+import LogisticsEvidence from '../src/components/business/LogisticsEvidence';
 import { StaticRouter } from 'react-router-dom/server';
 import CompanyIntroduction from '../src/components/business/CompanyIntroduction';
 import { businessServices } from '../src/lib/businessPreview';
@@ -12,6 +16,15 @@ import PublicSeoContent from '../src/components/PublicSeoContent';
 import RatesGuideContent from '../src/components/RatesGuideContent';
 import { publicPaths, getPageSeo, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
 
+export function publishedLogisticsData() {
+  const source=JSON.parse(readFileSync(resolve(process.cwd(),'public/data/logistics-capabilities.json'),'utf8'));
+  const result=logisticsCapabilitiesSchema.safeParse(source);
+  if(!result.success)throw new Error('Published logistics data failed approval/schema validation.');
+  for(const kind of ['tiers','lanes','rates','fleet','testimonials','metrics'] as const) {
+    if(result.data[kind].some(row=>/synthetic|automated.test|test.fixture|sample.data/i.test(JSON.stringify(row))))throw new Error('Test fixtures cannot be published as logistics evidence.');
+  }
+  return result.data;
+}
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export function headFor(path: string, noindex = false) {
   const page = getPageSeo(path);
@@ -72,12 +85,13 @@ export function contentFor(inputPath: string) {
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{page?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <StaticRouter location="/"><p>Scrap Trading · Logistics · Real Estate</p><p>From metal and industrial scrap to transport and property requirements. Start a conversation with KN TRADERS, based in Pattambi, Kerala.</p><h2>Three areas. One company.</h2><ul>{businessServices.map(s => <li key={s.name}><a href={s.path}>{s.name}</a><p>{s.description}</p></li>)}</ul><CompanyIntroduction /><a href="/contact">Discuss your enquiry</a></StaticRouter> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} /><p><a href={`${path}#contact`}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
+    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <StaticRouter location="/"><p>Scrap Trading · Logistics · Real Estate</p><p>From metal and industrial scrap to transport and property requirements. Start a conversation with KN TRADERS, based in Pattambi, Kerala.</p><h2>Three areas. One company.</h2><ul>{businessServices.map(s => <li key={s.name}><a href={s.path}>{s.name}</a><p>{s.description}</p></li>)}</ul><CompanyIntroduction /><a href="/contact">Discuss your enquiry</a></StaticRouter> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={`${path}#contact`}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
     {page && <noscript><p>Enable JavaScript for the interactive price list and booking form, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }
 export function seoPages({ noindex = false }: { noindex?: boolean } = {}): Plugin {
   return { name: 'kn-traders-public-html', enforce: 'post', generateBundle(_options, bundle) {
+    publishedLogisticsData(); // Fail the build before unapproved or conflicting data can ship.
     const entry = bundle['index.html'];
     if (!entry || entry.type !== 'asset') throw new Error('Missing Vite index.html output');
     const template = String(entry.source);

@@ -50,3 +50,10 @@ describe('business enquiry boundary',()=>{
   fetchMock.mockRejectedValue(new Error('unavailable'));expect((await handler(request())).status).toBe(502);
  });
 });
+
+it('retains optional logistics PINs but rejects malformed codes before storage',()=>{
+ const withPins={...input,details:{...input.details,originPin:'679303',destinationPin:'682001'}};
+ expect(validateEnquiry(withPins)?.details).toMatchObject({originPin:'679303',destinationPin:'682001'});
+ expect(validateEnquiry({...withPins,details:{...withPins.details,originPin:'012345'}})).toBeNull();
+ expect(validateEnquiry({...withPins,details:{...withPins.details,destinationPin:'682'}})).toBeNull();
+});

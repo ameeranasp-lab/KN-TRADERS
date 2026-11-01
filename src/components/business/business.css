@@ -118,3 +118,6 @@
 @media (max-width: 1023px) { .corporate-search { padding-inline: 1rem; } .corporate-search-panel { position: static; width: 100%; max-height: 40vh; margin-bottom: 1rem; } }
 
 @media (max-width: 380px) { .corporate-header a[aria-label="KN TRADERS home"] > span { font-size: 1rem; } .corporate-header a[aria-label="KN TRADERS home"] > span > span { display: none; } .corporate-header a[aria-label="KN TRADERS home"] img { height: 40px; } .corporate-divisions { gap: .25rem 1rem; } }
+
+/* Leave the last footer links reachable around the persistent human-help shortcut. */
+.corporate-experience > footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }

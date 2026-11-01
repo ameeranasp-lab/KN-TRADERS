@@ -5,7 +5,7 @@ export type EnquiryInput = {
 };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fields: Record<Division, string[]> = {
-  LOGISTICS: ['origin','destination','date','flexibility','cargo','weight','unit','dimensions','packages','loading','unloading','notes','category','packaging','vehicle','frequency','access','handling'],
+  LOGISTICS: ['origin','destination','originPin','destinationPin','date','flexibility','cargo','weight','unit','dimensions','packages','loading','unloading','notes','category','packaging','vehicle','frequency','access','handling'],
   REAL_ESTATE: ['intent','type','location','budget','area','areaUnit','bedrooms','timing','features','visitDate','visitTime','role','notes','priorities','furnishing','readiness'],
   CORPORATE: ['service','location','requirement'],
   INTERNATIONAL: ['service','country','timezone','requirement'],
@@ -24,6 +24,7 @@ export function validateEnquiry(raw: unknown): EnquiryInput | null {
   const required = division === 'LOGISTICS' ? ['origin','destination','cargo'] : division === 'REAL_ESTATE' ? ['intent','type','location'] : division === 'INTERNATIONAL' ? ['country','requirement'] : ['service','requirement'];
   if (required.some(k => !details[k] || details[k].length < 2)) return null;
   for (const k of ['weight','area']) if (details[k] && (!Number.isFinite(Number(details[k])) || Number(details[k]) <= 0)) return null;
+  if (division === 'LOGISTICS' && ['originPin','destinationPin'].some(key=>details[key] && !/^[1-9]\d{5}$/.test(details[key]))) return null;
   if (division === 'LOGISTICS' && details.unit && !['kg','tonnes'].includes(details.unit)) return null;
   if (division === 'REAL_ESTATE' && details.areaUnit && !['sq ft','sq m','cents','acres'].includes(details.areaUnit)) return null;
   for (const k of ['date','visitDate']) if (details[k] && (!/^\d{4}-\d{2}-\d{2}$/.test(details[k]) || !Number.isFinite(Date.parse(details[k])) || new Date(details[k]).toISOString().slice(0,10) !== details[k])) return null;

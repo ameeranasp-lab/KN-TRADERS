@@ -50,10 +50,10 @@ const App = () => (
             <FestivalOverlay />
             <MotionConfig reducedMotion="user"><BrowserRouter>
               <RouteSeo />
+              <GatedWhatsApp />
               <BusinessBoundary>
               <ScrapExperienceProvider>
               <SteelFX />
-              <GatedWhatsApp />
               <FestivalBanner />
               <div className="kn-route-shell">
                 <AnimatedRoutes />
