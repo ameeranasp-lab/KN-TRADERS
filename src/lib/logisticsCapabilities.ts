@@ -69,7 +69,7 @@ export const emptyCapabilities:LogisticsCapabilities={
  schemaVersion:1,revision:'awaiting-approved-partner-data',publishedAt:null,tiers:[],lanes:[],rates:[],fleet:[],testimonials:[],metrics:[],
 };
 export const validLogisticsPin=(value:string)=>/^[1-9]\d{5}$/.test(value);
-function reviewed(row:{approved:true;verifiedAt:string},now:number){return row.approved===true && Date.parse(row.verifiedAt)<=now;}
+function reviewed(row:{approved?:boolean;verifiedAt?:string},now:number){return row.approved===true && typeof row.verifiedAt==='string' && Date.parse(row.verifiedAt)<=now;}
 export function routeCoverage(data:LogisticsCapabilities|null,originPin:string,destinationPin:string,now=Date.now()){
  if(!validLogisticsPin(originPin)||!validLogisticsPin(destinationPin))return {status:'incomplete' as const,tiers:[]};
  if(!data)return {status:'unavailable' as const,tiers:[]};

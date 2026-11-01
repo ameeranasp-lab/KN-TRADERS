@@ -1,6 +1,7 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { cwd } from 'node:process';
 import { logisticsCapabilitiesSchema } from '../src/lib/logisticsCapabilities';
 import LogisticsEvidence from '../src/components/business/LogisticsEvidence';
 import { StaticRouter } from 'react-router-dom/server';
@@ -17,7 +18,7 @@ import RatesGuideContent from '../src/components/RatesGuideContent';
 import { publicPaths, getPageSeo, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
 
 export function publishedLogisticsData() {
-  const source=JSON.parse(readFileSync(resolve(process.cwd(),'public/data/logistics-capabilities.json'),'utf8'));
+  const source=JSON.parse(readFileSync(resolve(cwd(),'public/data/logistics-capabilities.json'),'utf8'));
   const result=logisticsCapabilitiesSchema.safeParse(source);
   if(!result.success)throw new Error('Published logistics data failed approval/schema validation.');
   for(const kind of ['tiers','lanes','rates','fleet','testimonials','metrics'] as const) {
