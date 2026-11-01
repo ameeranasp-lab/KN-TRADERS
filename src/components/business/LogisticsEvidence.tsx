@@ -1,5 +1,5 @@
 import React from 'react';
-import type { LogisticsCapabilities } from '@/lib/logisticsCapabilities';
+import type { LogisticsCapabilities } from '../../lib/logisticsCapabilities';
 
 export default function LogisticsEvidence({data,now=Date.now()}:{data:LogisticsCapabilities|null;now?:number}) {
  if(!data)return null;

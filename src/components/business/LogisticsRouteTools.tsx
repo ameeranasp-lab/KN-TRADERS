@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import type { LogisticsDataState } from '@/hooks/useLogisticsCapabilities';
 import { estimateFreight, routeCoverage, validLogisticsPin, type LogisticsCapabilities } from '@/lib/logisticsCapabilities';
 
-const money=(value:number)=>value.toLocaleString('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+const money=(value:number)=>value.toLocaleString('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2});
 const whatsapp=(message:string)=>'https://wa.me/919497871067?text='+encodeURIComponent(message);
 function useReviewClock(data:LogisticsCapabilities|null) {
  const [now,setNow]=useState(Date.now);

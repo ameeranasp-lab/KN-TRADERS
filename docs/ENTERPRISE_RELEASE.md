@@ -66,7 +66,7 @@ The earlier implementation checkpoint d8c9ed911fbe5543442f7744c9aff6f73a7b773b p
 - 63 route/viewport checks at 320, 360, 375, 390, 430, 768, 1024, 1440 and 1920px; 36 automated corporate accessibility scans.
 - Preview build/noindex/sitemap checks.
 
-Latest logistics changes are undergoing a new full run; final results must be recorded below after they finish. Automated checks use synthetic fixtures and mocked external integrations. Screenshots and lab LCP/CLS observations are attached to the workflow artifact. They are not real-user Core Web Vitals, full WCAG certification, production delivery or a manually inspected live backend.
+The latest logistics validation is recorded in the PR checks and final validation summary, with screenshots/JSON in the workflow artifact. Do not treat a pending run as a pass. Automated checks use synthetic fixtures and mocked external integrations. Screenshots and lab LCP/CLS observations are attached to the workflow artifact. They are not real-user Core Web Vitals, full WCAG certification, production delivery or a manually inspected live backend.
 
 ## Remaining work and release gates
 
@@ -85,3 +85,18 @@ Brand continuity, service distinctions, error honesty, calculator reliability an
 ## Rollback
 
 Revert reviewed application/data commits or restore the previous tested frontend artifact. Disable optional features that lack verified configuration. Preserve enquiry records, private storage and migration history; do not drop customer tables or restore false success behavior.
+
+## Main file map
+
+| Area | Relevant files/services |
+| --- | --- |
+| SEO and distinct divisions | src/data/serviceProfiles.ts, src/lib/seo.ts, RouteSeo.tsx, ServiceOverview.tsx, build/seoPages.tsx, vite.config.ts, scripts/check-seo.mjs, scripts/seo-baseline.json |
+| Public rates and calculation | src/lib/publicRates.ts, useScrapRates.tsx, pricingCalculator.ts, scrapCatalog.ts, RateControls.tsx, ScrapRates.tsx, RatesPage.tsx, src/lib/mcp/rates.ts and MCP tools |
+| Persistent estimates and quotation handoff | estimatePersistence.ts, ScrapExperience.tsx, quoteBooking.ts, bookingItems.ts, BookingPage.tsx, BookingConfirmation.tsx |
+| Tracking and notifications | OTPVerification.tsx, OrderHistory.tsx, ContactVerification.tsx, send-tracking-otp, send-customer-notification, update-booking-status and admin decision components |
+| Logistics tools | logisticsCapabilities.ts, useLogisticsCapabilities.ts, LogisticsRouteTools.tsx, LogisticsEvidence.tsx, LogisticsExperience.tsx, public/data/logistics-capabilities.json |
+| Persistent human help | App.tsx, FloatingWhatsApp.tsx, shared contact positioning and corporate footer styles |
+| Reliability and accuracy | AppErrorBoundary.tsx, NotFound.tsx, businessDetails.ts, validationSchemas.ts, AboutUs.tsx, ContactUs.tsx, HeroSection.tsx, photo assistance and AI policy handlers |
+| Verification | Enterprise safety workflow, client credential guard, corporate/scrap/logistics browser scripts and focused handler/domain/component tests |
+
+The PR Files changed view is the authoritative complete file manifest. No existing logo image assets were replaced. No new dependency or external infrastructure was introduced for the logistics additions.
