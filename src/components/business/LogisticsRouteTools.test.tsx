@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { LogisticsRouteChecker, LogisticsFreightEstimator } from './LogisticsRouteTools';
 import LogisticsEvidence from './LogisticsEvidence';
 import { logisticsFixture } from '@/test/logisticsFixture';
 import { emptyCapabilities, type LogisticsCapabilities } from '@/lib/logisticsCapabilities';
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.useRealTimers();});
 function Harness({data=logisticsFixture()}:{data?:LogisticsCapabilities}) {
  const [pins,setPins]=useState({originPin:'',destinationPin:''}),[vehicle,setVehicle]=useState('Help me choose'),[weight,setWeight]=useState('');
  const source={data,loading:false,error:null,refresh:async()=>{}};
@@ -59,4 +59,17 @@ describe('approved fleet and social evidence',()=>{
   expect(screen.getByText('Test fixture author')).toBeInTheDocument();
   expect(screen.queryByText(/500\+ successful|25\+ states/)).toBeNull();
  });
+});
+
+it('withdraws a displayed estimate at rate expiry without losing the enquiry fields',()=>{
+ vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-01T12:00:00Z'));
+ const data=logisticsFixture();data.rates[0].validUntil=new Date(Date.now()+1000).toISOString();
+ render(<Harness data={data}/>);fillPins();
+ fireEvent.change(screen.getByLabelText('Cargo weight'),{target:{value:'500'}});
+ fireEvent.change(screen.getByLabelText('Published vehicle option for estimate'),{target:{value:'Synthetic LCV (test only)'}});
+ expect(document.querySelector('[data-freight-estimate]')).toHaveTextContent('₹3,000');
+ act(()=>{vi.advanceTimersByTime(1001);});
+ expect(document.querySelector('[data-freight-estimate]')).toBeNull();
+ expect(screen.getByLabelText('Cargo weight')).toHaveValue('500');
+ expect(screen.getByLabelText('Origin PIN code')).toHaveValue('679303');
 });

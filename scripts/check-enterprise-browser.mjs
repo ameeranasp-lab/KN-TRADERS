@@ -13,7 +13,9 @@ try {
   await delay(200);
  }
  if(!ready)throw new Error('Preview server did not become ready');
- const child=spawn(process.execPath,['scripts/check-corporate.mjs'],{stdio:'inherit',env:{...process.env,CORPORATE_TEST_URL:origin}});
- const exit=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',resolve);});
- if(exit!==0)throw new Error('Corporate browser validation failed: '+exit);
+ for(const script of ['scripts/check-corporate.mjs','scripts/check-logistics-journey.mjs']){
+  const child=spawn(process.execPath,[script],{stdio:'inherit',env:{...process.env,CORPORATE_TEST_URL:origin}});
+  const exit=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',resolve);});
+  if(exit!==0)throw new Error('Browser validation failed: '+script+' '+exit);
+ }
 } finally {server.kill('SIGTERM');}
