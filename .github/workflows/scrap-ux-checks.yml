@@ -1,35 +1,75 @@
-name: Scrap UX checks
+name: Enterprise safety checks
 on:
   pull_request:
     paths:
       - 'src/**'
+      - 'supabase/**'
+      - 'build/**'
+      - 'scripts/**'
+      - 'public/**'
+      - 'index.html'
+      - '*config*'
       - 'package*.json'
       - '.github/workflows/scrap-ux-checks.yml'
-      - 'scripts/check-scrap-journey.mjs'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: enterprise-safety-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       VITE_SUPABASE_URL: https://example.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: local-validation-only
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: isolated-ci-only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: npx vitest run src/lib/scrapUx.test.ts src/hooks/useRateHistory.test.tsx src/lib/scrapCatalog.test.ts src/lib/quoteBooking.test.ts src/components/scrap/ScrapExperience.test.tsx src/pages/BookingPage.test.tsx src/utils/pricingCalculator.test.ts
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npx tsc --noEmit -p tsconfig.node.json
+      - run: npm test
+      - name: Verify existing private business schema in an isolated database
+        env:
+          LOCAL_POSTGRES_URL: postgres://postgres:isolated-ci-only@127.0.0.1:55432/postgres
+        run: npm run check:business-db
       - run: npm run build
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright
+      - run: npm run check:seo
+      - run: npm run check:client-secrets
       - run: npx playwright install --with-deps chromium
       - run: node scripts/check-scrap-journey.mjs
+      - run: node scripts/check-enterprise-browser.mjs
+      - name: Ensure preview HTML cannot be indexed
+        env:
+          SEO_DEPLOYMENT_TARGET: preview
+        run: npm run build
+      - run: node scripts/check-seo.mjs --preview
+      - name: Dependency advisory inventory
+        if: always()
+        run: |
+          mkdir -p test-results
+          npm audit --omit=dev --json > test-results/dependency-audit.json || test "$?" = 1
+          node -e "const r=JSON.parse(require('node:fs').readFileSync('test-results/dependency-audit.json','utf8')); console.log('Dependency advisory counts:', JSON.stringify(r.metadata?.vulnerabilities));"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: scrap-journey-screenshots
-          path: test-results/scrap-*.png
+          name: enterprise-validation
+          path: test-results/
           if-no-files-found: ignore

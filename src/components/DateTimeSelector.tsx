@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CalendarIcon, Clock } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { preferredTimeSlots, validRequestedDate } from "@/lib/businessDetails";
 
 interface DateTimeSelectorProps {
   date: Date | undefined;
@@ -14,14 +15,7 @@ interface DateTimeSelectorProps {
   onTimeSlotChange: (value: string) => void;
 }
 
-const timeSlots = [
-  "10:00 AM - 12:00 PM",
-  "12:00 PM - 02:00 PM", 
-  "02:00 PM - 04:00 PM",
-  "04:00 PM - 06:00 PM",
-  "06:00 PM - 08:00 PM",
-  "08:00 PM - 10:00 PM"
-];
+const timeSlots = preferredTimeSlots;
 
 export default function DateTimeSelector({ 
   date, 
@@ -32,11 +26,12 @@ export default function DateTimeSelector({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
-        <Label>Pickup Date *</Label>
+        <Label htmlFor="requested-date">Preferred date *</Label>
         <Popover>
           <PopoverTrigger asChild>
             <Button
               variant="outline"
+              id="requested-date"
               className={cn(
                 "w-full justify-start text-left font-normal",
                 !date && "text-muted-foreground"
@@ -51,7 +46,7 @@ export default function DateTimeSelector({
               mode="single"
               selected={date}
               onSelect={onDateChange}
-              disabled={(date) => date < new Date()}
+              disabled={(date) => !validRequestedDate(date)}
               initialFocus
               className="p-3 pointer-events-auto"
             />
@@ -59,12 +54,12 @@ export default function DateTimeSelector({
         </Popover>
       </div>
       <div className="space-y-2">
-        <Label className="flex items-center gap-2">
+        <Label htmlFor="requested-time" className="flex items-center gap-2">
           <Clock className="w-4 h-4" />
           Time Slot *
         </Label>
         <Select value={timeSlot} onValueChange={onTimeSlotChange}>
-          <SelectTrigger>
+          <SelectTrigger id="requested-time">
             <SelectValue placeholder="Select time slot" />
           </SelectTrigger>
           <SelectContent>

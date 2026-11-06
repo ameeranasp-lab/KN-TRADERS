@@ -34,32 +34,32 @@ const AboutUs = () => {
     {
       icon: Truck,
       title: "Doorstep Scrap Pickup",
-      description: "We offer convenient doorstep pickup services, saving you time and effort. Our trained collection team arrives at your location to collect scrap materials directly from your home or business premises."
+      description: "Share your location, material and approximate quantity. Our Pattambi team reviews collection feasibility and discusses transport arrangements before a pickup is confirmed."
     },
     {
       icon: Scale,
       title: "Scrap Buying & Selling",
-      description: "We buy all types of scrap materials at competitive market rates. Our transparent pricing ensures you receive fair value for your recyclable items. We also supply quality scrap materials to industries and manufacturers."
+      description: "Discuss metal, machinery and industrial scrap with our team. Acceptance depends on the material, grade, condition, quantity and location. Special or regulated goods require separate review."
     },
     {
       icon: Recycle,
       title: "Metal Scrap Handling",
-      description: "Specializing in ferrous and non-ferrous metals including Aluminium, Copper, Brass, Steel, and Iron. We process and recycle metals responsibly to minimize environmental impact."
+      description: "Discuss aluminium, copper, brass, steel and iron lots with our team. Share the grade where known, condition, approximate quantity and any mixed materials."
     },
     {
       icon: Building2,
       title: "MS Scrap & Industrial Materials",
-      description: "We handle Mild Steel (MS) scrap, industrial cables, machinery scrap, and heavy industrial materials. Our equipment and expertise allow us to manage large-scale industrial scrap collection."
+      description: "For factory and industrial lots, send an inventory, location and site-access details. The team reviews the material, scope, handling and transport requirements before agreeing to proceed."
     },
     {
       icon: Shield,
       title: "Electronic Scrap (E-Waste)",
-      description: "Safe and responsible handling of electronic waste including mobile phones, laptops, computer components, PCB boards, televisions, and cables. We follow proper e-waste recycling protocols."
+      description: "Electrical and electronic equipment needs individual review. Disclose batteries, fluids, condition and other relevant contents. Regulated materials require specific approval and appropriate handling arrangements."
     },
     {
       icon: Users,
       title: "Old Machinery & Transformers",
-      description: "We purchase and dismantle old machinery, transformers, motors, radiators, and heavy equipment. Our team has the expertise to handle complex industrial equipment safely."
+      description: "For installed or heavy assets, share the equipment description, condition, dimensions, photographs and access restrictions. Decommissioning, loading and other responsibilities must be agreed separately."
     }
   ];
 
@@ -80,37 +80,37 @@ const AboutUs = () => {
       step: 3,
       icon: ClipboardCheck,
       title: "Select Scrap Items",
-      description: "Choose the type and estimated quantity of scrap materials you want to sell. Our system provides real-time price estimates based on current market rates."
+      description: "Choose your material and approximate quantity. Where a public rate is available, the calculator provides an indicative estimate; the team confirms the actual quotation."
     },
     {
       step: 4,
       icon: Clock,
       title: "Schedule Pickup",
-      description: "Select your preferred date and time slot for pickup. Our team will arrive during your chosen time window for maximum convenience."
+      description: "Share a preferred date and time window. A submitted preference is not an appointment; our team confirms availability and collection arrangements separately."
     },
     {
       step: 5,
       icon: Truck,
       title: "Doorstep Collection",
-      description: "Our trained collection team arrives at your doorstep with proper equipment. We handle all the heavy lifting and loading of scrap materials."
+      description: "Confirm who provides loading, lifting equipment, safe access and transport before a collection is arranged. A website enquiry alone does not provide those services."
     },
     {
       step: 6,
       icon: Scale,
       title: "Inspection & Weighing",
-      description: "All materials are carefully inspected for quality and accurately weighed using calibrated equipment. You can witness the entire weighing process for complete transparency."
+      description: "Discuss inspection, material grade and the weighing method before agreeing to a transaction. Ask the team how the weight and any deductions will be recorded for your lot."
     },
     {
       step: 7,
       icon: Wallet,
       title: "Fair Pricing & Payment",
-      description: "Based on material type, quality, and weight, we calculate the final amount using our transparent pricing system. Payment is made immediately upon completion."
+      description: "The final amount depends on the assessed grade, quantity and agreed terms. Confirm the payment method, timing, recipient and any transport arrangements with the team before proceeding."
     },
     {
       step: 8,
       icon: ThumbsUp,
       title: "Service Completion",
-      description: "Once payment is done, you receive a digital receipt. We ensure your premises are left clean after collection. Your satisfaction is our priority."
+      description: "Agree how the transaction, weighing and payment will be recorded. Retain the confirmed quotation and any records issued for your transaction."
     }
   ];
 
@@ -123,7 +123,7 @@ const AboutUs = () => {
     {
       icon: Scale,
       title: "Fair Pricing",
-      description: "We offer competitive market rates for all scrap materials. Our pricing is updated regularly to reflect current market conditions, ensuring you always get fair value."
+      description: "Published figures are indicative. Ask the team to confirm the applicable grade, quantity, market conditions and commercial terms for your material before proceeding."
     },
     {
       icon: Heart,
@@ -133,17 +133,17 @@ const AboutUs = () => {
     {
       icon: CheckCircle,
       title: "Reliability",
-      description: "When we commit to a pickup time, we honor it. Our reliable service has earned the trust of thousands of customers across India."
+      description: "Clear material details and location help our team assess your request. Confirm the scope, timing and responsibilities directly before making an arrangement."
     },
     {
       icon: Shield,
       title: "Safety First",
-      description: "We prioritize safety in all our operations. Our team is trained in proper handling procedures, especially for electronic and industrial scrap materials."
+      description: "Describe site conditions, access restrictions and any special handling concerns in advance. The team will review the requirement before agreeing to any collection or handling arrangement."
     },
     {
       icon: Leaf,
       title: "Environmental Responsibility",
-      description: "We are committed to responsible recycling practices. Every piece of scrap we collect is processed in an environmentally friendly manner, contributing to a greener planet."
+      description: "Provide accurate material information and discuss safe handling before proceeding. Confirm the appropriate arrangements for the specific lot rather than assuming every item is accepted."
     }
   ];
 
@@ -194,7 +194,7 @@ const AboutUs = () => {
             
             <div className="prose prose-lg max-w-none space-y-6 text-muted-foreground">
               <p className="text-base md:text-lg leading-relaxed">
-                <strong className="text-foreground">KN TRADERS</strong> is a professionally managed scrap trading company headquartered in <strong className="text-foreground">Pattambi, Palakkad District, Kerala</strong>. With years of experience in the recycling industry, we have established ourselves as a reliable name in the collection, purchase, and processing of various scrap materials across India.
+                <strong className="text-foreground">KN TRADERS</strong> is a professionally managed scrap trading company headquartered in <strong className="text-foreground">Pattambi, Palakkad District, Kerala</strong>. Metal and industrial scrap trading is our primary activity. We also receive logistics and real-estate enquiries, with each requirement reviewed separately by our team.
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
@@ -202,11 +202,11 @@ const AboutUs = () => {
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
-                What sets us apart is our commitment to transparency, fair pricing, and customer satisfaction. We use modern equipment for accurate weighing, maintain up-to-date market rates, and ensure prompt payment to all our customers. Our trained team handles all types of scrap materials with expertise and care.
+                Our website helps you prepare a clear enquiry. Material prices are indicative, and acceptance, inspection, weighing, payment and transport terms require confirmation. We do not guarantee collection at every address.
               </p>
               
               <p className="text-base md:text-lg leading-relaxed">
-                At KN TRADERS, we believe that responsible recycling is not just a business—it's our contribution to environmental sustainability. Every piece of scrap we collect is processed through proper channels, reducing waste and promoting a circular economy.
+                Separating materials and sharing accurate details helps the assessment process. Ask our team about the handling arrangements for your specific lot, especially where special permissions or treatment may be required.
               </p>
             </div>
           </div>
@@ -255,7 +255,7 @@ const AboutUs = () => {
       <section className="py-12 md:py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-4">Materials We Handle</h2>
+            <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-4">Materials for Assessment</h2>
             <div className="w-24 h-1 bg-primary mx-auto rounded-full"></div>
           </div>
           

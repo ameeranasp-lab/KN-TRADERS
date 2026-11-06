@@ -1,8 +1,9 @@
-import {afterEach,describe,it,expect} from 'vitest';
+import {afterEach,beforeEach,describe,it,expect} from 'vitest';
 import {quoteBookingItems} from './quoteBooking';
 import {FIXED_SCRAP_RATES} from '@/data/scrapRates';
 import {setLiveRates} from '@/utils/pricingCalculator';
-afterEach(()=>setLiveRates(FIXED_SCRAP_RATES));
+beforeEach(()=>setLiveRates(FIXED_SCRAP_RATES));
+afterEach(()=>setLiveRates([]));
 describe('booking handoff',()=>{
  it('carries each material and quantity and ignores client-supplied money',()=>{
    setLiveRates([{...FIXED_SCRAP_RATES[0],rate:140}]);

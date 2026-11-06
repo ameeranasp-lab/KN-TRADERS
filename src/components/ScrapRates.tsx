@@ -1,5 +1,5 @@
 import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
-import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
+import { normalizeCategory, seriesKey, weekTrend, canEstimate } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
 import { QuantityInput, MaterialLabel, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +38,7 @@ const scaleIn = {
 };
 
 export default function ScrapRates() {
-  const { openQuote, t, language, rates } = useScrapExperience();
+  const { openQuote, t, language, rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
   
@@ -65,7 +65,7 @@ export default function ScrapRates() {
           variants={fadeInUp}
         >
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 md:mb-4">
-            <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Today's Scrap Rates</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Scrap Rate Guide</h2>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground mb-2 px-4">
             Indicative buying rates — confirm your final quote with our team
@@ -79,6 +79,8 @@ export default function ScrapRates() {
           
         </motion.div>
         <RateControls catalog={catalog} />
+        {ratesLoading && <p role="status" className="py-6 text-center text-muted-foreground">Loading current rates…</p>}
+        {ratesError && <div role="alert" className="my-4 p-4 rounded-lg border border-border bg-accent/30"><p className="text-sm">{ratesError}</p><Button variant="outline" className="mt-3" onClick={() => void refreshRates()}>Retry rates</Button></div>}
         {/* Rates Grid - Mobile optimized */}
         <motion.div 
           className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"
@@ -118,7 +120,7 @@ export default function ScrapRates() {
                           animate={{ scale: 1, opacity: 1 }}
                           transition={{ duration: 0.3 }}
                         >
-                          ₹{item.rate}
+                          {canEstimate(item.rate) ? item.rate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Request Current Quote'}
                         </motion.div>
                         <div className="text-xs md:text-sm text-muted-foreground">per {item.unit}</div>
                       </div>
@@ -126,6 +128,7 @@ export default function ScrapRates() {
                     <p className="text-[10px] md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2">
                       {item.description}
                     </p>
+                    {item.lastUpdated && <p className="text-xs text-muted-foreground mb-2">Updated <time dateTime={item.lastUpdated}>{new Date(item.lastUpdated).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</time></p>}
                     <QuantityInput rate={item} />
                     <motion.div whileTap={{ scale: 0.95 }}>
                       <Button 
@@ -146,7 +149,7 @@ export default function ScrapRates() {
 
         <CatalogPagination catalog={catalog} />
 
-        {filteredRates.length === 0 && (
+        {!ratesLoading && !ratesError && filteredRates.length === 0 && (
           <motion.div 
             className="text-center py-8 md:py-12"
             initial={{ opacity: 0 }}

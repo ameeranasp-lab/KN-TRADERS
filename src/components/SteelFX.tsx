@@ -19,7 +19,8 @@ const SteelFX = () => {
 
   // Scroll reveal for sections and cards
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || typeof IntersectionObserver === 'undefined') return;
+    const observed = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add("steel-in"); io.unobserve(e.target); }
@@ -30,12 +31,13 @@ const SteelFX = () => {
       document.querySelectorAll("main section, main .rounded-lg.border, main [class*='rounded-xl'], main article")
         .forEach((el) => {
           if (el.getBoundingClientRect().top > window.innerHeight * 0.9) {
+            observed.add(el);
             el.classList.add("steel-reveal");
             io.observe(el);
           }
         });
     }, 150);
-    return () => { window.clearTimeout(t); io.disconnect(); };
+    return () => { window.clearTimeout(t); io.disconnect(); observed.forEach(el=>el.classList.remove('steel-reveal','steel-in')); };
   }, [pathname, enabled]);
 
   // Pointer sheen on cards

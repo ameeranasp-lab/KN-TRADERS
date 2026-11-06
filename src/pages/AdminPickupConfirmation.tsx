@@ -100,10 +100,10 @@ export default function AdminPickupConfirmation() {
     let emailed = false;
     if (booking.email) {
       try {
-        const { error: fnError } = await supabase.functions.invoke('send-customer-notification', {
+        const { data: delivery, error: fnError } = await supabase.functions.invoke('send-customer-notification', {
           body: { booking: { ...booking, status }, status, customMessage: message },
         });
-        emailed = !fnError;
+        emailed = !fnError && delivery?.accepted === true;
       } catch (e) {
         console.error('Failed to send customer notification:', e);
       }
@@ -113,7 +113,7 @@ export default function AdminPickupConfirmation() {
     toast({
       title: status === 'accepted' ? 'Pickup approved' : 'Pickup declined',
       description: emailed
-        ? 'The customer has been emailed your message.'
+        ? 'The email provider accepted your message. Delivery is not yet confirmed.'
         : booking.email
           ? 'Status saved, but the email could not be sent. Send it on WhatsApp instead.'
           : 'Status saved. No email on file — send the message on WhatsApp.',

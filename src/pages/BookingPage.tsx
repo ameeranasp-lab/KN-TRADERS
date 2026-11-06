@@ -1,6 +1,10 @@
 import { quoteBookingItems } from "@/lib/quoteBooking";
 import { format } from "date-fns";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useScrapExperience } from "@/components/scrap/ScrapExperience";
+import { serializeBookingItems } from "@/lib/bookingItems";
+import { preferredTimeSlots, validRequestedDate } from "@/lib/businessDetails";
+import { calculateItemValue } from "@/utils/pricingCalculator";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +38,8 @@ interface ScrapItem {
 
 export default function BookingPage() {
   const navigate = useNavigate();
+  const {rates,ratesLoading} = useScrapExperience();
+  const inFlight = useRef(false);
   const bookingsOpen = useFeature("bookingsOpen");
   const photoUploadEnabled = useFeature("photoUpload");
 
@@ -61,6 +67,7 @@ export default function BookingPage() {
   useEffect(() => {
     const state = location.state as { quoteItems?: unknown; quoteLocation?: unknown; quoteNotes?: unknown; preselectedItem?: { category: string; rate: number; unit: string } } | null;
     if (state?.quoteItems) {
+      if (ratesLoading || !rates.length) return;
       const items = quoteBookingItems(state.quoteItems);
       if (items.length) {
         setScrapItems(items);
@@ -74,7 +81,7 @@ export default function BookingPage() {
     if (state?.preselectedItem) {
       const { category, rate, unit } = state.preselectedItem;
       const newItem: ScrapItem = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         material: category,
         category: category,
         quantity: unit === "piece" ? "1" : "",
@@ -91,11 +98,14 @@ export default function BookingPage() {
       // Clear the location state to prevent re-adding on refresh
       window.history.replaceState({}, document.title);
     }
-  }, [location.state]);
+  }, [location.state, rates, ratesLoading]);
+  useEffect(() => {
+    setScrapItems(items => items.map(item => ({...item,estimatedValue:calculateItemValue(item.category,item.material,item.quantity)})));
+  }, [rates]);
 
   const addScrapItem = () => {
     const newItem: ScrapItem = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       material: "",
       category: "",
       quantity: "",
@@ -108,17 +118,18 @@ export default function BookingPage() {
     setScrapItems(items => 
       items.map(item => 
         item.id === id
-          ? { ...item, [field]: field === "estimatedValue" ? Number(value) || 0 : value }
+          ? { ...item, ...(field === 'category' ? {category:value,material:'',estimatedValue:0} : field === 'estimatedValue' ? {} : {[field]:value}) }
           : item
       )
     );
+    setScrapItems(items => items.map(item => ({...item,estimatedValue:calculateItemValue(item.category,item.material,item.quantity)})));
   };
 
   const removeScrapItem = (id: string) => {
     setScrapItems(items => items.filter(item => item.id !== id));
   };
 
-  // Handle adding AI-analyzed items to the scrap list
+  // Photo suggestions require customer-entered quantity and human review; do not copy guessed weight/prices.
   const handleAddAIItems = (analyzedItems: AnalyzedItem[]) => {
     const newItems: ScrapItem[] = analyzedItems.map(item => {
       // Map AI-detected material to closest available material in our catalog
@@ -133,8 +144,8 @@ export default function BookingPage() {
         id: `ai-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         material: matchedMaterial,
         category: item.category,
-        quantity: item.estimatedWeight.toString(),
-        estimatedValue: item.estimatedPrice
+        quantity: '',
+        estimatedValue: 0
       };
     });
 
@@ -146,6 +157,7 @@ export default function BookingPage() {
   };
 
   const handleSubmit = async () => {
+    if (inFlight.current) return;
     if (!bookingsOpen) {
       toast({
         title: "Pickups Paused",
@@ -186,15 +198,20 @@ export default function BookingPage() {
       return;
     }
 
-    if (!date) {
+    if (!validRequestedDate(date)) {
       toast({
         title: "Date Required",
-        description: "Please select a pickup date",
+        description: "Select today or a future preferred date. Collection requires confirmation.",
         variant: "destructive",
       });
       return;
     }
 
+    let persistedItems: ReturnType<typeof serializeBookingItems>;
+    try { persistedItems = serializeBookingItems(scrapItems); } catch (error) {
+      toast({title:'Check material details',description:error instanceof Error ? error.message : 'Review your materials and quantities.',variant:'destructive'});
+      return;
+    }
     if (scrapItems.length === 0) {
       toast({
         title: "Items Required",
@@ -204,7 +221,7 @@ export default function BookingPage() {
       return;
     }
 
-    if (!formData.timeSlot) {
+    if (!(preferredTimeSlots as readonly string[]).includes(formData.timeSlot)) {
       toast({
         title: "Time Slot Required",
         description: "Please select a preferred time slot",
@@ -223,10 +240,11 @@ export default function BookingPage() {
       return;
     }
 
+    inFlight.current = true;
     setIsSubmitting(true);
     
     // Nationwide transport is quoted after the team reviews the request.
-    const { distance, pickup_fee: pickupFee, total_estimate: totalEstimate } = getPickupEstimate(scrapItems);
+    const { distance, pickup_fee: pickupFee, total_estimate: totalEstimate } = getPickupEstimate(persistedItems);
 
     const bookingData = {
       name: validationResult.data.name,
@@ -238,12 +256,8 @@ export default function BookingPage() {
       state: validationResult.data.state || null,
       preferred_date: format(date, "yyyy-MM-dd"),
       preferred_time: formData.timeSlot,
-      scrap_items: scrapItems.map(item => ({
-        category: item.category,
-        weight: parseFloat(item.quantity) || 0,
-        rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
-      })),
-      notes: formData.notes || null,
+      scrap_items: persistedItems,
+      notes: validationResult.data.notes || null,
       distance,
       pickup_fee: pickupFee,
       total_estimate: totalEstimate,
@@ -265,9 +279,10 @@ export default function BookingPage() {
       });
       console.error('Booking error:', error);
       setIsSubmitting(false);
+      inFlight.current = false;
       return;
     }
-    // Note: Email notification is sent via database trigger (notify_new_booking)
+    // Saving does not establish notification delivery; provider/trigger setup must be verified separately.
     
     // Prepare booking details for confirmation page
     const bookingDetails = {
@@ -280,16 +295,13 @@ export default function BookingPage() {
       pincode: formData.pincode,
       preferred_date: format(date, "yyyy-MM-dd"),
       preferred_time: formData.timeSlot,
-      scrap_items: scrapItems.map(item => ({
-        category: item.category,
-        weight: parseFloat(item.quantity) || 0,
-        rate: item.estimatedValue / (parseFloat(item.quantity) || 1)
-      })),
+      scrap_items: persistedItems,
       total_estimate: totalEstimate,
       notes: formData.notes
     };
     
     setIsSubmitting(false);
+    inFlight.current = false;
     
     // Navigate to confirmation page with booking details
     navigate("/booking/confirmation", { state: { booking: bookingDetails } });
@@ -400,12 +412,16 @@ export default function BookingPage() {
                   <Label htmlFor="notes">Additional Notes (Optional)</Label>
                   <Textarea
                     id="notes"
+                    maxLength={2000}
+                    aria-invalid={!!validationErrors.notes}
+                    aria-describedby={validationErrors.notes ? "notes-error" : undefined}
                     placeholder="Any special instructions or additional information"
                     value={formData.notes}
                     onChange={(e) => handleFormChange('notes', e.target.value)}
                   />
                 </div>
 
+                {validationErrors.notes && <p id="notes-error" role="alert" className="text-sm text-destructive">{validationErrors.notes}</p>}
                 <TermsAcceptance
                   accepted={termsAccepted}
                   onAcceptChange={(accepted) => {
@@ -425,7 +441,7 @@ export default function BookingPage() {
                   size="xl" 
                   className="w-full"
                   onClick={handleSubmit}
-                  disabled={isSubmitting || !termsAccepted || !bookingsOpen}
+                  disabled={isSubmitting || !termsAccepted || !bookingsOpen || ratesLoading || !rates.length}
                 >
                   <Calendar className="mr-2" />
                   {isSubmitting ? "Submitting..." : "Submit Pickup Request"}

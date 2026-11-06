@@ -1,3 +1,4 @@
+import { businessDetails } from "@/lib/businessDetails";
 import { Link } from 'react-router-dom';
 import EnquirySubmission from '@/components/business/EnquirySubmission';
 import { useRef, useState } from 'react';
@@ -266,28 +267,9 @@ export default function ContactUs() {
                   <CardTitle>Business Hours</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2">
-                    <motion.div 
-                      className="flex justify-between"
-                      whileHover={{ x: 5 }}
-                    >
-                      <span className="text-muted-foreground">Monday - Friday</span>
-                      <span className="font-medium">9:00 AM - 6:00 PM</span>
-                    </motion.div>
-                    <motion.div 
-                      className="flex justify-between"
-                      whileHover={{ x: 5 }}
-                    >
-                      <span className="text-muted-foreground">Saturday</span>
-                      <span className="font-medium">9:00 AM - 4:00 PM</span>
-                    </motion.div>
-                    <motion.div 
-                      className="flex justify-between"
-                      whileHover={{ x: 5 }}
-                    >
-                      <span className="text-muted-foreground">Sunday</span>
-                      <span className="font-medium">Closed</span>
-                    </motion.div>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap justify-between gap-3"><span className="text-muted-foreground">{businessDetails.hours.days}</span><span className="font-medium">{businessDetails.hours.time}</span></div>
+                    <p className="text-xs text-muted-foreground">Collection, transport and property visits require a separately confirmed arrangement.</p>
                   </div>
                 </CardContent>
               </Card>

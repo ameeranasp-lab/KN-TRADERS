@@ -14,6 +14,7 @@ import MobileNavBar from "./components/MobileNavBar";
 import PriceChat from "./components/PriceChat";
 
 import RouteSeo from "./components/RouteSeo";
+import { MotionConfig } from "framer-motion";
 import SteelFX from "./components/SteelFX";
 import BusinessBoundary from "./components/business/BusinessBoundary";
 
@@ -47,12 +48,12 @@ const App = () => (
             <Toaster />
             <Sonner position="top-center" />
             <FestivalOverlay />
-            <BrowserRouter>
+            <MotionConfig reducedMotion="user"><BrowserRouter>
               <RouteSeo />
+              <GatedWhatsApp />
               <BusinessBoundary>
               <ScrapExperienceProvider>
               <SteelFX />
-              <GatedWhatsApp />
               <FestivalBanner />
               <div className="kn-route-shell">
                 <AnimatedRoutes />
@@ -61,7 +62,7 @@ const App = () => (
               <MobileNavBar />
               </ScrapExperienceProvider>
               </BusinessBoundary>
-            </BrowserRouter>
+            </BrowserRouter></MotionConfig>
           </TooltipProvider>
         </FestivalProvider>
       </SiteSettingsProvider>

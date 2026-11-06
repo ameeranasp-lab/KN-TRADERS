@@ -1,27 +1,16 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import logo from '@/assets/kn-traders-logo-new.png';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
-    </div>
-  );
-};
-
-export default NotFound;
+export default function NotFound() {
+ return <main className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+  <div className="max-w-xl text-center space-y-6">
+   <img src={logo} alt="KN TRADERS" className="h-24 w-auto mx-auto"/>
+   <p className="text-sm font-semibold text-muted-foreground">404 · Page not found</p>
+   <h1 className="text-3xl md:text-4xl font-bold">Let’s find the right place.</h1>
+   <p className="text-muted-foreground">This page is unavailable. Explore our businesses or speak with the team.</p>
+   <Button asChild><Link to="/">Return to Home</Link></Button>
+   <nav aria-label="Find a service" className="flex flex-wrap justify-center gap-5 text-sm"><Link className="underline" to="/scrap-trading">Scrap Trading</Link><Link className="underline" to="/logistics">Logistics</Link><Link className="underline" to="/real-estate">Real Estate</Link><Link className="underline" to="/contact">Contact</Link></nav>
+  </div>
+ </main>;
+}

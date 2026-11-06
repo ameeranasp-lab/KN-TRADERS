@@ -1,7 +1,9 @@
+import { serviceProfiles } from '../data/serviceProfiles';
+
 export const businessPreviewPages = {
   '/services': { title: 'KN TRADERS | Scrap Trading, Logistics & Real Estate', description: 'KN TRADERS is based in Pattambi, India, with scrap trading as its primary activity alongside logistics and real-estate enquiries. International business enquiries welcome for assessment.', heading: 'KN TRADERS' },
-  '/logistics': { title: 'Logistics Enquiries | KN TRADERS', description: 'Discuss your transport requirement with KN TRADERS. Share your origin, destination, goods and preferred date; arrangements are confirmed with our team.', heading: 'Logistics' },
-  '/real-estate': { title: 'Real Estate Enquiries | KN TRADERS', description: 'Discuss a property enquiry with KN TRADERS. Share your preferred location, property type and requirements directly with our team.', heading: 'Real Estate' },
+  '/logistics': { title: serviceProfiles['/logistics'].title, description: serviceProfiles['/logistics'].description, heading: serviceProfiles['/logistics'].headline },
+  '/real-estate': { title: serviceProfiles['/real-estate'].title, description: serviceProfiles['/real-estate'].description, heading: serviceProfiles['/real-estate'].headline },
 } as const;
 export type BusinessPath = keyof typeof businessPreviewPages;
 export const businessPaths = Object.keys(businessPreviewPages) as BusinessPath[];
@@ -10,8 +12,8 @@ export function isBusinessPath(path: string): path is BusinessPath {
 }
 export const businessServices = [
   { name: 'Scrap Trading', path: '/scrap-trading', description: 'Metal and industrial scrap enquiries, buying rates and material assessment.', primary: true },
-  { name: 'Logistics', path: '/logistics', description: 'Discuss your transport requirement and the arrangements with our team.', primary: false },
-  { name: 'Real Estate', path: '/real-estate', description: 'Start a conversation about your property requirements.', primary: false },
+  { name: 'Logistics', path: '/logistics', description: 'Route, cargo and handling requirements for transport-partner assessment.', primary: false },
+  { name: 'Real Estate', path: '/real-estate', description: 'Buying, selling, rental or letting requirements, shaped around purpose and location.', primary: false },
 ] as const;
 export function businessWhatsApp(service: string) {
   return `https://wa.me/919497871067?text=${encodeURIComponent(`Hello KN TRADERS, I would like to discuss a ${service.toLowerCase()} enquiry.`)}`;

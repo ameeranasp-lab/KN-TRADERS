@@ -2,6 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import LogisticsExperience from './LogisticsExperience';
+vi.mock('@/hooks/useLogisticsCapabilities',()=>({useLogisticsCapabilities:()=>({data:null,loading:false,error:null,refresh:async()=>{}})}));
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe('logistics enquiry handoff',()=>{
  it('retains the route and cargo through review and hands off to WhatsApp without a booking claim',()=>{

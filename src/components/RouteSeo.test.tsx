@@ -1,11 +1,11 @@
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter, Link } from 'react-router-dom';
 import RouteSeo from './RouteSeo';
 import { publicPaths, getPageSeo } from '../lib/seo';
 
-afterEach(() => { cleanup(); document.head.innerHTML = ''; });
+afterEach(() => { cleanup(); document.head.innerHTML = ''; vi.unstubAllEnvs(); });
 describe('metadata on client navigation', () => {
   it('clears stale robots and googlebot exclusions when loading the homepage', () => {
     document.head.innerHTML = '<meta name="robots" content="noindex"><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex"><meta name="bingbot" content="noindex">';
@@ -35,10 +35,10 @@ describe('metadata on client navigation', () => {
   });
 });
 
-it('owns preview metadata and clears it on corporate and utility navigation',()=>{
+it('owns distinct service metadata and clears it on corporate and utility navigation',()=>{
  const view=render(<MemoryRouter initialEntries={['/logistics']}><RouteSeo/><Link to="/">Corporate</Link><Link to="/admin">Staff</Link></MemoryRouter>);
  expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
- expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content','noindex, follow');
+ expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content','index, follow, max-image-preview:large');
  fireEvent.click(view.getByText('Corporate'));
  expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
  expect(document.title).toBe(getPageSeo('/')?.title);
@@ -46,4 +46,20 @@ it('owns preview metadata and clears it on corporate and utility navigation',()=
  fireEvent.click(view.getByText('Staff'));
  expect(document.querySelector('link[rel="canonical"]')).toBeNull();
  expect(document.querySelector('script[data-seo="page"]')).toBeNull();
+});
+
+it('keeps preview deployments excluded even when moving between public services', () => {
+ vi.stubEnv('VITE_SEO_NOINDEX', 'true');
+ const view = render(<MemoryRouter initialEntries={['/logistics']}><RouteSeo /><Link to="/real-estate">Property</Link><Link to="/">Home</Link></MemoryRouter>);
+ for (const name of ['Property', 'Home']) {
+  expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content','noindex, follow');
+  expect(document.querySelector('script[data-seo="page"]')).toBeNull();
+  fireEvent.click(view.getByText(name));
+ }
+ expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content','noindex, follow');
+});
+it('consolidates the existing services overview with the company homepage', () => {
+ render(<MemoryRouter initialEntries={['/services']}><RouteSeo /></MemoryRouter>);
+ expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href','https://kntraders.com/');
+ expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/^index,/);
 });

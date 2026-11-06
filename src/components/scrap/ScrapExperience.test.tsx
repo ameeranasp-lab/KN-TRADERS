@@ -3,12 +3,13 @@ import {render,screen,fireEvent,within,cleanup} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 vi.mock('@/hooks/useScrapRates',()=>({useScrapRates:()=>({rates:[
  {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',description:'Wire',trend:'stable'},
- {id:'p',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',description:'Computer',trend:'stable'}
+ {id:'p',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',description:'Computer',trend:'stable'},
+ {id:'q',category:'Industrial',material:'Machinery',rate:0,unit:'tonne',description:'Assessment required',trend:'stable'}
 ]})}));
 import {ScrapExperienceProvider,useScrapExperience,QuantityInput,PinEnquiry} from './ScrapExperience';
 function Harness(){
  const {rates,openQuote}=useScrapExperience();
- return <><QuantityInput rate={rates[0]}/><QuantityInput rate={rates[1]}/><button onClick={()=>openQuote(rates[0])}>Sell Now</button><PinEnquiry/></>;
+ return <><QuantityInput rate={rates[0]}/><QuantityInput rate={rates[1]}/><QuantityInput rate={rates[2]}/><button onClick={()=>openQuote(rates[0])}>Sell Now</button><PinEnquiry/></>;
 }
 function setup(){return render(<MemoryRouter><ScrapExperienceProvider><Harness/></ScrapExperienceProvider></MemoryRouter>);}
 beforeEach(()=>{sessionStorage.clear();localStorage.clear();});
@@ -39,6 +40,20 @@ describe('quote cart journey',()=>{
    expect(screen.getByLabelText('Quantity Laptop (piece)')).toHaveValue('2');
    expect(document.querySelector('[data-cart-total]')?.textContent).toContain('2,000');
  });
+ it('keeps unpriced materials in the enquiry without counting them as free or showing a fake price',()=>{
+  setup();
+  fireEvent.change(screen.getByLabelText('Quantity Copper (kg)'),{target:{value:'50'}});
+  fireEvent.change(screen.getByLabelText('Quantity Machinery (tonne)'),{target:{value:'1.25'}});
+  expect(document.querySelector('[data-cart-total]')?.textContent).toContain('10,000');
+  fireEvent.click(screen.getByRole('button',{name:'Sell Now'}));
+  const dialog=screen.getByRole('dialog');
+  fireEvent.change(within(dialog).getByLabelText('Pickup location'),{target:{value:'Pattambi yard'}});
+  fireEvent.click(within(dialog).getByRole('button',{name:'Review quote'}));
+  expect(within(dialog).getByText(/total includes priced items only/)).toBeInTheDocument();
+  const url=new URL(within(dialog).getByRole('link',{name:'Continue in WhatsApp'}).getAttribute('href')!);
+  expect(url.searchParams.get('text')).toContain('Machinery: 1.25 tonne · Quote required');
+  expect(url.searchParams.get('text')).not.toContain('₹0');
+ });
  it('validates PIN without promising serviceability',()=>{
    setup();
    const input=screen.getByLabelText('Indian PIN code');
@@ -49,4 +64,18 @@ describe('quote cart journey',()=>{
    fireEvent.click(screen.getByRole('button',{name:'Check enquiry options'}));
    expect(screen.getByText(/Nationwide enquiries accepted/)).toHaveTextContent('team confirms pickup availability');
  });
+});
+
+it('can request human assessment without a published material price or a made-up calculation',()=>{
+ setup();
+ fireEvent.click(screen.getByRole('button',{name:'Sell Now'}));
+ const dialog=screen.getByRole('dialog');
+ fireEvent.click(within(dialog).getByRole('button',{name:'Remove Copper'}));
+ fireEvent.change(within(dialog).getByLabelText('Pickup location'),{target:{value:'Pattambi yard'}});
+ fireEvent.change(within(dialog).getByLabelText('Optional details'),{target:{value:'Please assess a mixed machinery lot.'}});
+ fireEvent.click(within(dialog).getByRole('button',{name:'Review quote'}));
+ const link=within(dialog).getByRole('link',{name:'Continue in WhatsApp'});
+ expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain('Please assess a mixed machinery lot.');
+ expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain('Quote required');
+ expect(within(dialog).queryByRole('link',{name:'Use the full Sell Scrap form'})).toBeNull();
 });

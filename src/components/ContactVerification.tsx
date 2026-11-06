@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 type Turnstile = {render:(element:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void};
 declare global { interface Window { turnstile?: Turnstile } }
-export default function ContactVerification({onToken,action = 'contact'}:{onToken:(token:string)=>void;action?:'contact'|'business_enquiry'}) {
+export default function ContactVerification({onToken,action = 'contact'}:{onToken:(token:string)=>void;action?:'contact'|'business_enquiry'|'tracking_otp'}) {
   const node = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken); callback.current = onToken;
   const [failed,setFailed] = useState(false);

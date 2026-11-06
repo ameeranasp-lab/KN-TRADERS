@@ -1,41 +1,70 @@
 import { readFile, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+
 const base = 'https://kntraders.com';
+const preview = process.argv.includes('--preview');
+const required = ['/', '/scrap-trading', '/logistics', '/real-estate', '/bulk-industrial-scrap', '/rates', '/booking', '/about', '/contact', '/blog',
+ '/blog/iron-steel-scrap-price-per-kg-india', '/blog/brass-scrap-price-per-kg-india'];
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
-const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-assert.equal(urls.length, 15);
-assert.ok(urls.includes(`${base}/bulk-industrial-scrap`));
-assert.ok(urls.includes(`${base}/scrap-trading`));
+const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+const robots = await readFile('dist/robots.txt','utf8');
+assert.match(robots, /Sitemap: https:\/\/kntraders\.com\/sitemap\.xml/);
+assert.doesNotMatch(robots, /Disallow:\s*\/\s*$/m, 'Public crawling accidentally blocked');
+// A checked-in baseline catches unintended loss of established URLs and newly approved services.
+const baseline = JSON.parse(await readFile('scripts/seo-baseline.json','utf8'));
+assert.equal(new Set(baseline).size, baseline.length);
+for(const path of required) assert.ok(baseline.includes(path), 'Missing protected path '+path);
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
-for (const slug of ['iron-steel-scrap-price-per-kg-india', 'brass-scrap-price-per-kg-india']) {
-  assert.ok(urls.includes(`${base}/blog/${slug}`));
+assert.equal(urls.length, preview ? 0 : baseline.length);
+if(!preview) assert.deepEqual([...urls].sort(),baseline.map(p=>base+p).sort());
+const titles = new Set(), descriptions = new Set();
+for (const path of [...baseline, '/services']) {
+ const canonical = base+(path==='/services'?'/':path);
+ const html = await readFile(path==='/'?'dist/index.html':'dist'+path+'/index.html','utf8');
+ const doc = new JSDOM(html).window.document;
+ assert.equal(doc.querySelectorAll('title').length,1,path);
+ assert.equal(doc.querySelectorAll('link[rel="canonical"]').length,1,path);
+ assert.equal(doc.querySelector('link[rel="canonical"]').href,canonical,path);
+ assert.equal(doc.querySelector('meta[property="og:url"]').content,canonical,path);
+ assert.equal(doc.querySelector('meta[property="og:image"]').content,base+'/kn-traders-logo.png',path);
+ assert.equal(doc.querySelectorAll('meta[name="robots"]').length,1,path);
+ assert.equal(doc.querySelector('meta[name="robots"]').content,preview?'noindex, follow':'index, follow, max-image-preview:large',path);
+ assert.equal(doc.querySelectorAll('meta[name="googlebot"],meta[name="bingbot"]').length,0,path);
+ assert.equal(doc.querySelectorAll('h1').length,1,path);
+ assert.ok(doc.querySelector('#root').textContent.length>200,path);
+ const description=doc.querySelector('meta[name="description"]')?.content;
+ assert.ok(description?.length>=70,path+' useful description');
+ assert.doesNotMatch(html, /undefined|og:image[^>]*lovable\.|rel="icon"[^>]*lovable\./i);
+ const schemas=[...doc.querySelectorAll('script[type="application/ld+json"]')];
+ assert.equal(schemas.length,preview?0:1,path);
+ for(const script of schemas) {
+  const json=JSON.parse(script.textContent);
+  assert.doesNotMatch(JSON.stringify(json),/ratingValue|aggregateRating|priceValidUntil/);
+  const graph=json['@graph'];
+  assert.equal(graph.find(n=>n['@type']==='Organization').name,'KN TRADERS');
+  if(['/logistics','/real-estate','/scrap-trading'].includes(path))
+   assert.equal(graph.find(n=>n['@type']==='Service').url,canonical);
+ }
+ for(const script of doc.querySelectorAll('script[src]')) await access('dist'+script.getAttribute('src'));
+ for(const link of doc.querySelectorAll('a[href^="/"]')) {
+  const target=new URL(link.getAttribute('href'),base);
+  assert.ok(baseline.includes(target.pathname)||target.pathname==='/services',path+': broken internal destination '+target.pathname);
+ }
+ if(path!=='/services') { titles.add(doc.title); descriptions.add(description); }
+ if(path==='/logistics') assert.match(doc.querySelector('#root').textContent,/Cargo description, weight and dimensions/);
+ if(path==='/real-estate') assert.match(doc.querySelector('#root').textContent,/Budget or asking price/);
 }
-const titles = new Set();
-for (const url of urls) {
-  const path = new URL(url).pathname;
-  const file = path === '/' ? 'dist/index.html' : `dist${path}/index.html`;
-  const html = await readFile(file, 'utf8');
-  const doc = new JSDOM(html).window.document;
-  assert.equal(doc.querySelectorAll('title').length, 1, path);
-  assert.equal(doc.querySelectorAll('link[rel="canonical"]').length, 1, path);
-  assert.equal(doc.querySelector('link[rel="canonical"]').href, url);
-  assert.match(doc.querySelector('meta[name="robots"]').content, /^index,/);
-  assert.equal(doc.querySelectorAll('h1').length, 1, path);
-  assert.ok(doc.querySelector('#root').textContent.length > 200, path);
-  for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) JSON.parse(script.textContent);
-  for (const script of doc.querySelectorAll('script[src]')) await access(`dist${script.getAttribute('src')}`);
-  for (const link of doc.querySelectorAll('a[href^="/"]')) {
-    const target = new URL(link.getAttribute('href'), base);
-    assert.ok(urls.includes(`${base}${target.pathname}`) || ['/services','/logistics','/real-estate'].includes(target.pathname), `${path}: unknown internal link ${target.pathname}`);
-  }
-  titles.add(doc.title);
+assert.equal(titles.size,baseline.length,'Duplicate public titles');
+assert.equal(descriptions.size,baseline.length,'Duplicate public descriptions');
+for(const path of ['/auth','/admin','/order-history','/booking/confirmation','/.lovable/oauth/consent']) {
+ assert.ok(!urls.includes(base+path));
+ const doc=new JSDOM(await readFile('dist'+path+'/index.html','utf8')).window.document;
+ assert.equal(doc.querySelector('meta[name="robots"]').content,'noindex, follow',path);
+ assert.equal(doc.querySelector('link[rel="canonical"]'),null,path);
+ assert.equal(doc.querySelector('script[type="application/ld+json"]'),null,path);
 }
-assert.equal(titles.size, urls.length);
-for (const path of ['/auth', '/admin', '/order-history', '/booking/confirmation']) {
-  assert.ok(!urls.includes(`${base}${path}`));
-  const doc = new JSDOM(await readFile(`dist${path}/index.html`, 'utf8')).window.document;
-  assert.equal(doc.querySelector('meta[name="robots"]').content, 'noindex, follow');
-  assert.equal(doc.querySelector('link[rel="canonical"]'), null);
-}
-console.log(`Validated ${urls.length} generated public pages and 4 utility routes.`);
+const missing=new JSDOM(await readFile('dist/404.html','utf8')).window.document;
+assert.equal(missing.querySelector('meta[name="robots"]').content,'noindex, follow');
+assert.equal(missing.querySelector('link[rel="canonical"]'),null);
+console.log('SEO guard passed: '+baseline.length+' public URLs, company alias, private routes, metadata, service HTML, schema, assets and '+(preview?'preview exclusions.':'production indexing.'));

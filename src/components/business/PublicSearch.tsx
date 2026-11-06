@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { publicPaths, getPageSeo } from '@/lib/seo';
 import { businessPaths, businessPreviewPages } from '@/lib/businessPreview';
-const entries=[...publicPaths.map(path=>({path,...getPageSeo(path)!})),...businessPaths.map(path=>({path,...businessPreviewPages[path]}))];
+const entries=[...publicPaths.map(path=>({path,...getPageSeo(path)!})),...businessPaths.filter(path=>!publicPaths.includes(path) && path!=='/services').map(path=>({path,...businessPreviewPages[path]}))];
 export default function PublicSearch() {
  const [query,setQuery]=useState('');
  const term=query.trim().toLowerCase();

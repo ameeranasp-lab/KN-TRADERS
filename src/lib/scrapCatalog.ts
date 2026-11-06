@@ -1,16 +1,19 @@
 import type { ScrapRate } from '@/data/scrapRates';
 import { categoriesFor, normalizeCategory, parseQuantity, canEstimate, lineEstimate } from './scrapUx';
-export type SortOrder = 'category' | 'name' | 'low' | 'high';
-export interface CatalogFilter { search: string; category: string; unit: string; sort: SortOrder }
+export type SortOrder = 'category' | 'name' | 'low' | 'high' | 'recent';
+export interface CatalogFilter { search: string; category: string; unit: string; sort: SortOrder; priceAvailability?: 'all' | 'priced' | 'quote' }
 export function filterCatalog(rates: ScrapRate[], filter: CatalogFilter, translate: (name: string) => string = () => '') {
-  const query = filter.search.trim().toLocaleLowerCase();
+  const query = filter.search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const synonyms:Record<string,string>={aluminium:'aluminum al',copper:'cu',brass:'brass',iron:'ferrous cast iron','ms scrap':'mild steel ms','steel':'mild steel ms','stainless steel':'stainless ss'};
   const categories = categoriesFor(rates);
   return rates.filter(r => (filter.category === 'All' || normalizeCategory(r.category) === filter.category)
     && (filter.unit === 'all' || r.unit.trim().toLowerCase() === filter.unit)
-    && [r.material, r.description, translate(r.material)].some(value => value.toLocaleLowerCase().includes(query)))
+    && (!filter.priceAvailability || filter.priceAvailability === 'all' || (filter.priceAvailability === 'priced' ? canEstimate(r.rate) : !canEstimate(r.rate)))
+    && query.every(term => [r.material,r.description,r.category,normalizeCategory(r.category),translate(r.material),synonyms[r.material.toLowerCase()] || '', 'scrap'].join(' ').toLocaleLowerCase().includes(term)))
     .sort((a,b) => {
       const byName = () => a.material.localeCompare(b.material, 'en') || a.id.localeCompare(b.id);
       if (filter.sort === 'name') return byName();
+      if (filter.sort === 'recent') return (Date.parse(b.lastUpdated || '') || 0) - (Date.parse(a.lastUpdated || '') || 0) || byName();
       if (filter.sort === 'low' || filter.sort === 'high') {
         // Never compare a price per piece directly against a price per kg.
         const unitOrder = a.unit.trim().toLowerCase().localeCompare(b.unit.trim().toLowerCase());
@@ -30,6 +33,6 @@ export function readQuoteCart(raw: string | null): Record<string,string> {
   } catch { return {}; }
 }
 export function cartLines(rates: ScrapRate[], quantities: Record<string,string>) {
-  return rates.filter(r => canEstimate(r.rate) && (parseQuantity(quantities[r.id] ?? '',r.unit) ?? 0) > 0)
+  return rates.filter(r => (parseQuantity(quantities[r.id] ?? '',r.unit) ?? 0) > 0)
     .map(r => ({ ...r, quantity: quantities[r.id], estimatedValue: lineEstimate(r.rate, Number(quantities[r.id])) }));
 }

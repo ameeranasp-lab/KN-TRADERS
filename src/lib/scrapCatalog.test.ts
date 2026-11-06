@@ -32,3 +32,11 @@ describe('quote catalogue',()=>{
    expect(cartLines(rates,{c:'50',p:'2',x:'-2'}).map(r=>r.estimatedValue)).toEqual([10000,2000]);
  });
 });
+
+it('searches material synonyms/categories and filters quote-only items without mixing price units',()=>{
+ expect(filterCatalog(rates,{...filter,search:'Plastic'}).map(r=>r.id)).toEqual(['x']);
+ const more=[...rates,{...rates[0],id:'al',material:'Aluminium',rate:0,lastUpdated:'2026-10-30T12:00:00Z'}];
+ expect(filterCatalog(more,{...filter,search:'aluminum'}).map(r=>r.id)).toEqual(['al']);
+ expect(filterCatalog(more,{...filter,priceAvailability:'quote'}).map(r=>r.id)).toEqual(['al']);
+ expect(filterCatalog(more,{...filter,sort:'recent'})[0].id).toBe('al');
+});

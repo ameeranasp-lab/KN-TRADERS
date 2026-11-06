@@ -6,7 +6,7 @@ export default defineTool({
   name: "get_scrap_rates",
   title: "Get scrap rates",
   description:
-    "List KN Traders' current scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Rates are AI-managed against today's market. Optionally filter by category or material.",
+    "List KN Traders' current scrap buying rates (INR) for metals, industrial scrap, paper, plastic and electronics. Displayed rates are indicative; grade, quantity, condition and location require team confirmation. Optionally filter by category or material.",
   inputSchema: {
     category: z
       .string()
@@ -16,7 +16,8 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ category, material }) => {
-    const live = await getLiveRates();
+    let live: Awaited<ReturnType<typeof getLiveRates>>;
+    try { live = await getLiveRates(); } catch { return { content: [{ type:'text', text:'Published rates are unavailable. Contact KN TRADERS for a current quote.' }], isError:true }; }
     const rates = live.filter(
       (r) =>
         (!category || r.category.toLowerCase() === category.toLowerCase()) &&
@@ -24,7 +25,7 @@ export default defineTool({
     );
 
     const text = rates.length
-      ? rates.map((r) => `${r.material} (${r.category}): ₹${r.rate}/${r.unit} — ${r.description}`).join("\n")
+      ? rates.map((r) => `${r.material} (${r.category}): ${r.rate > 0 ? `₹${r.rate}/${r.unit}` : 'Request Current Quote'} — ${r.description}`).join("\n")
       : "No matching scrap rates found.";
 
     return { content: [{ type: "text", text }], structuredContent: { rates } };

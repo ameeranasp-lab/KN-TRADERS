@@ -12,7 +12,7 @@ try {
     await new Promise(resolve=>setTimeout(resolve,200));
   }
   assert(ready,'preview server did not start');
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
+  browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),args:['--no-sandbox']});
   await mkdir('test-results',{recursive:true});
   const fixtures=[
     ['copper','Metal','Copper',200,'kg'],['iron','Metal','Iron',35,'kg'],

@@ -5,15 +5,16 @@ export const bookingFormSchema = z.object({
     .trim()
     .min(2, "Name must be at least 2 characters")
     .max(100, "Name is too long")
-    .regex(/^[a-zA-Z\s.'-]+$/, "Name can only contain letters, spaces, dots, hyphens and apostrophes"),
+    .regex(/^[\p{L}\p{M}\u200c\u200d\s.'’\-]+$/u, "Use letters, spaces, dots, hyphens or apostrophes in your name"),
   
   phone: z.string()
     .trim()
-    .transform(val => val.replace(/[\s\-\(\)]/g, ''))
+    .transform(val => val.replace(/[\s\-\(\)]/g, '').replace(/^(?:\+91|0091)/, ''))
     .refine(val => /^[6-9]\d{9}$/.test(val), "Enter valid 10-digit Indian mobile number"),
   
   email: z.string()
     .trim()
+    .toLowerCase()
     .email("Enter a valid email address")
     .max(255, "Email is too long")
     .optional()
@@ -27,7 +28,7 @@ export const bookingFormSchema = z.object({
   pincode: z.string()
     .trim()
     .transform(val => val.replace(/\s/g, ''))
-    .refine(val => val === '' || /^\d{6}$/.test(val), "Enter valid 6-digit pincode")
+    .refine(val => val === '' || /^[1-9]\d{5}$/.test(val), "Enter valid 6-digit pincode")
     .optional()
     .or(z.literal('')),
   
@@ -44,7 +45,8 @@ export const bookingFormSchema = z.object({
     .or(z.literal('')),
   
   notes: z.string()
-    .max(1000, "Notes are too long (max 1000 characters)")
+    .trim()
+    .max(2000, "Notes are too long (max 2000 characters)")
     .optional()
     .or(z.literal('')),
 });
