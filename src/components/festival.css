@@ -1,0 +1,103 @@
+/* All seasonal colour and motion stays inside this panel. Brand/UI tokens are untouched. */
+.festival-greeting {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--festival-ink);
+  background: var(--festival-surface);
+  border-bottom: 1px solid var(--festival-highlight);
+  font-family: inherit;
+}
+.festival-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  max-width: 1280px;
+  min-height: 218px;
+  margin-inline: auto;
+}
+.festival-copy { grid-area: 1 / 1; position: relative; z-index: 1; padding: 28px 32px; min-width: 0; }
+.festival-eyebrow { margin: 0 0 12px; color: var(--festival-highlight); font-size: 10px; font-weight: 700; letter-spacing: .16em; line-height: 1.6; text-transform: uppercase; }
+.festival-headline { margin: 0; max-width: 20ch; font-size: clamp(24px, 2.6vw, 37px); font-weight: 750; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
+.festival-caption { max-width: 44ch; margin: 12px 0 0; color: var(--festival-muted); font-size: 13px; line-height: 1.65; }
+.festival-stage { grid-area: 1 / 2; align-self: stretch; min-width: 0; overflow: hidden; pointer-events: none; }
+.festival-artwork { display: block; width: 100%; height: 100%; min-height: 218px; max-height: 260px; }
+.festival-controls { position: absolute; z-index: 2; right: 12px; top: 8px; display: flex; align-items: center; gap: 4px; }
+.festival-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--festival-surface);
+  color: var(--festival-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.festival-control:hover { border-color: var(--festival-highlight); }
+.festival-control:focus-visible { outline: 2px solid var(--festival-ink); outline-offset: 2px; }
+.festival-control svg { width: 15px; height: 15px; flex-shrink: 0; }
+.festival--onam { border-block: 3px double #ad8d48; }
+.festival--republic { border-bottom: 3px solid #55747a; }
+.festival--holi .festival-headline { max-width: 17ch; }
+.festival--valentines .festival-headline { max-width: 16ch; }
+.festival-animated { transform-box: fill-box; transform-origin: center; }
+.festival-flame { animation: festival-lamp-breathe 4.6s ease-in-out infinite alternate; transform-origin: center bottom; }
+.festival-light-bloom { animation: festival-light-open 8s ease-in-out infinite alternate; }
+.festival-pookalam { animation: festival-floral-turn 76s linear infinite; }
+.festival-pigment-cyan { animation: festival-cyan-wash 12s ease-in-out infinite alternate; }
+.festival-pigment-rose { animation: festival-rose-wash 10s ease-in-out infinite alternate; }
+.festival-pigment-gold { animation: festival-gold-wash 14s ease-in-out infinite alternate; }
+.festival-lantern { animation: festival-lantern-sway 9s ease-in-out infinite alternate; transform-origin: center top; }
+.festival-crescent { animation: festival-crescent-rise 13s ease-in-out infinite alternate; }
+.festival-konna { animation: festival-konna-sway 11s ease-in-out infinite alternate; transform-origin: center top; }
+.festival-snow { animation: festival-snowfall 17s ease-in-out infinite alternate; }
+.festival-clock-hand { animation: festival-clock-approach 16s ease-in-out infinite alternate; transform-origin: center bottom; }
+.festival-ribbon-orbit { animation: festival-ribbon-arc 19s ease-in-out infinite alternate; }
+.festival-wind-trails { animation: festival-wind 14s ease-in-out infinite alternate; }
+.festival-kite { animation: festival-kite-soar 12s ease-in-out infinite alternate; }
+.festival-chakra { animation: festival-ceremonial-turn 80s linear infinite; }
+.festival-recovery-orbit { animation: festival-living-orbit 70s linear infinite; }
+.festival-sapling { animation: festival-sapling-grow 8s ease-in-out infinite alternate; transform-origin: center bottom; }
+.festival-heart-weave { animation: festival-ribbon-weave 12s ease-in-out infinite alternate; }
+.festival-greeting[data-motion="paused"] .festival-animated { animation-play-state: paused; }
+.festival-greeting[data-motion="static"] .festival-animated { animation: none; }
+@keyframes festival-lamp-breathe { from { transform: scale(.97, .95); opacity: .82; } to { transform: scale(1, 1.03); opacity: 1; } }
+@keyframes festival-light-open { from { transform: scale(.88); opacity: .3; } to { transform: scale(1.04); opacity: .85; } }
+@keyframes festival-floral-turn { to { transform: rotate(360deg); } }
+@keyframes festival-cyan-wash { from { transform: translate(-3px, 3px) rotate(-2deg); } to { transform: translate(2px, -2px) rotate(1deg); } }
+@keyframes festival-rose-wash { from { transform: translateY(3px) scale(.98); } to { transform: translateY(-2px) scale(1.01); } }
+@keyframes festival-gold-wash { from { transform: rotate(2deg); } to { transform: rotate(-2deg); } }
+@keyframes festival-lantern-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes festival-crescent-rise { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
+@keyframes festival-konna-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes festival-snowfall { from { transform: translateY(-9px); opacity: .5; } to { transform: translateY(13px); opacity: .85; } }
+@keyframes festival-clock-approach { from { transform: rotate(-6deg); } to { transform: rotate(0deg); } }
+@keyframes festival-ribbon-arc { from { transform: translateY(3px); } to { transform: translateY(-3px) rotate(2deg); } }
+@keyframes festival-wind { from { transform: translateX(-4px); } to { transform: translateX(5px); } }
+@keyframes festival-kite-soar { from { transform: translate(-2px, 4px) rotate(-3deg); } to { transform: translate(3px, -5px) rotate(3deg); } }
+@keyframes festival-ceremonial-turn { to { transform: rotate(360deg); } }
+@keyframes festival-living-orbit { to { transform: rotate(360deg); } }
+@keyframes festival-sapling-grow { from { transform: scale(.94); } to { transform: scale(1); } }
+@keyframes festival-ribbon-weave { from { transform: translateX(-2px) scale(.985); } to { transform: translateX(2px) scale(1); } }
+
+@media (max-width: 639px) {
+  .festival-inner { grid-template-columns: minmax(0, 1fr); }
+  .festival-stage { grid-area: 1 / 1; height: 136px; padding-top: 8px; }
+  .festival-artwork { height: 136px; min-height: 0; }
+  .festival-copy { grid-area: 2 / 1; padding: 8px 24px 22px; text-align: center; }
+  .festival-eyebrow { margin-bottom: 8px; font-size: 9px; }
+  .festival-headline { margin-inline: auto; max-width: 25ch; font-size: 23px; }
+  .festival-caption { max-width: 40ch; margin: 9px auto 0; font-size: 12px; }
+  .festival-controls { top: 4px; right: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festival-greeting *, .festival-greeting *::before, .festival-greeting *::after { animation: none !important; transition: none !important; }
+}

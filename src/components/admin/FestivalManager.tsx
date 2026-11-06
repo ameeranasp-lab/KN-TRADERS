@@ -11,7 +11,10 @@ import {
 } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { FESTIVALS } from '@/data/festivals';
+import { FESTIVALS, getFestivalYear } from '@/data/festivals';
+import { getFestivalScene } from '@/data/festivalScenes';
+import { FestivalGreeting } from '@/components/FestivalBanner';
+import { useReducedMotion } from 'framer-motion';
 import type { FestivalMode } from '@/hooks/useFestival';
 import { Sparkles, CalendarOff, CalendarDays } from 'lucide-react';
 
@@ -26,6 +29,13 @@ export default function FestivalManager() {
   const [forcedId, setForcedId] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [previewId, setPreviewId] = useState('diwali');
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (forcedId && getFestivalScene(forcedId)) setPreviewId(forcedId);
+    setPreviewPlaying(false);
+  }, [forcedId]);
 
   useEffect(() => {
     let active = true;
@@ -138,6 +148,22 @@ export default function FestivalManager() {
             </Select>
           </div>
         )}
+
+        <div className="space-y-3">
+          <Label htmlFor="festival-design-preview">Preview festival design</Label>
+          <select id="festival-design-preview" value={previewId}
+            onChange={event => { setPreviewId(event.target.value); setPreviewPlaying(false); }}
+            className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm sm:max-w-sm">
+            {Object.values(FESTIVALS).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+          <p className="text-sm text-muted-foreground">{getFestivalScene(previewId)?.description}</p>
+          <div className="overflow-hidden rounded-lg border border-border">
+            <FestivalGreeting festival={FESTIVALS[previewId]} year={getFestivalYear(previewId)}
+              motion={reduced ? 'static' : previewPlaying ? 'playing' : 'paused'}
+              onToggleMotion={() => setPreviewPlaying(value => !value)} />
+          </div>
+          <p className="text-xs text-muted-foreground">This preview does not change the live campaign. Use the theme controls and Save Setting to publish a selection.</p>
+        </div>
 
         <div className="flex items-center justify-between rounded-lg bg-muted/50 p-4">
           <div className="space-y-1">
