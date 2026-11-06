@@ -26,7 +26,7 @@ const imageAlts = ['Illustrative industrial metal scrap', 'Transport concept ill
 const icons = [Recycle, Truck, Building2];
 const container = 'container mx-auto px-5 md:px-8';
 
-export function ServicesGrid({ compact = false }: { compact?: boolean }) {
+export function ServicesGrid() {
   const track = useRef<HTMLDivElement>(null);
   const move = (direction: number) => {
     const element = track.current;
@@ -35,7 +35,7 @@ export function ServicesGrid({ compact = false }: { compact?: boolean }) {
   };
   return <section id="businesses" className="scroll-mt-24">
     <div className={container}>
-      <div className="flex items-end justify-between gap-4 mb-8"><div><p className="text-sm font-semibold text-accent-foreground mb-3">OUR BUSINESSES</p><h2 className="text-3xl md:text-4xl font-bold">{compact ? 'Explore our businesses.' : 'Three areas. One company.'}</h2></div><div className="flex gap-2 md:hidden shrink-0"><Button variant="outline" size="icon" aria-label="Previous business" onClick={() => move(-1)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Next business" onClick={() => move(1)}><ChevronRight /></Button></div></div>
+      <div className="flex items-end justify-between gap-4 mb-8"><div><p className="text-sm font-semibold text-accent-foreground mb-3">OUR BUSINESSES</p><h2 className="text-3xl md:text-4xl font-bold">Three areas. One company.</h2></div><div className="flex gap-2 md:hidden shrink-0"><Button variant="outline" size="icon" aria-label="Previous business" onClick={() => move(-1)}><ChevronLeft /></Button><Button variant="outline" size="icon" aria-label="Next business" onClick={() => move(1)}><ChevronRight /></Button></div></div>
       <div ref={track} className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-4 md:grid md:grid-cols-3 md:overflow-visible" aria-label="Business areas">
         {businessServices.map((service, index) => {
           const Icon = icons[index];
@@ -97,7 +97,6 @@ function ServicePage({ property }: { property: boolean }) {
     <BusinessHero property={property} />
     <ServiceOverview path={property ? '/real-estate' : '/logistics'} />
     <Suspense fallback={<p role="status" className="container mx-auto px-5 py-10">Loading the enquiry brief…</p>}>{property ? <RealEstateExperience /> : <LogisticsExperience />}</Suspense>
-    <ServicesGrid compact />
   </>;
 }
 
