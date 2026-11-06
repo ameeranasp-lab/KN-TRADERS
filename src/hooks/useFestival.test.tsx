@@ -1,105 +1,87 @@
+import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, act } from "@testing-library/react";
-import { FestivalProvider } from "@/hooks/useFestival";
+import { render, screen, act, cleanup, fireEvent } from "@testing-library/react";
+import { FestivalProvider } from "./useFestival";
 import FestivalBanner from "@/components/FestivalBanner";
-import FestivalOverlay from "@/components/FestivalOverlay";
-
-/**
- * End-to-end festival boundary test: renders the real festival shell on the
- * last day of Onam 2026, crosses midnight into the day after, and asserts the
- * UI is fully back to the default KN Traders theme.
- */
-
-const FESTIVAL_TOKENS = [
-  "--primary",
-  "--primary-glow",
-  "--accent",
-  "--accent-foreground",
-  "--ring",
-  "--hero-gradient",
-  "--accent-gradient",
-];
-
-function Shell() {
-  return (
-    <FestivalProvider>
-      <FestivalBanner />
-      <FestivalOverlay />
-    </FestivalProvider>
-  );
-}
-
+const remote = vi.hoisted(() => ({ mode: "auto", id: null as string | null }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    from: () => ({ select: () => ({ maybeSingle: async () => ({
+      data: { mode: remote.mode, forced_festival_id: remote.id }, error: null,
+    }) }) }),
+    channel: () => ({ on: () => ({ subscribe: () => ({}) }) }),
+    removeChannel: vi.fn(),
+  },
+}));
+vi.mock("@/hooks/useSiteSettings", () => ({
+  useFeature: () => true, useSiteSettings: () => ({ isLoading: false }),
+}));
+const tokens = ["--primary", "--primary-glow", "--accent", "--accent-foreground", "--ring", "--hero-gradient", "--accent-gradient"];
 const root = () => document.documentElement;
-const particles = () =>
-  document.querySelectorAll('[aria-hidden="true"] span, [aria-hidden] span');
+const shell = () => <FestivalProvider><FestivalBanner /></FestivalProvider>;
+async function mount() { const view = render(shell()); await act(async () => {}); return view; }
 
-describe("festival boundary reverts the UI to the default theme", () => {
+describe("festival calendar, settings and brand boundaries", () => {
   beforeEach(() => {
-    localStorage.clear();
-    FESTIVAL_TOKENS.forEach((t) => root().style.removeProperty(t));
+    localStorage.clear(); sessionStorage.clear();
+    remote.mode = "auto"; remote.id = null;
+    window.history.replaceState({}, "", "/");
     root().removeAttribute("data-festival");
-    // Keep requestAnimationFrame real so framer-motion's infinite animations
-    // don't stall the fake clock.
+    tokens.forEach(t => root().style.removeProperty(t));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("shows Onam on the last day, then clears everything after midnight", async () => {
-    // Last day of the Onam 2026 window, late evening local time
-    vi.setSystemTime(new Date(2026, 7, 29, 23, 30, 0));
-
-    render(<Shell />);
-
-    // --- Festival active ---
-    expect(root().getAttribute("data-festival")).toBe("onam");
-    expect(root().style.getPropertyValue("--primary")).toBe("150 60% 38%");
-    expect(root().style.getPropertyValue("--hero-gradient")).not.toBe("");
-    expect(screen.getByRole("region", { name: /onam greeting/i })).toBeInTheDocument();
-    expect(particles().length).toBeGreaterThan(0);
-
-    // --- Cross midnight into 2026-08-30 (no festival) ---
-    await act(async () => {
-      vi.setSystemTime(new Date(2026, 7, 30, 0, 0, 1));
-      // fires the scheduled midnight re-check
-      vi.advanceTimersByTime(31 * 60 * 1000);
-    });
-
-    // Data attribute gone
+  afterEach(() => { cleanup(); vi.useRealTimers(); window.history.replaceState({}, "", "/"); });
+  it("ends Onam exactly at Indian midnight and leaves the company colours untouched", async () => {
+    vi.setSystemTime(new Date("2026-08-29T18:00:00Z"));
+    await mount();
+    expect(root()).toHaveAttribute("data-festival", "onam");
+    expect(screen.getByRole("region", { name: "Onam greeting" })).toBeInTheDocument();
+    expect(document.querySelector("[data-festival-composition='onam']")).toBeInTheDocument();
+    tokens.forEach(t => expect(root().style.getPropertyValue(t)).toBe(""));
+    await act(async () => { vi.advanceTimersByTime(31 * 60 * 1000); });
     expect(root().hasAttribute("data-festival")).toBe(false);
-
-    // All festival design tokens removed -> default CSS values apply again
-    FESTIVAL_TOKENS.forEach((token) => {
-      expect(root().style.getPropertyValue(token)).toBe("");
-    });
-
-    // Banner gone (allow exit animation to settle)
-    await act(async () => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(screen.queryByRole("region", { name: /greeting/i })).toBeNull();
-
-    // Particle overlay gone
-    expect(particles().length).toBe(0);
+    expect(screen.queryByRole("region")).toBeNull();
+    tokens.forEach(t => expect(root().style.getPropertyValue(t)).toBe(""));
   });
-
-  it("does not resurrect a ?festival= preview override after midnight", async () => {
+  it("keeps an explicit preview stable across midnight without writing campaign settings", async () => {
     window.history.replaceState({}, "", "/?festival=diwali");
-    vi.setSystemTime(new Date(2026, 6, 10, 23, 59, 0)); // ordinary day
-
-    render(<Shell />);
-    expect(root().getAttribute("data-festival")).toBe("diwali");
-
-    await act(async () => {
-      vi.setSystemTime(new Date(2026, 6, 11, 0, 0, 1));
-      vi.advanceTimersByTime(5 * 60 * 1000);
-    });
-
-    // Pinned for the session: still diwali, and never mixed with the calendar
-    expect(root().getAttribute("data-festival")).toBe("diwali");
-
-    window.history.replaceState({}, "", "/");
+    vi.setSystemTime(new Date("2026-07-10T18:29:00Z"));
+    await mount();
+    await act(async () => { vi.advanceTimersByTime(2 * 60 * 1000); });
+    expect(root()).toHaveAttribute("data-festival", "diwali");
+    expect(screen.getByRole("region", { name: "Diwali greeting" })).toBeInTheDocument();
+  });
+  it("respects saved off/forced campaigns", async () => {
+    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    remote.mode = "off";
+    const off = await mount();
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(root().hasAttribute("data-festival")).toBe(false);
+    off.unmount(); remote.mode = "forced"; remote.id = "eid";
+    await mount();
+    expect(screen.getByRole("region", { name: "Eid greeting" })).toBeInTheDocument();
+  });
+  it("remembers dismissal for this occurrence and shows the festival again next year", async () => {
+    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    const first = await mount();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss festival greeting" }));
+    expect(screen.queryByRole("region")).toBeNull();
+    first.unmount();
+    const revisit = await mount();
+    expect(screen.queryByRole("region")).toBeNull();
+    revisit.unmount();
+    vi.setSystemTime(new Date("2027-10-29T12:00:00Z"));
+    await mount();
+    expect(screen.getByRole("region", { name: "Diwali greeting" })).toBeInTheDocument();
+  });
+  it("works when local storage is unavailable", async () => {
+    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
+    const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    try {
+      await mount();
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss festival greeting" }));
+      expect(screen.queryByRole("region")).toBeNull();
+    } finally { get.mockRestore(); set.mockRestore(); }
   });
 });

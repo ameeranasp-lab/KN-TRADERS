@@ -1,199 +1,104 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { getActiveFestival, FESTIVALS, type Festival } from "@/data/festivals";
+import { createContext, useContext, useEffect, useId, useMemo, useState } from "react";
+import {
+  getActiveFestival, getFestivalById, getFestivalYear, festivalDismissalKey,
+  msUntilFestivalMidnight, type Festival,
+} from "@/data/festivals";
 import { supabase } from "@/integrations/supabase/client";
 
 export type FestivalMode = "auto" | "forced" | "off";
-
-export interface FestivalSettings {
-  mode: FestivalMode;
-  forced_festival_id: string | null;
-}
-
+export interface FestivalSettings { mode: FestivalMode; forced_festival_id: string | null; }
 interface FestivalContextValue {
   festival: Festival | null;
+  isLoading: boolean;
+  year: number;
   dismissed: boolean;
   dismissBanner: () => void;
   settings: FestivalSettings;
 }
-
 const FestivalContext = createContext<FestivalContextValue>({
-  festival: null,
-  dismissed: false,
-  dismissBanner: () => {},
+  festival: null, isLoading: true, year: new Date().getFullYear(), dismissed: false, dismissBanner: () => {},
   settings: { mode: "auto", forced_festival_id: null },
 });
 
-/** ?festival=diwali lets you preview any theme without waiting for the date */
+/** An explicit preview is local to this browser session; it does not save a campaign. */
 function getOverride(): Festival | null {
   if (typeof window === "undefined") return null;
-  const id = new URLSearchParams(window.location.search).get("festival");
-  if (!id) return null;
-  return FESTIVALS[id] ?? null;
+  return getFestivalById(new URLSearchParams(window.location.search).get("festival"));
 }
-
-/** Resolve the theme from the admin setting: off wins, forced pins one, auto uses the calendar */
-function resolve(
-  settings: FestivalSettings,
-  override: Festival | null
-): Festival | null {
+function resolve(settings: FestivalSettings, override: Festival | null, now: Date): Festival | null {
   if (override) return override;
   if (settings.mode === "off") return null;
-  if (settings.mode === "forced") {
-    return settings.forced_festival_id
-      ? FESTIVALS[settings.forced_festival_id] ?? null
-      : null;
-  }
-  return getActiveFestival();
+  if (settings.mode === "forced") return getFestivalById(settings.forced_festival_id);
+  return getActiveFestival(now);
+}
+function readDismissal(key: string): boolean {
+  try { return window.localStorage.getItem(key) === "1"; } catch { return false; }
 }
 
 export function FestivalProvider({ children }: { children: React.ReactNode }) {
-  // Read ?festival= only once: a preview override must never resurrect itself
-  // on later re-checks (or after navigation drops the query string).
-  const [override] = useState<Festival | null>(() => getOverride());
-  const [settings, setSettings] = useState<FestivalSettings>({
-    mode: "auto",
-    forced_festival_id: null,
-  });
-  const [festival, setFestival] = useState<Festival | null>(
-    () => override ?? getActiveFestival()
-  );
-  const [dismissed, setDismissed] = useState(false);
+  const [override] = useState(getOverride);
+  const [settings, setSettings] = useState<FestivalSettings>({ mode: "auto", forced_festival_id: null });
+  const [isLoading, setIsLoading] = useState(true);
+  const [now, setNow] = useState(() => new Date());
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const channelId = useId();
+  const festival = useMemo(() => resolve(settings, override, now), [settings, override, now]);
+  const key = festival ? festivalDismissalKey(festival.id, now) : "";
+  const dismissed = !!key && (dismissedKey === key || readDismissal(key));
 
-  // Admin campaign control, shared by every visitor and live-updated
   useEffect(() => {
-    let active = true;
+    let active = true, version = 0;
     const load = async () => {
-      const { data } = await supabase
-        .from("festival_settings")
-        .select("mode, forced_festival_id")
-        .maybeSingle();
-      if (active && data) {
+      const request = ++version;
+      try {
+        const { data, error } = await supabase.from("festival_settings").select("mode, forced_festival_id").maybeSingle();
+        if (!active || request !== version || error || !data) return;
         setSettings({
-          mode: (data.mode as FestivalMode) ?? "auto",
-          forced_festival_id: data.forced_festival_id ?? null,
+          mode: ["auto", "forced", "off"].includes(data.mode) ? data.mode as FestivalMode : "auto",
+          forced_festival_id: getFestivalById(data.forced_festival_id)?.id ?? null,
         });
-      }
+      } catch { /* Calendar fallback remains usable when settings cannot be read. */ }
+      finally { if (active && request === version) setIsLoading(false); }
     };
-    load();
-
-    const channel = supabase
-      .channel("festival-settings")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "festival_settings" },
-        () => load()
-      )
+    void load();
+    const channel = supabase.channel("festival-settings-" + channelId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "festival_settings" }, () => void load())
       .subscribe();
+    return () => { active = false; void supabase.removeChannel(channel); };
+  }, [channelId]);
 
+  useEffect(() => {
+    let timeout: number | undefined;
+    const schedule = () => {
+      timeout = window.setTimeout(() => { setNow(new Date()); schedule(); }, msUntilFestivalMidnight());
+    };
+    const recheck = () => { setNow(new Date()); };
+    schedule();
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", recheck);
     return () => {
-      active = false;
-      supabase.removeChannel(channel);
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", recheck);
     };
   }, []);
 
-  useEffect(() => {
-    setFestival(resolve(settings, override));
-  }, [settings, override]);
-
-  // Re-check exactly at the next local midnight so the theme reverts to the
-  // default look the moment a festival window ends — no reload needed.
-  useEffect(() => {
-    let timeout: number | undefined;
-    const tick = () => setFestival(resolve(settings, override));
-
-
-    const scheduleMidnight = () => {
-      const now = new Date();
-      const next = new Date(now);
-      next.setHours(24, 0, 0, 100);
-      timeout = window.setTimeout(() => {
-        tick();
-        scheduleMidnight();
-      }, next.getTime() - now.getTime());
-    };
-
-    scheduleMidnight();
-    // Safety net for devices that suspend timers (phones waking from sleep)
-    const onFocus = () => tick();
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
-    return () => {
-      if (timeout !== undefined) window.clearTimeout(timeout);
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
-    };
-  }, [override, settings]);
-
-  // Reset dismissal when the festival changes
-  useEffect(() => {
-    if (!festival) {
-      setDismissed(false);
-      return;
-    }
-    const key = `festival_banner_dismissed_${festival.id}`;
-    setDismissed(localStorage.getItem(key) === "1");
-  }, [festival]);
-
-
-  // Apply festival design tokens onto the root element
+  // Art has local palettes. Never recolour the logo, forms, prices or navigation.
   useEffect(() => {
     const root = document.documentElement;
-    const KEYS = [
-      "--primary",
-      "--primary-glow",
-      "--accent",
-      "--accent-foreground",
-      "--ring",
-      "--hero-gradient",
-      "--accent-gradient",
-    ];
-
-    const clear = () => {
-      KEYS.forEach((k) => root.style.removeProperty(k));
-      root.removeAttribute("data-festival");
-    };
-
-    if (!festival) {
-      // No festival today: return the site to the default white/blue look
-      clear();
-      return;
-    }
-
-    const tokens: Array<[string, string]> = [
-      ["--primary", festival.theme.primary],
-      ["--primary-glow", festival.theme.primaryGlow],
-      ["--accent", festival.theme.accent],
-      ["--accent-foreground", festival.theme.accentForeground],
-      ["--ring", festival.theme.primary],
-      ["--hero-gradient", festival.theme.heroGradient],
-      [
-        "--accent-gradient",
-        `linear-gradient(135deg, hsl(${festival.theme.primary}), hsl(${festival.theme.primaryGlow}))`,
-      ],
-    ];
-    tokens.forEach(([k, v]) => root.style.setProperty(k, v));
-    root.setAttribute("data-festival", festival.id);
-
-    return clear;
+    if (festival) root.setAttribute("data-festival", festival.id);
+    else root.removeAttribute("data-festival");
+    return () => { root.removeAttribute("data-festival"); };
   }, [festival]);
 
-
-  const value = useMemo<FestivalContextValue>(
-    () => ({
-      festival,
-      dismissed,
-      settings,
-      dismissBanner: () => {
-        if (festival) {
-          localStorage.setItem(`festival_banner_dismissed_${festival.id}`, "1");
-        }
-        setDismissed(true);
-      },
-    }),
-    [festival, dismissed, settings]
-  );
-
+  const value = useMemo<FestivalContextValue>(() => ({
+    festival, isLoading, year: getFestivalYear(festival?.id ?? "", now), dismissed, settings,
+    dismissBanner: () => {
+      if (!key) return;
+      try { window.localStorage.setItem(key, "1"); } catch { /* In-memory dismissal still works. */ }
+      setDismissedKey(key);
+    },
+  }), [festival, isLoading, now, dismissed, settings, key]);
   return <FestivalContext.Provider value={value}>{children}</FestivalContext.Provider>;
 }
-
 export const useFestival = () => useContext(FestivalContext);

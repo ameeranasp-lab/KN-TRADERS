@@ -1,156 +1,97 @@
-/**
- * Per-festival scene design — each festival gets its own particle glyphs,
- * motion language and background artwork so no two festivals look alike.
- */
-
-export type SceneMotion = "fall" | "rise" | "drift" | "burst" | "twinkle";
+/** Individual art direction. Colours are local to the celebration, never the site brand. */
+export type FestivalDesignId =
+  | "diwali" | "onam" | "holi" | "eid" | "vishu" | "christmas"
+  | "newyear" | "independence" | "republic" | "earthday" | "valentines";
 
 export interface FestivalScene {
-  /** How particles travel across the screen */
-  motion: SceneMotion;
-  glyphs: string[];
-  count: number;
-  /** Full-screen decorative background layer (CSS background value) */
-  background: string;
-  /** Optional second layer painted on top of the background */
-  overlay?: string;
-  /** Particles rotate while travelling */
-  spin?: boolean;
-  /** Base particle size in px */
-  size?: number;
+  kind: string;
+  headline: string;
+  description: string;
+  surface: string;
+  ink: string;
+  muted: string;
+  highlight: string;
 }
 
-export const DEFAULT_SCENE: FestivalScene = {
-  motion: "fall",
-  glyphs: ["✨"],
-  count: 14,
-  background:
-    "radial-gradient(65% 45% at 50% 0%, hsl(var(--primary-glow) / 0.14), transparent 70%)",
-};
-
-export const FESTIVAL_SCENES: Record<string, FestivalScene> = {
-  // Oil lamps drifting upward with a warm floor glow
+export const FESTIVAL_SCENES: Record<FestivalDesignId, FestivalScene> = {
   diwali: {
-    motion: "rise",
-    glyphs: ["🪔", "✨", "🎆", "🟡"],
-    count: 20,
-    size: 20,
-    background:
-      "radial-gradient(70% 45% at 50% 100%, hsl(32 95% 52% / 0.22), transparent 72%)",
-    overlay:
-      "radial-gradient(45% 30% at 15% 85%, hsl(45 100% 62% / 0.18), transparent 70%), radial-gradient(45% 30% at 85% 90%, hsl(45 100% 62% / 0.16), transparent 70%)",
+    kind: "lamplit-courtyard",
+    headline: "A thousand lights. One warm wish.",
+    description: "Brass diyas, a rangoli arch and slow golden light blooms.",
+    surface: "#101e35", ink: "#fff3d6", muted: "#d1c5ad", highlight: "#e9b45c",
   },
-  // Pookalam petals falling gently, harvest green wash
   onam: {
-    motion: "drift",
-    glyphs: ["🌺", "🌼", "🌸", "🍃"],
-    count: 22,
-    size: 18,
-    background:
-      "radial-gradient(60% 40% at 50% 0%, hsl(150 60% 38% / 0.16), transparent 70%)",
-    overlay:
-      "conic-gradient(from 0deg at 50% 115%, hsl(45 95% 60% / 0.16), hsl(150 60% 38% / 0.12), hsl(0 75% 55% / 0.12), hsl(45 95% 60% / 0.16))",
-    spin: true,
+    kind: "pookalam-garden",
+    headline: "A season in bloom.",
+    description: "A layered floral pookalam, kasavu borders and a Kerala boat silhouette.",
+    surface: "#f3f0df", ink: "#183f34", muted: "#3e5749", highlight: "#8b5e16",
   },
-  // Colour powder bursting outward from the centre
   holi: {
-    motion: "burst",
-    glyphs: ["🎨", "💜", "💚", "💙", "🧡", "🎊"],
-    count: 26,
-    size: 20,
-    background:
-      "radial-gradient(50% 50% at 50% 50%, hsl(320 75% 55% / 0.14), transparent 68%)",
-    overlay:
-      "radial-gradient(35% 30% at 20% 30%, hsl(180 70% 55% / 0.18), transparent 70%), radial-gradient(35% 30% at 80% 65%, hsl(50 100% 62% / 0.18), transparent 70%)",
-    spin: true,
+    kind: "pigment-studio",
+    headline: "More colour. More possibility.",
+    description: "Overlapping pigment fans and sweeping colour on a warm paper canvas.",
+    surface: "#f9f2ec", ink: "#2f2047", muted: "#5e4863", highlight: "#9b2772",
   },
-  // Lanterns floating up under a crescent sky
   eid: {
-    motion: "rise",
-    glyphs: ["🏮", "🌙", "⭐", "✨"],
-    count: 16,
-    size: 20,
-    background:
-      "linear-gradient(180deg, hsl(168 65% 20% / 0.20), transparent 55%)",
-    overlay:
-      "radial-gradient(35% 25% at 82% 12%, hsl(48 90% 60% / 0.22), transparent 70%)",
+    kind: "crescent-courtyard",
+    headline: "Peace, light and togetherness.",
+    description: "A crescent, geometric arches and three gently suspended lanterns.",
+    surface: "#0d3035", ink: "#f7e8c7", muted: "#d0d9cc", highlight: "#edcc8b",
   },
-  // Golden konna flowers twinkling in place
   vishu: {
-    motion: "twinkle",
-    glyphs: ["🌻", "✨", "🟡", "🌟"],
-    count: 24,
-    size: 18,
-    background:
-      "radial-gradient(70% 50% at 50% 15%, hsl(45 95% 55% / 0.20), transparent 72%)",
-    overlay:
-      "radial-gradient(40% 30% at 15% 90%, hsl(90 55% 50% / 0.16), transparent 70%)",
+    kind: "golden-konna",
+    headline: "A golden beginning.",
+    description: "Cascading konna blossoms, green leaves and a brass kani bowl.",
+    surface: "#fbf1d1", ink: "#403813", muted: "#645521", highlight: "#815d16",
   },
-  // Snow falling straight down over a cool blue night
   christmas: {
-    motion: "fall",
-    glyphs: ["❄️", "🎄", "❅", "🎁"],
-    count: 30,
-    size: 16,
-    background:
-      "linear-gradient(180deg, hsl(210 60% 92% / 0.35), transparent 60%)",
-    overlay:
-      "radial-gradient(40% 30% at 20% 100%, hsl(145 50% 35% / 0.16), transparent 70%), radial-gradient(40% 30% at 80% 100%, hsl(355 70% 45% / 0.14), transparent 70%)",
+    kind: "winter-evergreens",
+    headline: "Warm wishes. A little wonder.",
+    description: "Layered evergreens, hand-drawn ornaments and gentle winter snowfall.",
+    surface: "#102e2c", ink: "#fff2de", muted: "#d3e1d5", highlight: "#eccb8a",
   },
-  // Fireworks bursting from the bottom of the screen
   newyear: {
-    motion: "burst",
-    glyphs: ["🎆", "🎉", "🎊", "✨", "🥂"],
-    count: 28,
-    size: 22,
-    background:
-      "radial-gradient(60% 50% at 50% 100%, hsl(265 75% 58% / 0.22), transparent 72%)",
-    overlay:
-      "radial-gradient(30% 25% at 25% 20%, hsl(45 100% 65% / 0.20), transparent 70%), radial-gradient(30% 25% at 75% 25%, hsl(210 90% 60% / 0.20), transparent 70%)",
-    spin: true,
+    kind: "midnight-clock",
+    headline: "Here's to what comes next.",
+    description: "An ornamental midnight clock, the celebration year and gold ribbon arcs.",
+    surface: "#13213a", ink: "#f3e6c5", muted: "#cbd4e2", highlight: "#e2bc6a",
   },
-  // Tricolour ribbons drifting down
   independence: {
-    motion: "drift",
-    glyphs: ["🇮🇳", "🎊", "🧡", "💚"],
-    count: 20,
-    size: 20,
-    background:
-      "linear-gradient(180deg, hsl(28 95% 52% / 0.18), hsl(0 0% 100% / 0.10) 45%, hsl(145 55% 38% / 0.18))",
+    kind: "tricolour-flight",
+    headline: "Freedom to move forward.",
+    description: "Tricolour wind trails, soaring kites and an open-sky composition.",
+    surface: "#edf4f6", ink: "#143341", muted: "#415d68", highlight: "#a35114",
   },
-  // Same colours, calmer parade sparkle
   republic: {
-    motion: "twinkle",
-    glyphs: ["🇮🇳", "⭐", "✨"],
-    count: 18,
-    size: 20,
-    background:
-      "linear-gradient(180deg, hsl(28 95% 52% / 0.16), transparent 50%, hsl(145 55% 38% / 0.16))",
+    kind: "chakra-pavilion",
+    headline: "Many voices. One republic.",
+    description: "A 24-spoke Ashoka Chakra, a ceremonial pavilion and tricolour panels.",
+    surface: "#f4f0e6", ink: "#193851", muted: "#465869", highlight: "#185a60",
   },
-  // Leaves swirling with an earthy horizon
   earthday: {
-    motion: "drift",
-    glyphs: ["🍃", "🌿", "♻️", "🌍"],
-    count: 22,
-    size: 18,
-    background:
-      "radial-gradient(70% 45% at 50% 100%, hsl(150 65% 36% / 0.20), transparent 72%)",
-    overlay:
-      "radial-gradient(45% 30% at 50% 0%, hsl(190 70% 45% / 0.16), transparent 70%)",
-    spin: true,
+    kind: "living-orbit",
+    headline: "A little care goes a long way.",
+    description: "A living globe, a growing sapling and three circular-recovery arrows.",
+    surface: "#e5f0e6", ink: "#173f33", muted: "#375f50", highlight: "#2c614e",
   },
-  // Hearts rising softly
   valentines: {
-    motion: "rise",
-    glyphs: ["❤️", "💗", "💞", "✨"],
-    count: 22,
-    size: 18,
-    background:
-      "radial-gradient(65% 45% at 50% 100%, hsl(340 75% 55% / 0.18), transparent 72%)",
-    overlay:
-      "radial-gradient(40% 30% at 50% 0%, hsl(350 90% 68% / 0.16), transparent 70%)",
+    kind: "woven-kindness",
+    headline: "Made better by kindness.",
+    description: "Two interlaced heart ribbons and delicate botanical linework.",
+    surface: "#f8eaeb", ink: "#522439", muted: "#6c4354", highlight: "#95375b",
   },
 };
 
-export const getFestivalScene = (id: string): FestivalScene =>
-  FESTIVAL_SCENES[id] ?? DEFAULT_SCENE;
+export function getFestivalScene(id: string): FestivalScene | null {
+  return Object.prototype.hasOwnProperty.call(FESTIVAL_SCENES, id)
+    ? FESTIVAL_SCENES[id as FestivalDesignId]
+    : null;
+}
+
+/** Keep task, account, confirmation and unknown routes free of seasonal decoration. */
+export function isFestivalGreetingPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return ["/", "/services", "/scrap-trading", "/logistics", "/real-estate", "/rates",
+    "/bulk-industrial-scrap", "/contact", "/about", "/blog"].includes(path) ||
+    /^\/blog\/[^/]+$/.test(path);
+}

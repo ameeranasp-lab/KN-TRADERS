@@ -51,7 +51,7 @@ export const FEATURE_LABELS: Record<FeatureKey, { title: string; description: st
   },
   festivalTheme: {
     title: "Festival theming",
-    description: "Seasonal colours, banners and particle effects.",
+    description: "Individual festival artwork and greetings with pause and dismiss controls.",
   },
   cinematicAnimations: {
     title: "Cinematic animations",

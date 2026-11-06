@@ -8,7 +8,7 @@ import { FestivalProvider } from "@/hooks/useFestival";
 import { SiteSettingsProvider, useFeature, useSiteSettings } from "@/hooks/useSiteSettings";
 import AnimatedRoutes from "./components/AnimatedRoutes";
 import FestivalBanner from "./components/FestivalBanner";
-import FestivalOverlay from "./components/FestivalOverlay";
+import { isFestivalGreetingPath } from "@/data/festivalScenes";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import MobileNavBar from "./components/MobileNavBar";
 import PriceChat from "./components/PriceChat";
@@ -39,6 +39,11 @@ const GatedWhatsApp = () => {
   return <FloatingWhatsApp />;
 };
 
+const GatedFestivalBanner = () => {
+  const { pathname } = useLocation();
+  return isFestivalGreetingPath(pathname) ? <FestivalBanner /> : null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -47,14 +52,13 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <Sonner position="top-center" />
-            <FestivalOverlay />
             <MotionConfig reducedMotion="user"><BrowserRouter>
               <RouteSeo />
               <GatedWhatsApp />
+              <GatedFestivalBanner />
               <BusinessBoundary>
               <ScrapExperienceProvider>
               <SteelFX />
-              <FestivalBanner />
               <div className="kn-route-shell">
                 <AnimatedRoutes />
               </div>

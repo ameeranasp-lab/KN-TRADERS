@@ -1,45 +1,100 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "framer-motion";
+import { Pause, Play, X } from "lucide-react";
 import { useFestival } from "@/hooks/useFestival";
-import { useFeature } from "@/hooks/useSiteSettings";
+import { useFeature, useSiteSettings } from "@/hooks/useSiteSettings";
+import { getFestivalScene } from "@/data/festivalScenes";
+import type { Festival } from "@/data/festivals";
+import FestivalArtwork from "./FestivalOverlay";
+import "./festival.css";
 
-/** Slim celebratory strip shown at the top of the app during a festival */
+export type FestivalMotion = "playing" | "paused" | "static";
+const MOTION_KEY = "kntraders.festival.motion-paused";
+
+export function FestivalGreeting({ festival, year, motion = "static", onToggleMotion, onDismiss }: {
+  festival: Festival; year: number; motion?: FestivalMotion;
+  onToggleMotion?: () => void; onDismiss?: () => void;
+}) {
+  const descriptionId = useId();
+  const scene = getFestivalScene(festival.id);
+  if (!scene) return null;
+  const style = {
+    "--festival-surface": scene.surface, "--festival-ink": scene.ink,
+    "--festival-muted": scene.muted, "--festival-highlight": scene.highlight,
+  } as CSSProperties;
+  return <section className={"festival-greeting festival--" + festival.id} style={style}
+    role="region" aria-label={festival.name + " greeting"} aria-describedby={descriptionId}
+    data-festival-scene={scene.kind} data-motion={motion}>
+    <div className="festival-inner">
+      <div className="festival-stage" aria-hidden="true"><FestivalArtwork festivalId={festival.id} year={year} /></div>
+      <div className="festival-copy">
+        <p className="festival-eyebrow">KN TRADERS <span aria-hidden="true"> / </span> {festival.name}</p>
+        <p className="festival-headline">{scene.headline}</p>
+        <p className="festival-caption" id={descriptionId}>{festival.greeting}</p>
+      </div>
+      <div className="festival-controls">
+        {motion !== "static" && onToggleMotion && <button type="button" className="festival-control"
+          aria-label={(motion === "playing" ? "Pause " : "Resume ") + festival.name + " animation"} onClick={onToggleMotion}>
+          {motion === "playing" ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          <span>{motion === "playing" ? "Pause" : "Play"}</span>
+        </button>}
+        {onDismiss && <button type="button" className="festival-control" onClick={onDismiss}
+          aria-label="Dismiss festival greeting"><X aria-hidden="true" /></button>}
+      </div>
+    </div>
+  </section>;
+}
+
+function savedPause(): boolean {
+  try { return window.sessionStorage.getItem(MOTION_KEY) === "1"; } catch { return false; }
+}
+
+/** One greeting per public layout. No viewport particles, audio, popup or blocked task. */
 export default function FestivalBanner() {
-  const { festival, dismissed, dismissBanner } = useFestival();
-  const festivalEnabled = useFeature("festivalTheme");
+  const { festival, year, dismissed, dismissBanner, isLoading: festivalLoading } = useFestival();
+  const { isLoading } = useSiteSettings();
+  const enabled = useFeature("festivalTheme");
+  const cinematic = useFeature("cinematicAnimations");
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(savedPause);
+  const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
+  const [inView, setInView] = useState(true);
+  const host = useRef<HTMLDivElement>(null);
 
-  return (
-    <AnimatePresence>
-      {festival && festivalEnabled && !dismissed && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-30 overflow-hidden accent-gradient text-primary-foreground safe-area-top"
-          role="region"
-          aria-label={`${festival.name} greeting`}
-        >
-          <div className="container mx-auto flex items-center justify-center gap-2 px-4 py-2 text-center">
-            <motion.span
-              className="text-lg"
-              animate={{ scale: [1, 1.18, 1], rotate: [0, 8, -8, 0] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            >
-              {festival.emoji}
-            </motion.span>
-            <p className="text-xs font-medium sm:text-sm">{festival.greeting}</p>
-            <button
-              type="button"
-              onClick={dismissBanner}
-              aria-label="Dismiss festival greeting"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 opacity-80 transition-opacity hover:opacity-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  useEffect(() => {
+    const update = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  useEffect(() => {
+    const target = host.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "80px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [festival, dismissed, enabled, isLoading, festivalLoading]);
+
+  if (!festival || !enabled || dismissed || isLoading || festivalLoading) return null;
+  const motion: FestivalMotion = reduced || !cinematic ? "static" : paused || !visible || !inView ? "paused" : "playing";
+  const toggle = () => {
+    setPaused(value => {
+      const next = !value;
+      try { window.sessionStorage.setItem(MOTION_KEY, next ? "1" : "0"); } catch { /* Session preference is optional. */ }
+      return next;
+    });
+  };
+  const dismiss = () => {
+    const keyboardFocusInside = !!host.current?.contains(document.activeElement);
+    dismissBanner();
+    if (keyboardFocusInside) window.requestAnimationFrame(() => {
+      const main = document.querySelector<HTMLElement>("main");
+      if (!main) return;
+      const existing = main.getAttribute("tabindex");
+      if (existing === null) main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+      if (existing === null) main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+    });
+  };
+  return <div ref={host}><FestivalGreeting festival={festival} year={year} motion={motion}
+    onToggleMotion={toggle} onDismiss={dismiss} /></div>;
 }
