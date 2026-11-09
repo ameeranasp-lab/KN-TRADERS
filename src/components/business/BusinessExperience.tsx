@@ -10,8 +10,9 @@ import ServiceOverview from './ServiceOverview';
 import { serviceProfiles } from '@/data/serviceProfiles';
 import logo from '@/assets/kn-traders-logo-new.png';
 import scrapImage from '@/assets/hero-industrial-premium.jpg';
-const logisticsImage = { url: '/images/logistics-concept.svg' };
-const propertyImage = { url: '/images/property-concept.svg' };
+import BusinessPhoto, { businessPhotos } from './BusinessPhoto';
+const logisticsImage = businessPhotos.freight;
+const propertyImage = businessPhotos.kerala;
 import { motion, useReducedMotion } from 'framer-motion';
 import { useFeature } from '@/hooks/useSiteSettings';
 import { fadeInUp, popIn, staggerContainer } from '@/hooks/useMobileAnimations';
@@ -22,7 +23,7 @@ import InternationalEnquiry from './InternationalEnquiry';
 import './business.css';
 
 const images = [scrapImage, logisticsImage.url, propertyImage.url];
-const imageAlts = ['Illustrative industrial metal scrap', 'Transport concept illustration, not the KN TRADERS fleet', 'Architectural concept illustration, not a KN TRADERS property listing'];
+const imageAlts = ['Illustrative industrial metal scrap', 'Freight trailer at a warehouse entrance; stock photo, not our fleet', 'Traditional house in Kerala; stock photo, not a property listing'];
 const icons = [Recycle, Truck, Building2];
 const container = 'container mx-auto px-5 md:px-8';
 
@@ -40,12 +41,12 @@ export function ServicesGrid() {
         {businessServices.map((service, index) => {
           const Icon = icons[index];
           return <article key={service.name} className={`business-card snap-start shrink-0 w-[88%] sm:w-[65%] md:w-auto min-w-0 overflow-hidden rounded-lg border bg-card shadow-card flex flex-col ${service.primary ? 'border-primary' : 'border-border'}`}>
-            <div className="relative aspect-[4/3] overflow-hidden"><img src={images[index]} alt={imageAlts[index]} className="h-full w-full object-cover" loading="lazy" width="600" height="450" />{service.primary && <span className="absolute left-4 top-4 bg-primary text-primary-foreground text-xs font-semibold px-3 py-2 rounded-md">Core division</span>}</div>
+            <div className="relative aspect-[4/3] overflow-hidden">{index===0?<img src={images[index]} alt={imageAlts[index]} className="h-full w-full object-cover" loading="lazy" width="600" height="450" />:<BusinessPhoto property={index===2} className="h-full w-full object-cover"/>}{service.primary && <span className="absolute left-4 top-4 bg-primary text-primary-foreground text-xs font-semibold px-3 py-2 rounded-md">Core division</span>}</div>
             <div className="p-6 flex flex-col flex-1"><div className="flex gap-3 items-center mb-3"><Icon className="h-5 w-5 text-accent-foreground" /><h3 className="text-xl font-bold">{service.name}</h3></div><p className="text-sm text-muted-foreground leading-relaxed mb-6">{service.description}</p><Button asChild variant={service.primary ? 'default' : 'outline'} className="mt-auto justify-between"><Link to={service.path}>Explore {service.name}<ArrowRight /></Link></Button></div>
           </article>;
         })}
       </div>
-      <p className="text-xs text-muted-foreground mt-3">Service photography is illustrative.</p>
+      <p className="text-xs text-muted-foreground mt-3">Stock photography, not owned fleet or available listings. Kerala house: <a href="https://commons.wikimedia.org/wiki/File:Traditional_Houses_in_Kerala.jpg" className="underline">Dcastle PMC</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" className="underline">CC BY-SA 4.0</a> (resized).</p>
     </div>
   </section>;
 }
@@ -58,8 +59,7 @@ function BusinessHero({ property, company = false }: { property?: boolean; compa
   const Icon = property ? Building2 : Truck;
   return <section className={`business-hero ${company ? 'company-hero' : ''} relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top text-primary-foreground`} aria-label={name}>
     <div className="absolute inset-0 z-0">
-      <motion.img src={company ? scrapImage : property ? propertyImage.url : logisticsImage.url} alt={company ? '' : property ? imageAlts[2] : imageAlts[1]} className="w-full h-full object-cover"
-        initial={cinematic ? {scale:1.1} : false} animate={cinematic ? {scale:1} : undefined} transition={{duration:1.2,ease:'easeOut'}} loading="eager" fetchPriority="high" width="1440" height="960" />
+      {company?<motion.img src={scrapImage} alt="" className="w-full h-full object-cover" initial={cinematic?{scale:1.1}:false} animate={{scale:1}} loading="eager" width="1440" height="960"/>:<BusinessPhoto property={property} eager className="w-full h-full object-cover"/>}
       <div className="absolute inset-0 hero-gradient opacity-90" />
       {cinematic && <div className="aurora-bg" aria-hidden />}
     </div>
@@ -95,6 +95,7 @@ function ServicesPage() {
 function ServicePage({ property }: { property: boolean }) {
   return <>
     <BusinessHero property={property} />
+    <p className="container mx-auto px-5 py-3 text-xs text-muted-foreground">Illustrative stock photography; not our fleet or property inventory.{property&&<> Kerala house by <a className="underline" href="https://commons.wikimedia.org/wiki/File:Traditional_Houses_in_Kerala.jpg">Dcastle PMC</a>, <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized.</>}</p>
     <ServiceOverview path={property ? '/real-estate' : '/logistics'} />
     <Suspense fallback={<p role="status" className="container mx-auto px-5 py-10">Loading the enquiry brief…</p>}>{property ? <RealEstateExperience /> : <LogisticsExperience />}</Suspense>
   </>;

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ClipboardList, Route, Building2 } from 'lucide-react';
 import { serviceGuides, serviceProfiles } from '../../data/serviceProfiles';
+import LogisticsScope from './LogisticsScope';
 
 type Path = keyof typeof serviceGuides;
 
@@ -10,7 +11,7 @@ export default function ServiceOverview({ path }: { path: Path }) {
   const guide = serviceGuides[path];
   const profile = serviceProfiles[path];
   const Icon = path === '/logistics' ? Route : Building2;
-  return <section aria-labelledby="division-overview" className="border-b border-border bg-secondary/40">
+  return <>{path==='/logistics'&&<LogisticsScope/>}<section aria-labelledby="division-overview" className="border-b border-border bg-secondary/40">
     <div className="container mx-auto px-5 md:px-8">
       <div className="max-w-3xl mb-8">
         <p className="business-eyebrow">{guide.eyebrow}</p>
@@ -36,5 +37,5 @@ export default function ServiceOverview({ path }: { path: Path }) {
         </div>
       </div>
     </div>
-  </section>;
+  </section></>;
 }
