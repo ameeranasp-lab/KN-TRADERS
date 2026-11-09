@@ -8,6 +8,13 @@
       "when": 1792932663323,
       "tag": "0000_restrict_rate_settings_read",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794200764133,
+      "tag": "0001_authorized_business_requests",
+      "breakpoints": true
     }
   ]
 }
