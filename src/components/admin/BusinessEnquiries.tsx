@@ -4,7 +4,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { onlineEnquiriesEnabled } from '@/lib/onlineEnquiries';
+import { Input } from '@/components/ui/input';
 
 type Enquiry = Database['public']['Tables']['business_enquiries']['Row'];
 type History = Database['public']['Tables']['business_enquiry_history']['Row'];
@@ -16,6 +16,7 @@ export default function BusinessEnquiries() {
   const [history,setHistory]=useState<Record<string,History[]>>({});
   const [division,setDivision]=useState('all');
   const [status,setStatus]=useState('all');
+  const [search,setSearch]=useState('');
   const [page,setPage]=useState(0);
   const [count,setCount]=useState(0);
   const [busy,setBusy]=useState(false);
@@ -28,14 +29,16 @@ export default function BusinessEnquiries() {
       let query=supabase.from('business_enquiries').select('*',{count:'exact'}).order('created_at',{ascending:false}).range(page*pageSize,(page+1)*pageSize-1);
       if(division!=='all')query=query.eq('division',division);
       if(status!=='all')query=query.eq('status',status);
+      const term=search.trim().replace(/[^a-zA-Z0-9 @+._-]/g,'').slice(0,100);
+      if(term)query=query.or(`reference.ilike.%${term}%,name.ilike.%${term}%,phone.ilike.%${term}%,company.ilike.%${term}%,email.ilike.%${term}%`);
       const {data,error:failure,count:total}=await query;
       if(current!==generation.current)return;
       if(failure)throw failure;
       setRows(data||[]);setCount(total||0);
     } catch { if(current!==generation.current)return;setRows([]);setError('Could not load private enquiries. Check the migration and your administrator access.'); }
     finally {if(current===generation.current)setBusy(false);}
-  },[division,status,page]);
-  useEffect(()=>{if(onlineEnquiriesEnabled)void load();},[load]);
+  },[division,status,page,search]);
+  useEffect(()=>{void load();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void load();},30000);return()=>window.clearInterval(timer);},[load]);
   async function update(row:Enquiry,next:string) {
     setSaving(row.id);setError('');
     try {
@@ -51,9 +54,10 @@ export default function BusinessEnquiries() {
     if(failure){setError('Status history could not be loaded.');return;}
     setHistory(h=>({...h,[id]:data||[]}));
   }
-  if(!onlineEnquiriesEnabled)return <Card><CardHeader><CardTitle>Business enquiries</CardTitle></CardHeader><CardContent>Online business enquiries are disabled. Complete the staging database, verification and private-access checks before enabling this workflow. Scrap bookings remain separate.</CardContent></Card>;
   return <Card><CardHeader><CardTitle>Private business enquiries</CardTitle><p className="text-sm text-muted-foreground">Stored enquiries only. A status change does not send a notification or confirm a booking.</p></CardHeader><CardContent className="space-y-5">
     <div className="grid sm:grid-cols-3 gap-4"><div><Label htmlFor="admin-division">Division</Label><select id="admin-division" className="w-full border rounded-md p-3 bg-background" value={division} onChange={e=>{setDivision(e.target.value);setPage(0);}}><option value="all">All divisions</option>{['LOGISTICS','REAL_ESTATE','CORPORATE','INTERNATIONAL'].map(d=><option key={d}>{d}</option>)}</select></div><div><Label htmlFor="admin-enquiry-status">Status</Label><select id="admin-enquiry-status" className="w-full border rounded-md p-3 bg-background" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="all">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></div><div className="flex items-end"><Button variant="outline" disabled={busy} onClick={()=>void load()}>Refresh enquiries</Button></div></div>
+    <div><Label htmlFor="enquiry-search">Search reference, customer or company</Label><Input id="enquiry-search" value={search} maxLength={100} onChange={e=>{setSearch(e.target.value);setPage(0);}} /></div>
+    <p className="text-sm text-muted-foreground">{rows.filter(row=>row.status==='new').length} new requests on this page · refreshed every 30 seconds while open</p>
     {error&&<p role="alert" className="text-destructive text-sm">{error}</p>}
     <p role="status" className="text-sm text-muted-foreground">{busy?'Loading enquiries…':error?'Results unavailable':`${count} stored enquiries match these filters.`}</p>
     {!busy&&!error&&rows.length===0&&<p>No enquiries match these filters.</p>}
