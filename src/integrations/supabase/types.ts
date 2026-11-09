@@ -14,24 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      business_enquiries: {
-        Row: {
-          id: string; reference: string; request_id: string; division: string;
-          name: string; phone: string; email: string; company: string;
-          details: Json; consent_at: string; consent_version: string;
-          status: string; created_at: string; updated_at: string;
-        }
-        Insert: never
-        Update: { status?: string }
-        Relationships: []
-      }
-      business_enquiry_history: {
-        Row: { id: string; enquiry_id: string; actor_id: string | null; old_status: string; new_status: string; created_at: string }
-        Insert: never
-        Update: never
-        Relationships: []
-      }
-
       admin_push_subscriptions: {
         Row: {
           created_at: string
@@ -165,6 +147,121 @@ export type Database = {
           total_estimate?: number | null
         }
         Relationships: []
+      }
+      business_enquiries: {
+        Row: {
+          company: string
+          consent_at: string
+          consent_version: string
+          created_at: string
+          details: Json
+          division: string
+          email: string
+          id: string
+          name: string
+          phone: string
+          reference: string
+          request_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          company?: string
+          consent_at?: string
+          consent_version?: string
+          created_at?: string
+          details: Json
+          division: string
+          email?: string
+          id?: string
+          name: string
+          phone: string
+          reference?: string
+          request_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          company?: string
+          consent_at?: string
+          consent_version?: string
+          created_at?: string
+          details?: Json
+          division?: string
+          email?: string
+          id?: string
+          name?: string
+          phone?: string
+          reference?: string
+          request_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      business_enquiry_history: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          enquiry_id: string
+          id: string
+          new_status: string
+          old_status: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          enquiry_id: string
+          id?: string
+          new_status: string
+          old_status: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          enquiry_id?: string
+          id?: string
+          new_status?: string
+          old_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_enquiry_history_enquiry_id_fkey"
+            columns: ["enquiry_id"]
+            isOneToOne: false
+            referencedRelation: "business_enquiries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_enquiry_requests: {
+        Row: {
+          created_at: string
+          payload: Json
+          request_id: string
+          sender_hash: string
+        }
+        Insert: {
+          created_at?: string
+          payload: Json
+          request_id: string
+          sender_hash: string
+        }
+        Update: {
+          created_at?: string
+          payload?: Json
+          request_id?: string
+          sender_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_enquiry_requests_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "business_enquiries"
+            referencedColumns: ["request_id"]
+          },
+        ]
       }
       festival_settings: {
         Row: {
@@ -445,6 +542,10 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { user_id: string }; Returns: boolean }
+      submit_business_enquiry: {
+        Args: { p_payload: Json; p_request_id: string; p_sender_hash: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -1,5 +1,10 @@
 # Project showcase
 
+## Authorized business requests and page upgrade
+- [ ] Apply and verify separate private business enquiry storage and admin history
+- [ ] Replace concept images with licensed photographs and improve All-India logistics content/motion
+- [ ] Verify submission/admin/security paths, SEO and responsive layouts; document setup blockers; do not publish
+
 ## Approved scrap UX
 - [ ] Correct footer, safe history subscriptions/charts and real weekly trends
 - [ ] Normalize filters, shared quantity calculator and quote dialog

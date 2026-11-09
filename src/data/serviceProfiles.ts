@@ -13,9 +13,9 @@ export const serviceProfiles = {
   },
   '/logistics': {
     name: 'Logistics',
-    title: 'Logistics & Goods Transport Enquiries in India | KN TRADERS',
+    title: 'All-India Logistics & Goods Transport | KN TRADERS, Kerala',
     headline: 'Logistics. Plan the journey around your goods.',
-    description: 'Discuss goods transport with KN TRADERS. Share the route, cargo, weight, vehicle preference and handling needs for a transport-partner assessment in India.',
+    description: 'All-India transport coordination from KN TRADERS in Pattambi, Kerala. Discuss cargo, collection, delivery, vehicle preferences and handling for a tailored quote.',
     serviceType: 'Goods transport coordination enquiries',
     action: 'Build Your Transport Brief',
     actionHref: '/logistics#contact',
@@ -43,7 +43,7 @@ export const serviceGuides = {
     ],
     checklistHeading: 'Useful details for a transport enquiry',
     checklist: ['Origin and destination, including access restrictions.', 'Cargo description, weight and dimensions; note whether estimates are approximate.', 'Packaging, loading and unloading requirements.', 'Vehicle preference and timing, including any flexibility.'],
-    limitation: 'Enquiries are welcome across India. A route or date in the brief is not a dispatch, confirmed vehicle or delivery commitment. Acceptance depends on cargo, route, availability and agreed terms.',
+    limitation: 'All India is our logistics service area. Specific vehicles, dates and site access require assessment. A request is not a dispatch, confirmed vehicle or delivery commitment. Acceptance depends on cargo, availability and agreed terms.',
   },
   '/real-estate': {
     eyebrow: 'PURPOSE · LOCATION · PRIORITIES',
