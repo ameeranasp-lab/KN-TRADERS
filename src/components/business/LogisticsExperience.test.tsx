@@ -8,6 +8,8 @@ describe('logistics enquiry handoff',()=>{
  it('retains the route and cargo through review and hands off to WhatsApp without a booking claim',()=>{
   const open=vi.spyOn(window,'open').mockReturnValue(null);
   render(<LogisticsExperience/>);
+  fireEvent.change(screen.getByLabelText('Origin PIN code *'),{target:{value:'679303'}});
+  fireEvent.change(screen.getByLabelText('Destination PIN code *'),{target:{value:'682001'}});
   fireEvent.change(screen.getByLabelText('Collection address, city & PIN *'),{target:{value:'Pattambi, Kerala 679303'}});
   fireEvent.change(screen.getByLabelText('Delivery address, city & PIN *'),{target:{value:'Kochi, Kerala 682001'}});
   fireEvent.click(screen.getByRole('button',{name:'Continue'}));
@@ -41,6 +43,8 @@ describe('logistics enquiry handoff',()=>{
  it('guides selections without overwriting typed cargo and retains assistance in the handoff',()=>{
   const open=vi.spyOn(window,'open').mockReturnValue(null);
   render(<LogisticsExperience/>);
+  fireEvent.change(screen.getByLabelText('Origin PIN code *'),{target:{value:'679303'}});
+  fireEvent.change(screen.getByLabelText('Destination PIN code *'),{target:{value:'682001'}});
   fireEvent.change(screen.getByLabelText('Collection address, city & PIN *'),{target:{value:'Pattambi Kerala'}});
   fireEvent.change(screen.getByLabelText('Delivery address, city & PIN *'),{target:{value:'Kochi Kerala'}});
   fireEvent.click(screen.getByRole('button',{name:'Swap locations'}));
@@ -67,6 +71,21 @@ describe('logistics enquiry handoff',()=>{
   expect(message).toContain('Vehicle preference: Covered-body vehicle');
   expect(message).toContain('Frequency: Recurring requirement');
   expect(message).toContain('Handling flags: Fragile');
+ });
+
+ it('blocks malformed PINs and lets the customer correct them without losing route details',()=>{
+  render(<LogisticsExperience/>);
+  fireEvent.change(screen.getByLabelText('Collection address, city & PIN *'),{target:{value:'Pattambi Kerala'}});
+  fireEvent.change(screen.getByLabelText('Delivery address, city & PIN *'),{target:{value:'Kochi Kerala'}});
+  fireEvent.change(screen.getByLabelText('Origin PIN code *'),{target:{value:'000000'}});
+  fireEvent.change(screen.getByLabelText('Destination PIN code *'),{target:{value:'6820'}});
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+  expect(screen.queryByLabelText('Describe your goods *')).toBeNull();
+  expect(screen.getByLabelText('Collection address, city & PIN *')).toHaveValue('Pattambi Kerala');
+  fireEvent.change(screen.getByLabelText('Origin PIN code *'),{target:{value:'679303'}});
+  fireEvent.change(screen.getByLabelText('Destination PIN code *'),{target:{value:'682001'}});
+  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+  expect(screen.getByLabelText('Describe your goods *')).toBeInTheDocument();
  });
 
 });
