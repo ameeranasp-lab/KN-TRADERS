@@ -12,7 +12,8 @@ import logo from "@/assets/kn-traders-logo-new.png";
 import { motion, AnimatePresence } from "framer-motion";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
-import RatesGuideContent from "@/components/RatesGuideContent";
+import RatesGuideContent, { RatesIntroContent } from "@/components/RatesGuideContent";
+import { publicPages } from "@/lib/seo";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -91,7 +92,7 @@ export default function RatesPage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <h1 className="text-lg md:text-2xl font-bold text-foreground">KN TRADERS — Scrap Rates India</h1>
+                <h1 className="text-lg md:text-2xl font-bold text-foreground">{publicPages["/rates"].label}</h1>
                 <p className="text-sm text-accent-foreground">Compare material grades &amp; buying rates</p>
               </motion.div>
             </div>
@@ -124,8 +125,8 @@ export default function RatesPage() {
             initial="hidden"
             animate="visible"
           >
-            <h2 className="text-3xl font-bold text-foreground mb-4">Current Scrap Rates</h2>
-            <p className="text-muted-foreground">Compare scrap prices per kg or the unit shown for copper, aluminium, brass, iron and steel. Confirm your material grade, quantity and location with our team.</p>
+            <h2 className="text-3xl font-bold text-foreground mb-4">Compare Material Buying Rates</h2>
+            <RatesIntroContent />
             <p className="text-sm text-muted-foreground mt-2">{isLoading ? "Loading rates…" : lastUpdated ? <>Latest price-list update: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</time></> : "Contact the team to confirm current rates."}</p>
             <div className="flex items-center justify-center gap-3 mt-3">
               <Badge className="bg-success text-success-foreground">
