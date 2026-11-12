@@ -1,5 +1,10 @@
 # Project showcase
 
+## Premium public experience — current authorized design turn
+- [ ] Integrate prominent logo, company division hero, purposeful launcher, public command search and shared navigation
+- [ ] Polish division/rates presentation while preserving operational controls and generated public content
+- [ ] Run relevant tests, generated SEO/security checks and desktop/mobile/keyboard/reduced-motion QA; document release, do not publish
+
 ## Authorized business requests and page upgrade
 - [ ] Apply and verify separate private business enquiry storage and admin history
 - [ ] Replace concept images with licensed photographs and improve All-India logistics content/motion
