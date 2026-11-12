@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import ContactVerification from '@/components/ContactVerification';
-import logo from '@/assets/kn-traders-logo-new.png';
+import BrandMark from '@/components/BrandMark';
 import { motion } from 'framer-motion';
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer, mobileViewport } from '@/hooks/useMobileAnimations';
 
@@ -62,7 +62,7 @@ export default function ContactUs() {
         transition={{ duration: 0.5 }}
       >
         <div className="container mx-auto px-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <motion.div whileTap={{ scale: 0.9 }}>
               <Button
                 variant="ghost"
@@ -74,16 +74,9 @@ export default function ContactUs() {
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </motion.div>
-            <motion.img 
-              src={logo} 
-              alt="KN Traders - Scrap Buyers Across India"
-              className="h-10 w-auto"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.2 }}
-            />
+            <BrandMark className="kn-brand-header" />
             <motion.h1 
-              className="text-2xl font-bold"
+              className="min-w-0 text-xl sm:text-2xl font-bold"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}

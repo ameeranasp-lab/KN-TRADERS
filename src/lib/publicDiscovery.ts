@@ -2,19 +2,56 @@ import { publicPaths, getPageSeo } from './seo';
 import { serviceGuides } from '../data/serviceProfiles';
 
 const synonyms: Record<string, string> = {
-  '/rates': 'price prices pricing value calculator kg kilogram tonne estimate metal buying rate',
-  '/booking': 'sell scrap pickup collection request quotation quote',
+  '/rates': 'current price prices pricing value calculator kg kilogram tonne estimate metal buying rate',
+  '/booking': 'sell scrap pickup collection request quotation quote book booking',
   '/scrap-trading': 'recycle recycling metal ferrous nonferrous factory machinery',
-  '/logistics': 'transport freight truck trucking cargo delivery shipment route movement',
-  '/real-estate': 'property house home land plot rent rental buy sell commercial space',
+  '/logistics': 'transport freight truck trucking cargo delivery shipment shipping route movement quote quotation estimate price',
+  '/real-estate': 'property house home land plot rent rental buy sell let villa apartment commercial space real estate',
 };
+
+// Match common spellings and punctuation without inventing public records or answers.
+function normalizeSearch(value: string) {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/\bpick[\s-]+up\b/g, 'pickup')
+    .replace(/\bnon[\s-]+ferrous\b/g, 'nonferrous')
+    .replace(/\baluminum\b/g, 'aluminium')
+    .replace(/\b(?:rates?|prices?|pricing)\b/g, 'price')
+    .replace(/\b(?:quotations?|quotes?)\b/g, 'quote')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+export type SearchCategory = 'Scrap & material guides' | 'Logistics' | 'Real estate' | 'Company';
+export const searchCategories: SearchCategory[] = ['Scrap & material guides', 'Logistics', 'Real estate', 'Company'];
+
+function categoryFor(path: string): SearchCategory {
+  if (path === '/logistics') return 'Logistics';
+  if (path === '/real-estate') return 'Real estate';
+  return ['/scrap-trading', '/bulk-industrial-scrap', '/rates', '/booking', '/blog'].includes(path) || path.startsWith('/blog/')
+    ? 'Scrap & material guides' : 'Company';
+}
+
 export const publicSearchCatalog = publicPaths.flatMap(path => {
   const page = getPageSeo(path);
-  return page ? [{ path, ...page, keywords: `${page.title} ${page.description} ${synonyms[path] ?? ''}`.toLowerCase() }] : [];
+  return page ? [{ path, ...page, category: categoryFor(path), keywords: normalizeSearch(`${page.title} ${page.label} ${page.description} ${synonyms[path] ?? ''}`) }] : [];
 });
+
 export function searchPublicPages(query: string) {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return terms.length ? publicSearchCatalog.filter(entry => terms.every(term => entry.keywords.includes(term))).slice(0, 10) : [];
+  const normalized = normalizeSearch(query.slice(0, 100));
+  if (!normalized) return [];
+  const terms = [...new Set(normalized.split(' '))];
+  const matches = (text: string, term: string) => text.split(' ').some(word => word.startsWith(term));
+  return publicSearchCatalog
+    .filter(entry => terms.every(term => matches(entry.keywords, term)))
+    .map(entry => {
+      const label = normalizeSearch(entry.label);
+      const title = normalizeSearch(entry.title);
+      const score = (label === normalized ? 20 : label.startsWith(normalized) ? 10 : 0)
+        + terms.reduce((total, term) => total + (matches(label, term) ? 4 : matches(title, term) ? 2 : 0), 0);
+      return { entry, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10)
+    .map(({ entry }) => entry);
 }
 export const discoveryShortcuts = [
   { label: 'Current scrap rates', path: '/rates' }, { label: 'Sell Scrap', path: '/booking' },

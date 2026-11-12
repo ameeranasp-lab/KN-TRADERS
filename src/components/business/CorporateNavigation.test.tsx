@@ -1,8 +1,14 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import CorporateNavigation from './CorporateNavigation';
 import { getPageSeo } from '../../lib/seo';
+const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+beforeAll(()=>Object.defineProperty(HTMLElement.prototype,'scrollIntoView',{configurable:true,value:vi.fn()}));
+afterAll(()=>{
+ if(originalScroll)Object.defineProperty(HTMLElement.prototype,'scrollIntoView',originalScroll);
+ else delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+});
 afterEach(cleanup);
 it('opens with a named toggle, closes on Escape and returns focus',()=>{
  render(<MemoryRouter><CorporateNavigation/></MemoryRouter>);
@@ -13,12 +19,12 @@ it('opens with a named toggle, closes on Escape and returns focus',()=>{
  expect(screen.getByRole('button',{name:'Open company menu'})).toHaveFocus();
  expect(screen.getByRole('button',{name:'Open company menu'})).toHaveAttribute('aria-expanded','false');
 });
-it('searches public guides and divisions without exposing customer/admin records',()=>{
+it('searches public guides and divisions without exposing customer/admin records',async()=>{
  render(<MemoryRouter><CorporateNavigation/></MemoryRouter>);
- fireEvent.click(screen.getByText('Search',{selector:'summary'}));
- const input=screen.getByLabelText('Search services and guides');
+ fireEvent.click(screen.getByRole('button',{name:'Search services and guides'}));
+ const input=screen.getByRole('combobox',{name:'Search services and guides'});
  fireEvent.change(input,{target:{value:'logistics'}});
- expect(screen.getByRole('link',{name:getPageSeo('/logistics')!.title})).toHaveAttribute('href','/logistics');
+ await waitFor(()=>expect(screen.getByRole('option',{name:name=>name.startsWith(getPageSeo('/logistics')!.title)})).toBeInTheDocument());
  fireEvent.change(input,{target:{value:'admin'}});
  expect(screen.getByRole('status')).toHaveTextContent('No matching pages');
 });

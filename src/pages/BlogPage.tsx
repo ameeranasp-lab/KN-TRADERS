@@ -7,7 +7,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 import { blogArticles } from "@/data/blogArticles";
-import logo from "@/assets/kn-traders-logo-new.png";
+import BrandMark from "@/components/BrandMark";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -50,8 +50,8 @@ export default function BlogPage() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <Link to="/" className="flex items-center gap-2" aria-label="KN Traders home">
-              <img src={logo} alt="KN Traders - Scrap Buyers Across India" className="h-10 w-auto" />
-              <div>
+              <BrandMark className="kn-brand-header" />
+              <div className="hidden sm:block">
                 <span className="text-lg font-bold block">KN TRADERS</span>
                 <p className="text-xs opacity-90">Scrap Selling Tips</p>
               </div>

@@ -4,7 +4,8 @@ import { logisticsCapabilitiesSchema } from '../src/lib/logisticsCapabilities';
 import LogisticsEvidence from '../src/components/business/LogisticsEvidence';
 import { StaticRouter } from 'react-router-dom/server';
 import CompanyIntroduction from '../src/components/business/CompanyIntroduction';
-import { businessServices } from '../src/lib/businessPreview';
+import { companyDivisions, companyPresentation } from '../src/data/companyPresentation';
+import { nextSteps } from '../src/lib/publicDiscovery';
 import ServiceOverview from '../src/components/business/ServiceOverview';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -78,15 +79,45 @@ function PublicRouteInfo({ path }: { path: string }) {
       return null;
   }
 }
+/** The same division copy and approved journey catalog as the interactive homepage. */
+function CompanyHomepageContent() {
+  return <StaticRouter location="/">
+    <p>{companyPresentation.eyebrow}</p>
+    <p>{companyPresentation.location}</p>
+    <section aria-labelledby="initial-businesses-title">
+      <h2 id="initial-businesses-title">Three areas. One company.</h2>
+      {companyDivisions.map(division => <article key={division.name}>
+        <h3><a href={division.secondaryPath}>{division.name}</a></h3>
+        <p><strong>{division.heading}</strong> {division.detail}</p>
+        <p><a href={division.path}>{division.action}</a></p>
+      </article>)}
+    </section>
+    <section id="next-step" aria-labelledby="initial-next-step-title">
+      <h2 id="initial-next-step-title">{companyPresentation.nextStepTitle}</h2>
+      <p>{companyPresentation.nextStepDescription}</p>
+      {Object.values(nextSteps).map(division => <section key={division.name}>
+        <h3>{division.name}</h3>
+        {division.intents.map(intent => <div key={intent.name}>
+          <h4>{intent.name}</h4>
+          <ul>{intent.checklist.map(item => <li key={item}>{item}</li>)}</ul>
+          <p><a href={intent.href}>{intent.action}</a></p>
+        </div>)}
+      </section>)}
+      <p>Availability, assessment and commercial terms are confirmed by the team.</p>
+    </section>
+    <CompanyIntroduction />
+    <p><a href="/contact">Discuss your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p>
+  </StaticRouter>;
+}
 export function contentFor(inputPath: string) {
   const path = seoAliases[inputPath] ?? inputPath;
   const page = getPageSeo(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   return renderToStaticMarkup(<main className="container mx-auto px-4 py-10 max-w-4xl">
     <a href="/">KN TRADERS</a>
-    <h1 className="text-3xl font-bold my-6">{page?.label ?? 'Page not found'}</h1>
+    <h1 className="text-3xl font-bold my-6">{path === '/' ? <>{companyPresentation.brand} <span>{companyPresentation.headline.join(' ')}</span></> : page?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <StaticRouter location="/"><p>Scrap Trading · Logistics · Real Estate</p><p>From metal and industrial scrap to transport and property requirements. Start a conversation with KN TRADERS, based in Pattambi, Kerala.</p><h2>Three areas. One company.</h2><ul>{businessServices.map(s => <li key={s.name}><a href={s.path}>{s.name}</a><p>{s.description}</p></li>)}</ul><CompanyIntroduction /><a href="/contact">Discuss your enquiry</a></StaticRouter> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={`${path}#contact`}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
+    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <CompanyHomepageContent /> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={`${path}#contact`}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
     {page && <noscript><p>Enable JavaScript for the interactive price list and booking form, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }

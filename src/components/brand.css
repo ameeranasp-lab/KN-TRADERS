@@ -1,0 +1,28 @@
+/* A light, quiet stage preserves the original metallic blue artwork. */
+.kn-brand-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 11rem;
+  aspect-ratio: 18 / 13;
+  border-radius: .75rem;
+  background: hsl(210 33% 98%);
+}
+.kn-brand-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.kn-brand-compact { width: 6.75rem; border-radius: .5rem; }
+.kn-brand-stage.kn-brand-header { width: 6rem; padding: .3rem; border-radius: .5rem; }
+.public-search-trigger { min-width: 44px; min-height: 44px; gap: .5rem; }
+.public-command { overflow: hidden; border-radius: 1.25rem; box-shadow: 0 30px 100px hsl(215 60% 10% / .25); }
+.public-command [cmdk-input-wrapper] { margin-inline: .75rem; border: 1px solid hsl(var(--border)); border-radius: .75rem; background: hsl(var(--muted)); }
+.public-command [cmdk-input] { min-height: 52px; font-size: 1rem; }
+.public-command [cmdk-group-heading] { padding-top: 1rem; font-size: .65rem; letter-spacing: .13em; text-transform: uppercase; }
+.public-command [cmdk-item] { margin-block: .25rem; border-radius: .65rem; }
+.public-command [cmdk-item][data-selected="true"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+@media (max-width: 380px) { .kn-brand-compact { width: 5.5rem; } .kn-brand-stage.kn-brand-header { width: 4.25rem; } }
+@media (prefers-reduced-motion: reduce) { .public-command, .public-command * { animation: none !important; transition: none !important; } }

@@ -24,7 +24,7 @@ import {
   Home
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import logo from "@/assets/kn-traders-logo-new.png";
+import BrandMark from "@/components/BrandMark";
 
 const AboutUs = () => {
   const navigate = useNavigate();
@@ -153,8 +153,8 @@ const AboutUs = () => {
       <header className="bg-primary text-primary-foreground py-4 sticky top-0 z-50 shadow-lg">
         <div className="container mx-auto px-4 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
-            <img src={logo} alt="KN Traders Logo" className="h-10 w-auto" />
-            <span className="font-bold text-lg">KN TRADERS</span>
+            <BrandMark className="kn-brand-header" />
+            <span className="hidden sm:inline font-bold text-lg">KN TRADERS</span>
           </div>
           <Button 
             variant="secondary" 
@@ -547,7 +547,7 @@ const AboutUs = () => {
       {/* Footer */}
       <footer className="bg-primary text-primary-foreground py-6">
         <div className="container mx-auto px-4 text-center">
-          <img src={logo} alt="KN Traders Logo" className="h-14 w-auto mx-auto mb-3" />
+          <BrandMark className="mx-auto mb-3" />
           <h3 className="text-lg font-bold mb-1">KN TRADERS</h3>
           <p className="text-sm opacity-80">© 2026 KN Traders. All rights reserved.</p>
         </div>

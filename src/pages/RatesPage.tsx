@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Search, ShieldCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import logo from "@/assets/kn-traders-logo-new.png";
-import { motion, AnimatePresence } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+import BrandMark from "@/components/BrandMark";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
 import RatesGuideContent, { RatesIntroContent } from "@/components/RatesGuideContent";
 import { publicPages } from "@/lib/seo";
+import "@/components/scrap/premium-scrap.css";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -50,6 +51,8 @@ export default function RatesPage() {
 
   const showChart = useFeature("rateHistoryChart");
   const showRates = useFeature("showRates");
+  const reduced = useReducedMotion();
+  const cinematic = useFeature("cinematicAnimations") && !reduced;
 
 
   const catalog = useRateCatalog(rates);
@@ -57,18 +60,19 @@ export default function RatesPage() {
 
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="premium-rates-page min-h-screen bg-background text-foreground">
+      <a className="scrap-skip" href="#rates-main">Skip to content</a>
       {/* Header */}
       <motion.header 
-        className="bg-white/95 backdrop-blur-sm shadow-lg border-b-4 border-primary"
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        className="premium-rates-header"
+        initial={false}
+        animate={cinematic ? { y: [-10, 0] } : { y: 0 }}
         transition={{ duration: 0.5 }}
       >
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-2 md:gap-4 min-w-0">
-              <motion.div whileTap={{ scale: 0.9 }}>
+            <div className="rates-brand-row min-w-0">
+              <motion.div whileTap={cinematic ? { scale: .96 } : undefined}>
                 <Button 
                   variant="ghost" 
                   size="icon" 
@@ -79,28 +83,18 @@ export default function RatesPage() {
                   <ArrowLeft className="w-5 h-5" />
                 </Button>
               </motion.div>
-              <motion.img 
-                src={logo} 
-                alt="KN Traders - Scrap Buyers Across India"
-                className="h-9 md:h-12 w-auto shrink-0"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.2 }}
-              />
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 }}
-              >
+              <Link to="/scrap-trading" aria-label="KN TRADERS scrap trading"><BrandMark compact /></Link>
+              <div>
                 <h1 className="text-lg md:text-2xl font-bold text-foreground">{publicPages["/rates"].label}</h1>
-                <p className="text-sm text-accent-foreground">Compare material grades &amp; buying rates</p>
-              </motion.div>
+                <p className="rates-header-subtitle text-sm text-muted-foreground">Compare material grades &amp; buying rates</p>
+              </div>
             </div>
             <div className="self-end sm:self-auto shrink-0"><LanguageToggle /></div>
           </div>
         </div>
       </motion.header>
 
+      <main id="rates-main">
       <PinEnquiry />
       {!showRates ? (
         <section className="py-16">
@@ -120,9 +114,9 @@ export default function RatesPage() {
       <section className="py-8">
         <div className="container mx-auto px-4">
           <motion.div 
-            className="text-center mb-8"
+            className="premium-rates-intro text-center mb-8"
             variants={fadeInUp}
-            initial="hidden"
+            initial={false}
             animate="visible"
           >
             <h2 className="text-3xl font-bold text-foreground mb-4">Compare Material Buying Rates</h2>
@@ -139,25 +133,24 @@ export default function RatesPage() {
           <div className="max-w-6xl mx-auto"><RateControls catalog={catalog} />{ratesError && <div role="alert" className="my-4 p-4 rounded-lg border bg-background"><p>{ratesError}</p><Button variant="outline" className="mt-3" onClick={() => void refreshRates()}>Retry rates</Button></div>}</div>
           {/* Rates Grid */}
           <motion.div 
-            className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="premium-rates-catalog max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             variants={staggerChildren}
-            initial="hidden"
+            initial={false}
             animate="visible"
           >
             <AnimatePresence mode="popLayout">
               {catalog.visible.map((rate, index) => (
                 <motion.div
                   key={rate.id}
-                  layout
+                  layout={cinematic}
                   variants={scaleIn}
-                  initial="hidden"
+                  initial={false}
                   animate="visible"
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  whileHover={{ scale: 1.03, y: -5 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ delay: index * 0.02 }}
+                  exit={cinematic ? { opacity: 0, scale: .98 } : undefined}
+                  whileHover={cinematic ? { y: -3 } : undefined}
+                  transition={{ duration: cinematic ? .25 : 0, delay: cinematic ? index * .015 : 0 }}
                 >
-                  <Card className="bg-white/90 backdrop-blur-sm border-border shadow-soft hover:shadow-medium transition-shadow">
+                  <Card className="premium-rate-card transition-shadow">
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between">
                         <div>
@@ -176,7 +169,7 @@ export default function RatesPage() {
                             <motion.span 
                               className="text-lg md:text-2xl font-bold text-foreground"
                               key={rate.rate}
-                              initial={{ scale: 1.2 }}
+                              initial={false}
                               animate={{ scale: 1 }}
                               transition={{ duration: 0.3 }}
                             >
@@ -208,7 +201,7 @@ export default function RatesPage() {
         {!isLoading && !ratesError && filteredRates.length === 0 && (
             <motion.div 
               className="text-center py-12"
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
             >
               <div className="bg-white/80 backdrop-blur-sm rounded-lg p-8 max-w-md mx-auto border-border border shadow-medium">
@@ -231,18 +224,15 @@ export default function RatesPage() {
           {/* Rate Update Notice */}
           <motion.div 
             className="max-w-4xl mx-auto mt-8"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={false}
+            animate={cinematic ? { y: [12, 0] } : { y: 0 }}
             transition={{ delay: 0.5 }}
           >
             <Card className="bg-gradient-to-r from-accent/40 to-background border-border shadow-soft">
               <CardContent className="p-6 text-center">
-                <motion.div
-                  animate={{ scale: [1, 1.1, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
+                <div>
                   <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-success" />
-                </motion.div>
+                </div>
                 <h3 className="font-semibold text-foreground mb-2">Confirm Your Quote</h3>
                 <p className="text-sm text-accent-foreground">
                   Quotes depend on the material grade, weight and collection requirements. Confirm the applicable rate with our team before arranging pickup.
@@ -255,6 +245,7 @@ export default function RatesPage() {
       )}
 
       <RatesGuideContent />
+      </main>
     </div>
   );
 }

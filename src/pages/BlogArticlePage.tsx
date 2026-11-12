@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Calendar, Clock, ChevronRight, Share2, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import { getArticleBySlug, getRelatedArticles } from "@/data/blogArticles";
-import logo from "@/assets/kn-traders-logo-new.png";
+import BrandMark from "@/components/BrandMark";
 import { toast } from "sonner";
 
 const fadeInUp = {
@@ -67,7 +67,7 @@ export default function BlogArticlePage() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <Link to="/" className="flex items-center gap-2" aria-label="KN Traders home">
-              <img src={logo} alt="KN Traders - Scrap Buyers Across India" className="h-10 w-auto" />
+              <BrandMark className="kn-brand-header" />
               <div className="hidden sm:block">
                 <span className="text-lg font-bold block">KN TRADERS</span>
                 <p className="text-xs opacity-90">Blog</p>

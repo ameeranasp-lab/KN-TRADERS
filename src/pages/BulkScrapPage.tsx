@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import BulkScrapContent from '@/components/BulkScrapContent';
-import logo from '@/assets/kn-traders-logo-new.png';
+import BrandMark from '@/components/BrandMark';
 
 export default function BulkScrapPage() {
   return <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
@@ -9,7 +9,7 @@ export default function BulkScrapPage() {
       <div className="container mx-auto px-4 flex items-center justify-between gap-4">
         <Link to="/" className="inline-flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="KN TRADERS home">
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          <img src={logo} alt="KN TRADERS" className="h-10 w-auto" />
+          <BrandMark className="kn-brand-header" />
         </Link>
         <Link to="/rates" className="font-semibold text-sm underline underline-offset-4">Scrap rates</Link>
       </div>
