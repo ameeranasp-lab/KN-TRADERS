@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 
 export function EnquiryChoices({label, values, value, onChange, multiple = false}: {label:string; values:string[]; value:string; onChange:(value:string)=>void; multiple?:boolean}) {
  const selected = multiple ? value.split(' · ').filter(Boolean) : [value];
- return <fieldset className="space-y-3 min-w-0"><legend className="text-sm font-medium">{label}</legend><div className="flex flex-wrap gap-2">{values.map(v=><button type="button" key={v} aria-pressed={selected.includes(v)} className="enquiry-choice" onClick={()=>onChange(multiple ? (selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]).join(' · ') : v)}>{selected.includes(v)&&<Check className="h-3.5 w-3.5 shrink-0" aria-hidden/>}{v}</button>)}</div></fieldset>;
+ return <fieldset className="space-y-3 min-w-0"><legend className="text-sm font-medium">{label}</legend><div className="flex flex-wrap gap-2">{values.map(v=><Button variant="outline" type="button" key={v} aria-pressed={selected.includes(v)} className="enquiry-choice h-auto whitespace-normal" onClick={()=>onChange(multiple ? (selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]).join(' · ') : v)}>{selected.includes(v)&&<Check className="h-3.5 w-3.5 shrink-0" aria-hidden/>}{v}</Button>)}</div></fieldset>;
 }
 export interface PreparedEnquiry { service:'Logistics'|'Real Estate'; message:string; preparedAt:string }
 export function EnquiryReceipt({receipt}: {receipt:PreparedEnquiry}) {
