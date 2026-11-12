@@ -41,9 +41,9 @@ try {
     results.push({path,width,lab:await page.evaluate(()=>window.__corporateLab),violations:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
     await page.screenshot({path:`test-results/corporate-${path.replaceAll('/','')||'home'}-${width}.png`,fullPage:true});
     if(path==='/logistics'){
-      await page.getByLabel('Origin PIN code',{exact:true}).fill('679303');
-      await page.getByLabel('Destination PIN code',{exact:true}).fill('682001');
-      await page.getByText(/No current partner coverage record/).waitFor();
+      await page.getByLabel(/^Origin PIN code(?: \*)?$/).fill('679303');
+      await page.getByLabel(/^Destination PIN code(?: \*)?$/).fill('682001');
+      await page.getByText(/no automated availability or tariff is published/).waitFor();
       await page.getByLabel('Collection address, city & PIN *',{exact:true}).fill('Synthetic collection address');
       await page.getByLabel('Delivery address, city & PIN *',{exact:true}).fill('Synthetic delivery address');
       await page.getByRole('button',{name:'Continue',exact:true}).click();
@@ -51,7 +51,7 @@ try {
       assert(await helper.isVisible(),'human helper disappeared during cargo step');
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'cargo step overflows');
       await page.getByRole('button',{name:'Back',exact:true}).click();
-      assert.equal(await page.getByLabel('Origin PIN code',{exact:true}).inputValue(),'679303');
+      assert.equal(await page.getByLabel(/^Origin PIN code(?: \*)?$/).inputValue(),'679303');
     }
    }
   }

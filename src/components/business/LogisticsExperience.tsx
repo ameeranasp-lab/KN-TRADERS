@@ -57,8 +57,9 @@ function LogisticsRequest({source}:{source:LogisticsDataState}) {
   const update = (field: keyof RequestDetails, value: string) => setDetails(d => ({ ...d, [field]: value }));
   const field = (key: keyof RequestDetails, label: string, options: {required?: boolean; type?: string; placeholder?: string} = {}) => {
     const address = key === 'origin' || key === 'destination';
+    const postal = key === 'originPin' || key === 'destinationPin';
     const hintId = `logistics-${key}-hint`;
-    return <div className="space-y-2 min-w-0"><Label htmlFor={`logistics-${key}`}>{label}{options.required ? ' *' : ''}</Label><Input id={`logistics-${key}`} name={key} value={details[key]} onChange={e=>update(key,e.target.value)} required={options.required} type={options.type || 'text'} placeholder={options.placeholder} maxLength={address?300:120} min={options.type==='number'?'0.01':undefined} step={options.type==='number'?'any':undefined}
+    return <div className="space-y-2 min-w-0"><Label htmlFor={`logistics-${key}`}>{label}{options.required ? ' *' : ''}</Label><Input id={`logistics-${key}`} name={key} value={details[key]} onChange={e=>update(key,e.target.value)} required={options.required} type={options.type || 'text'} placeholder={options.placeholder} maxLength={postal?6:address?300:120} inputMode={postal?'numeric':undefined} pattern={postal?'[1-9][0-9]{5}':undefined} title={postal?'Enter a six-digit Indian PIN code starting with 1–9':undefined} min={options.type==='number'?'0.01':undefined} step={options.type==='number'?'any':undefined}
       list={address?'logistics-locations':undefined} aria-describedby={address?hintId:undefined} autoComplete={({name:'name',phone:'tel',email:'email',company:'organization'} as Record<string,string>)[key] || 'off'} />
       {address&&<p id={hintId} className="text-xs text-muted-foreground">Start with a city, then add the address and PIN. Any Indian location can be entered; suggestions are not a coverage check.</p>}
     </div>;

@@ -12,7 +12,7 @@ import ArticleContent from '../src/components/ArticleContent';
 import type { Plugin } from 'vite';
 import { blogArticles } from '../src/data/blogArticles';
 import PublicSeoContent from '../src/components/PublicSeoContent';
-import RatesGuideContent from '../src/components/RatesGuideContent';
+import RatesGuideContent, { RatesIntroContent } from '../src/components/RatesGuideContent';
 import { publicPaths, getPageSeo, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
 
 export function publishedLogisticsData() {
@@ -55,7 +55,7 @@ function PublicRouteInfo({ path }: { path: string }) {
     case '/bulk-industrial-scrap':
       return <BulkScrapContent />;
     case '/rates':
-      return <RatesGuideContent />;
+      return <><RatesIntroContent /><RatesGuideContent /></>;
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
