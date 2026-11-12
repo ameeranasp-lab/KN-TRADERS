@@ -1,6 +1,8 @@
 # Project rules
 - New build-time generators belong in `scripts/`, not `build/`, because the global ignore rules exclude new files under `build/` from saved deployments.
-- Business expansion pages use a dedicated lazy-loaded layout and scoped styles; the existing scrap experience must remain unchanged.
-- Preview business routes use a separate metadata registry and generated noindex HTML outside the production sitemap, so approval can happen before indexing.
+- Public division pages use shared brand/navigation primitives and scoped presentation; operational scrap and business pipelines remain separate.
+- One authoritative public metadata registry feeds client metadata and generated HTML; preserve indexing exclusions for private and preview targets.
 - Logistics/property/general enquiries use the separate private business pipeline and admin history; never reuse scrap booking storage. CAPTCHA setup must remain fail-closed and a reference requires server-acknowledged persistence.
 - Business service content is shared with prerendered HTML to keep public SEO factual; stock media must carry license records and never imply owned fleet or property inventory.
+- Public search derives exclusively from the metadata catalog and approved journey links; never expose private records or generate answers.
+- Logo variants use an artwork-preserving cropped asset on a light stage; public motion must respect reduced motion and the cinematic feature setting.
