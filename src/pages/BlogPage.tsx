@@ -37,14 +37,14 @@ export default function BlogPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground py-4 shadow-lg sticky top-0 z-50">
+      <header className="quiet-public-header py-4 sticky top-0 z-50">
         <div className="container mx-auto px-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button 
               variant="ghost" 
               size="icon"
               onClick={() => navigate('/')}
-              className="text-primary-foreground hover:bg-primary-foreground/20"
+              className="quiet-header-control"
               aria-label="Go back to home"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -52,14 +52,14 @@ export default function BlogPage() {
             <Link to="/" className="flex items-center gap-2" aria-label="KN Traders home">
               <BrandMark className="kn-brand-header" />
               <div className="hidden sm:block">
-                <span className="text-lg font-bold block">KN TRADERS</span>
+                <span className="quiet-header-name block">KN TRADERS</span>
                 <p className="text-xs opacity-90">Scrap Selling Tips</p>
               </div>
             </Link>
           </div>
           <Button 
             onClick={() => navigate('/booking')}
-            className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
+            className="quiet-header-action"
           >
             Sell Scrap
           </Button>

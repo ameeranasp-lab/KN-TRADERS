@@ -1,8 +1,9 @@
 /** Approved public copy shared by the interactive homepage and generated HTML. */
 export const companyPresentation = {
-  eyebrow: 'INDEPENDENT SPIRIT. INDUSTRIAL FOCUS.',
+  eyebrow: 'PATTAMBI, KERALA · INDIA',
   brand: 'KN TRADERS',
-  headline: ['Materials. Movement.', 'Possibilities.'],
+  headline: ['A considered', 'way forward.'],
+  description: 'Scrap trading, logistics and real estate. Distinct services, brought together by KN TRADERS in Pattambi, Kerala.',
   location: 'BASED IN PATTAMBI, PALAKKAD, KERALA',
   nextStepTitle: 'Find your next step.',
   nextStepDescription: 'Choose what you need. Bring the right details to the conversation.',

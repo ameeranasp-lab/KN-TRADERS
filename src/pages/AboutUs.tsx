@@ -150,15 +150,16 @@ const AboutUs = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground py-4 sticky top-0 z-50 shadow-lg">
+      <header className="quiet-public-header py-4 sticky top-0 z-50">
         <div className="container mx-auto px-4 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
             <BrandMark className="kn-brand-header" />
-            <span className="hidden sm:inline font-bold text-lg">KN TRADERS</span>
+            <span className="quiet-header-name hidden sm:inline">KN TRADERS</span>
           </div>
           <Button 
             variant="secondary" 
             size="sm"
+            className="quiet-header-action"
             onClick={() => navigate('/')}
           >
             <Home className="w-4 h-4 mr-2" />
@@ -545,7 +546,7 @@ const AboutUs = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-primary text-primary-foreground py-6">
+      <footer className="quiet-public-footer py-10">
         <div className="container mx-auto px-4 text-center">
           <BrandMark className="mx-auto mb-3" />
           <h3 className="text-lg font-bold mb-1">KN TRADERS</h3>

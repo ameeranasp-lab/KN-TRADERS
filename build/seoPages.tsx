@@ -83,9 +83,10 @@ function PublicRouteInfo({ path }: { path: string }) {
 function CompanyHomepageContent() {
   return <StaticRouter location="/">
     <p>{companyPresentation.eyebrow}</p>
+    <p>{companyPresentation.description}</p>
     <p>{companyPresentation.location}</p>
     <section aria-labelledby="initial-businesses-title">
-      <h2 id="initial-businesses-title">Three areas. One company.</h2>
+      <h2 id="initial-businesses-title">Three disciplines. One point of contact.</h2>
       {companyDivisions.map(division => <article key={division.name}>
         <h3><a href={division.secondaryPath}>{division.name}</a></h3>
         <p><strong>{division.heading}</strong> {division.detail}</p>

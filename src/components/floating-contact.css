@@ -1,0 +1,12 @@
+.kn-floating-whatsapp {
+  min-width: 44px;
+  min-height: 44px;
+  padding: .75rem;
+  border: 1px solid hsl(35 12% 78%);
+  border-radius: .15rem;
+  color: hsl(217 25% 20%);
+  background: hsl(40 25% 97% / .97);
+  box-shadow: none;
+}
+.kn-floating-whatsapp:focus-visible { outline: 2px solid hsl(213 47% 34%); outline-offset: 4px; }
+@media (min-width: 640px) { .kn-floating-whatsapp { padding-inline: 1rem; } }

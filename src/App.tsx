@@ -15,7 +15,6 @@ import PriceChat from "./components/PriceChat";
 
 import RouteSeo from "./components/RouteSeo";
 import { MotionConfig } from "framer-motion";
-import SteelFX from "./components/SteelFX";
 import BusinessBoundary from "./components/business/BusinessBoundary";
 
 import { ScrapExperienceProvider } from "@/components/scrap/ScrapExperience";
@@ -58,7 +57,6 @@ const App = () => (
               <GatedFestivalBanner />
               <BusinessBoundary>
               <ScrapExperienceProvider>
-              <SteelFX />
               <div className="kn-route-shell">
                 <AnimatedRoutes />
               </div>

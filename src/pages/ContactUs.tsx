@@ -56,7 +56,7 @@ export default function ContactUs() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-accent/20">
       <motion.header 
-        className="bg-primary text-primary-foreground py-4 shadow-lg"
+        className="quiet-public-header py-4"
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5 }}
@@ -68,7 +68,7 @@ export default function ContactUs() {
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate('/')}
-                className="text-primary-foreground hover:bg-primary-foreground/20"
+                className="quiet-header-control"
                 aria-label="Go back to home"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -76,7 +76,7 @@ export default function ContactUs() {
             </motion.div>
             <BrandMark className="kn-brand-header" />
             <motion.h1 
-              className="min-w-0 text-xl sm:text-2xl font-bold"
+              className="min-w-0 text-xl sm:text-2xl"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}

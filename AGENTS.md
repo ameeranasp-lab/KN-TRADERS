@@ -5,4 +5,4 @@
 - Logistics/property/general enquiries use the separate private business pipeline and admin history; never reuse scrap booking storage. CAPTCHA setup must remain fail-closed and a reference requires server-acknowledged persistence.
 - Business service content is shared with prerendered HTML to keep public SEO factual; stock media must carry license records and never imply owned fleet or property inventory.
 - Public search derives exclusively from the metadata catalog and approved journey links; never expose private records or generate answers.
-- Logo variants use an artwork-preserving cropped asset on a light stage; public motion must respect reduced motion and the cinematic feature setting.
+- Logo variants preserve the original transparent artwork; never add backing surfaces, borders, padding boxes or shadows around the logo. Public motion must respect reduced motion and the cinematic feature setting.

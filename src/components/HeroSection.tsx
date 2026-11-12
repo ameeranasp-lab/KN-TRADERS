@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowUpRight, Calendar, TrendingUp } from "lucide-react";
-import heroImage from "@/assets/hero-scrap-collection.jpg";
-import BrandMark from "@/components/BrandMark";
+import DivisionArtwork from "@/components/business/DivisionArtwork";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useFeature } from "@/hooks/useSiteSettings";
@@ -32,20 +31,7 @@ export default function HeroSection() {
             <a href="#pickup-enquiry" className="scrap-hero-next" lang={language}>{t.pinTitle}<ArrowDown size={17} aria-hidden /></a>
           </motion.div>
           <div className="scrap-hero-visual">
-            <motion.img
-              src={heroImage}
-              alt="Illustrative metal scrap collection scene"
-              className="scrap-hero-photo"
-              initial={false}
-              animate={cinematic ? { scale: [1.04, 1] } : { scale: 1 }}
-              transition={{ duration: 1.1, ease: [.22, 1, .36, 1] }}
-              loading="eager"
-              fetchPriority="high"
-              width={1440}
-              height={960}
-            />
-            <div className="scrap-image-caption"><span>METAL &amp; INDUSTRIAL SCRAP</span><span>01 / KN TRADERS</span></div>
-            <BrandMark className="scrap-hero-mark" />
+            <DivisionArtwork division="scrap" variant="hero" motion={cinematic} />
           </div>
         </div>
         <div className="scrap-hero-location"><span>PATTAMBI · PALAKKAD · KERALA</span><span lang={language}>{t.pinScope}</span></div>
