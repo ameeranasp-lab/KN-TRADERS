@@ -8,15 +8,16 @@ import CorporateNavigation from './CorporateNavigation';
 import CompanyIntroduction from './CompanyIntroduction';
 import ServiceOverview from './ServiceOverview';
 import { serviceProfiles } from '@/data/serviceProfiles';
-import logo from '@/assets/kn-traders-logo-new.png';
+import BrandMark from '@/components/BrandMark';
+import CompanyHero from './CompanyHero';
+import NextStepLauncher from './NextStepLauncher';
+import { businessDetails } from '@/lib/businessDetails';
 import scrapImage from '@/assets/hero-industrial-premium.jpg';
 import BusinessPhoto, { businessPhotos } from './BusinessPhoto';
 const logisticsImage = businessPhotos.freight;
 const propertyImage = businessPhotos.kerala;
 import { motion, useReducedMotion } from 'framer-motion';
 import { useFeature } from '@/hooks/useSiteSettings';
-import { fadeInUp, popIn, staggerContainer } from '@/hooks/useMobileAnimations';
-import PageTransition from '@/components/PageTransition';
 const LogisticsExperience = lazy(() => import('./LogisticsExperience'));
 const RealEstateExperience = lazy(() => import('./RealEstateExperience'));
 import InternationalEnquiry from './InternationalEnquiry';
@@ -51,40 +52,22 @@ export function ServicesGrid() {
   </section>;
 }
 
-function BusinessHero({ property, company = false }: { property?: boolean; company?: boolean }) {
+function BusinessHero({ property }: { property?: boolean }) {
   const reduced = useReducedMotion();
   const cinematic = useFeature('cinematicAnimations') && !reduced;
   const profile = serviceProfiles[property ? '/real-estate' : '/logistics'];
-  const name = company ? 'Connecting industries. Creating opportunities.' : profile.headline;
-  const Icon = property ? Building2 : Truck;
-  return <section className={`business-hero ${company ? 'company-hero' : ''} relative min-h-[85vh] md:min-h-[600px] flex items-center justify-center overflow-hidden safe-area-top text-primary-foreground`} aria-label={name}>
-    <div className="absolute inset-0 z-0">
-      {company?<motion.img src={scrapImage} alt="" className="w-full h-full object-cover" initial={cinematic?{scale:1.1}:false} animate={{scale:1}} loading="eager" width="1440" height="960"/>:<BusinessPhoto property={property} eager className="w-full h-full object-cover"/>}
-      <div className="absolute inset-0 hero-gradient opacity-90" />
-      {cinematic && <div className="aurora-bg" aria-hidden />}
+  return <section className={`premium-service-hero ${property ? 'property-hero' : 'transport-hero'}`}>
+    <div className={container}><Link to="/" className="business-text-link mb-8"><ArrowLeft size={16} />All businesses</Link>
+      <div className="service-title-row"><div><p className="business-eyebrow">KN TRADERS / {property ? 'REAL ESTATE' : 'ALL-INDIA LOGISTICS'}</p><h1>{profile.headline}</h1><p className="service-hero-description">{profile.description}</p><Button asChild size="lg" className="h-auto min-h-12 py-3 whitespace-normal"><a href="#contact">{profile.action}<ArrowDown size={17} /></a></Button></div><BrandMark className="service-hero-mark" /></div>
+      <motion.div initial={false} animate={cinematic ? { y: [14, 0] } : { y: 0 }} transition={{ duration: .7 }} className="service-hero-photo"><BusinessPhoto property={property} eager className="w-full h-full object-cover" /><span>{property ? 'PURPOSE. LOCATION. YOUR PRIORITIES.' : 'A CLEAR BRIEF. A CONSIDERED JOURNEY.'}</span></motion.div>
     </div>
-    <div className={`${container} relative z-10 text-center`}>
-      {!company && <Link to="/services" className="inline-flex gap-2 items-center text-sm mb-6"><ArrowLeft className="h-4 w-4" />All businesses</Link>}
-      <motion.div variants={staggerContainer} initial={false} animate="visible" className="space-y-3 md:space-y-4">
-        <motion.img src={logo} alt="KN TRADERS official logo" variants={popIn} className={`h-20 sm:h-24 md:h-32 w-auto max-w-full object-contain mx-auto drop-shadow-2xl ${cinematic ? 'float-y' : ''}`} />
-        <motion.h1 variants={fadeInUp} className={`text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight `}>{name}</motion.h1>
-        <motion.p variants={fadeInUp} className="text-base sm:text-lg md:text-2xl font-medium">{company ? 'Scrap Trading · Logistics · Real Estate' : property ? 'Your property enquiry starts here.' : 'Goods transport, planned around the requirement.'}</motion.p>
-        <motion.p variants={fadeInUp} className="text-sm sm:text-base md:text-lg opacity-90 max-w-2xl mx-auto px-4">{company ? 'From metal and industrial scrap to transport and property requirements. Start a conversation with KN TRADERS, based in Pattambi, Kerala.' : property ? 'Tell us your preferred location, property type and requirements. Speak directly with our team about your next step.' : 'Share the goods, the journey and your preferred timing. Discuss availability, handling and arrangements directly with our team.'}</motion.p>
-        <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-4 pb-6 md:mb-12 px-4">
-          <motion.div whileTap={cinematic ? {scale:.95} : undefined} whileHover={cinematic ? {scale:1.05} : undefined}>
-            <Button size="lg" variant="accent" className={`w-full sm:w-auto text-base py-6 sm:py-4 ${cinematic ? 'animate-glow' : ''}`} asChild><a href={company ? '#businesses' : '#contact'}>{company ? 'Our businesses' : profile.action}<ArrowDown /></a></Button>
-          </motion.div>
-          {company && <motion.div whileTap={cinematic ? {scale:.95} : undefined} whileHover={cinematic ? {scale:1.05} : undefined}><Button size="lg" variant="outline" className="bg-white/10 border-white/20 text-primary-foreground hover:bg-white/20 hover:text-primary-foreground w-full sm:w-auto text-base py-6 sm:py-4" asChild><Link to="/scrap-trading">Explore Scrap Trading<ArrowRight /></Link></Button></motion.div>}
-        </motion.div>
-      </motion.div>
-    </div>
-    {cinematic && <motion.div aria-hidden className="absolute bottom-20 right-16 hidden md:block pointer-events-none" animate={{y:[0,-10,0],rotate:[0,5,0,-5,0]}} transition={{duration:3,repeat:Infinity,ease:'easeInOut'}}><Icon className="w-8 h-8 text-secondary opacity-60" /></motion.div>}
   </section>;
 }
 
 function ServicesPage() {
   return <>
-    <BusinessHero company />
+    <CompanyHero />
+    <NextStepLauncher />
     <ServicesGrid />
     <CompanyIntroduction />
     <InternationalEnquiry />
@@ -103,10 +86,10 @@ function ServicePage({ property }: { property: boolean }) {
 
 export default function BusinessExperience() {
   const path = useLocation().pathname.replace(/\/+$/, '');
-  return <div className="business-preview corporate-experience min-h-screen bg-background text-foreground">
+  return <div className="business-preview corporate-experience min-h-screen bg-background text-foreground" data-cinematic={useFeature('cinematicAnimations') ? 'on' : 'off'}>
     <a className="corporate-skip" href="#company-main">Skip to content</a>
     <CorporateNavigation />
-    <PageTransition key={path}><main id="company-main">{path === '/services' || path === '' ? <ServicesPage /> : <ServicePage property={path === '/real-estate'} />}</main></PageTransition>
-    <footer className="bg-primary text-primary-foreground"><div className={`${container} py-10 flex flex-col md:flex-row gap-6 justify-between`}><div className="font-bold text-xl"><img src={logo} alt="KN TRADERS" className="h-16 w-auto object-contain mb-3" loading="lazy" />KN TRADERS<p className="text-sm font-normal mt-2">Scrap Trading · Logistics · Real Estate</p></div><nav aria-label="Business footer" className="flex flex-wrap gap-5 text-sm">{businessServices.map(s => <Link key={s.name} to={s.path} className="inline-flex items-center">{s.name}</Link>)}<Link to="/" className="inline-flex items-center">Company home</Link><Link to="/contact" className="inline-flex items-center">Contact</Link></nav></div></footer>
+    <main id="company-main">{path === '/services' || path === '' ? <ServicesPage /> : <ServicePage property={path === '/real-estate'} />}</main>
+    <footer className="premium-business-footer"><div className={container}><div className="footer-brand-row"><BrandMark className="footer-brand-mark" /><div><p className="text-2xl font-semibold">A conversation worth starting.</p><a className="business-text-link" href="tel:+919497871067">+91 9497871067 <ArrowRight size={18} /></a><a className="block text-sm py-3" href={`mailto:${businessDetails.email.work}`}>{businessDetails.email.work}</a><p className="text-sm text-muted-foreground">Pattambi · Palakkad · Kerala</p></div></div><nav aria-label="Business footer" className="footer-links">{businessServices.map(s => <Link key={s.name} to={s.path}>{s.name}</Link>)}<Link to="/rates">Scrap rates</Link><Link to="/blog">Material guides</Link><Link to="/contact">Contact</Link></nav><div className="footer-bottom"><span>© {new Date().getFullYear()} KN TRADERS</span><span>{businessDetails.hours.days}: {businessDetails.hours.time}</span><a href="https://kntraders.com">kntraders.com</a></div></div></footer>
   </div>;
 }
