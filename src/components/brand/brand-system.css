@@ -1,0 +1,39 @@
+/* Original KN blues: deep metal, clear mid-blue and pale chrome. */
+.kn-public-site,
+.kn-public-dialog {
+  --background: 214 45% 99%;
+  --foreground: 215 50% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 50% 18%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 50% 18%;
+  --primary: 215 62% 43%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 214 45% 95%;
+  --secondary-foreground: 215 42% 25%;
+  --muted: 214 35% 96%;
+  --muted-foreground: 215 17% 42%;
+  --accent: 214 65% 94%;
+  --accent-foreground: 215 65% 33%;
+  --border: 214 30% 87%;
+  --input: 214 30% 82%;
+  --ring: 215 62% 43%;
+  --radius: .9rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+.brand-blue-text {
+  color: hsl(215 62% 43%);
+  background: linear-gradient(110deg, hsl(218 55% 29%), hsl(214 70% 48%) 60%, hsl(211 46% 39%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) { .brand-blue-text { background: none; -webkit-text-fill-color: currentColor; } }
+
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.kn-public-site { min-height: 100vh; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }

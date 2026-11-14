@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { businessServices } from '@/lib/businessPreview';
-import CorporateEnquiry from './CorporateEnquiry';
 import CorporateNavigation from './CorporateNavigation';
 import CompanyIntroduction from './CompanyIntroduction';
 import ServiceOverview from './ServiceOverview';
@@ -14,7 +13,8 @@ import NextStepLauncher from './NextStepLauncher';
 import DivisionArtwork from './DivisionArtwork';
 import { businessDetails } from '@/lib/businessDetails';
 import { useFeature } from '@/hooks/useSiteSettings';
-import InternationalEnquiry from './InternationalEnquiry';
+import HomeContact from './HomeContact';
+import BrandReveal from '@/components/brand/BrandMotion';
 import './business.css';
 
 const LogisticsExperience = lazy(() => import('./LogisticsExperience'));
@@ -25,12 +25,12 @@ const container = 'container mx-auto px-5 md:px-8';
 export function ServicesGrid() {
   return <section id="businesses" className="quiet-services-section" aria-labelledby="our-businesses-title">
     <div className={container}>
-      <div className="quiet-services-heading"><p className="business-eyebrow">OUR BUSINESSES</p><h2 id="our-businesses-title">Three disciplines.<br />One point of contact.</h2><p>Different requirements deserve a considered approach. Choose the area that brings you here.</p></div>
-      <div className="quiet-service-index">{businessServices.map((service, index) => <article key={service.path} className="quiet-service-row">
+      <BrandReveal className="quiet-services-heading"><p className="business-eyebrow">OUR BUSINESSES</p><h2 id="our-businesses-title">Three disciplines.<br /><span className="brand-blue-text">One point of contact.</span></h2><p>Different requirements deserve a considered approach. Choose the area that brings you here.</p></BrandReveal>
+      <div className="quiet-service-index">{businessServices.map((service, index) => <BrandReveal as="article" key={service.path} className="quiet-service-row" delay={index * .08}>
         <span className="quiet-service-number">0{index + 1}</span>
         <div className="quiet-service-art"><DivisionArtwork division={artworkDivisions[index]} variant="card" motion={false} /></div>
         <div className="quiet-service-body"><p className="business-eyebrow">{service.primary ? 'OUR CORE BUSINESS' : 'KN TRADERS'}</p><h3>{service.name}</h3><p>{service.description}</p><Link to={service.path} className="quiet-primary-link">Explore {service.name}<ArrowUpRight size={17} aria-hidden /></Link></div>
-      </article>)}</div>
+      </BrandReveal>)}</div>
     </div>
   </section>;
 }
@@ -42,14 +42,14 @@ function BusinessHero({ property }: { property?: boolean }) {
   return <section className="quiet-service-hero">
     <div className={container}>
       <Link to="/" className="quiet-back-link"><ArrowLeft size={14} aria-hidden />All businesses</Link>
-      <div className="quiet-service-opening"><div><p className="business-eyebrow">KN TRADERS / {property ? 'REAL ESTATE' : 'LOGISTICS'}</p><h1>{profile.headline}</h1><p>{profile.description}</p><a href="#contact" className="quiet-primary-link">{profile.action}<ArrowDown size={16} aria-hidden /></a></div><div className="quiet-service-opening-art"><DivisionArtwork division={property ? 'property' : 'logistics'} variant="hero" motion={cinematic} /></div></div>
+      <div className="quiet-service-opening"><BrandReveal><p className="business-eyebrow">KN TRADERS / {property ? 'REAL ESTATE' : 'LOGISTICS'}</p><h1>{profile.headline}</h1><p className="service-opening-description">{profile.description}</p><a href="#contact" className="quiet-primary-link">{profile.action}<ArrowDown size={16} aria-hidden /></a></BrandReveal><BrandReveal className="quiet-service-opening-art" delay={.1}><DivisionArtwork division={property ? 'property' : 'logistics'} variant="hero" motion={cinematic} /></BrandReveal></div>
       <div className="quiet-opening-foot"><span>{property ? 'PURPOSE · LOCATION · YOUR PRIORITIES' : 'ROUTE · CARGO · HANDLING'}</span><span>{property ? '03' : '02'} / KN TRADERS</span></div>
     </div>
   </section>;
 }
 
 function ServicesPage() {
-  return <><CompanyHero /><ServicesGrid /><NextStepLauncher /><CompanyIntroduction /><InternationalEnquiry /><CorporateEnquiry /></>;
+  return <><CompanyHero /><ServicesGrid /><NextStepLauncher /><CompanyIntroduction /><HomeContact /></>;
 }
 
 function ServicePage({ property }: { property: boolean }) {

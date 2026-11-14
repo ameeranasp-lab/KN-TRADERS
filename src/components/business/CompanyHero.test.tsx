@@ -86,7 +86,7 @@ describe('company division showcase', () => {
     const user = setup();
     const title = screen.getByRole('heading', { level: 1 });
     expect(title).toBeVisible();
-    expect(title).toHaveTextContent(/KN TRADERS A considered way forward\./);
+    expect(title).toHaveTextContent(/KN TRADERS Value\. In motion\./);
     expect(screen.getByRole('heading', { name: 'Value in every material.' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Explore scrap rates' })).toBeVisible();
     await user.click(screen.getByRole('tab', { name: /Real Estate/ }));

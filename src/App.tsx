@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
+import type { ReactNode } from 'react';
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,6 +19,8 @@ import { MotionConfig } from "framer-motion";
 import BusinessBoundary from "./components/business/BusinessBoundary";
 
 import { ScrapExperienceProvider } from "@/components/scrap/ScrapExperience";
+import './components/brand/brand-fonts.css';
+import './components/brand/brand-system.css';
 
 const queryClient = new QueryClient();
 
@@ -43,6 +46,13 @@ const GatedFestivalBanner = () => {
   return isFestivalGreetingPath(pathname) ? <FestivalBanner /> : null;
 };
 
+/** Presentation only; authentication and private-route checks remain in their owners. */
+const PublicBrandSurface = ({ children }: { children: ReactNode }) => {
+  const { pathname } = useLocation();
+  const privateSurface = pathname.startsWith('/admin') || pathname === '/auth' || pathname === '/order-history' || pathname.startsWith('/.lovable/') || pathname === '/booking/confirmation';
+  return <div className={privateSurface ? undefined : 'kn-public-site'}>{children}</div>;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -52,6 +62,7 @@ const App = () => (
             <Toaster />
             <Sonner position="top-center" />
             <MotionConfig reducedMotion="user"><BrowserRouter>
+              <PublicBrandSurface>
               <RouteSeo />
               <GatedWhatsApp />
               <GatedFestivalBanner />
@@ -64,6 +75,7 @@ const App = () => (
               <MobileNavBar />
               </ScrapExperienceProvider>
               </BusinessBoundary>
+              </PublicBrandSurface>
             </BrowserRouter></MotionConfig>
           </TooltipProvider>
         </FestivalProvider>

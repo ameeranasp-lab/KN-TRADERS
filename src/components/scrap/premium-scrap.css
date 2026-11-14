@@ -1,33 +1,33 @@
 .premium-scrap-page,
 .premium-rates-page {
   color-scheme: light;
-  --background: 40 25% 97%;
-  --foreground: 217 25% 20%;
-  --card: 42 30% 99%;
-  --card-foreground: 217 25% 20%;
-  --popover: 42 30% 99%;
-  --popover-foreground: 217 25% 20%;
-  --primary: 216 48% 32%;
-  --primary-foreground: 40 25% 97%;
-  --secondary: 40 18% 93%;
+  --background: 214 45% 99%;
+  --foreground: 215 50% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 50% 18%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 50% 18%;
+  --primary: 215 62% 43%;
+  --primary-foreground: 214 45% 99%;
+  --secondary: 214 45% 95%;
   --secondary-foreground: 217 25% 25%;
-  --muted: 40 18% 93%;
-  --muted-foreground: 33 7% 39%;
-  --accent: 40 20% 92%;
-  --accent-foreground: 216 48% 32%;
-  --border: 37 10% 80%;
-  --input: 37 10% 75%;
-  --ring: 216 48% 32%;
+  --muted: 214 45% 95%;
+  --muted-foreground: 215 17% 42%;
+  --accent: 214 65% 94%;
+  --accent-foreground: 215 62% 43%;
+  --border: 214 30% 87%;
+  --input: 214 30% 82%;
+  --ring: 215 62% 43%;
   --success: 158 40% 29%;
-  --success-foreground: 40 25% 97%;
+  --success-foreground: 214 45% 99%;
   --destructive: 0 60% 40%;
-  --destructive-foreground: 40 25% 97%;
+  --destructive-foreground: 214 45% 99%;
   color: hsl(var(--foreground));
   background: hsl(var(--background));
 }
 .premium-scrap-page .container,
 .premium-rates-page .container { max-width: 1280px; }
-.scrap-skip { position: fixed; top: .75rem; left: 1rem; z-index: 100; transform: translateY(-160%); padding: .8rem 1rem; background: hsl(40 25% 97%); border: 2px solid hsl(216 48% 32%); }
+.scrap-skip { position: fixed; top: .75rem; left: 1rem; z-index: 100; transform: translateY(-160%); padding: .8rem 1rem; background: hsl(214 45% 99%); border: 2px solid hsl(215 62% 43%); }
 .scrap-skip:focus { transform: translateY(0); }
 .scrap-public-header { background: hsl(var(--background)); border-bottom: 1px solid hsl(var(--border)); }
 .scrap-header-row { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.2rem 0; }
@@ -41,28 +41,28 @@
 .scrap-company-link { color: hsl(var(--primary)); }
 .scrap-language-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid hsl(var(--border)); padding: .25rem 0; }
 .scrap-language-row > span { color: hsl(var(--muted-foreground)); font-size: .7rem; }
-.scrap-language-row button { font-size: .7rem; border-radius: .1rem; }
+.scrap-language-row button { font-size: .7rem; border-radius: 999px; }
 .kn-scrap-hero.premium-scrap-hero { min-height: 0; padding: clamp(3rem, 7vw, 7rem) 0 0; background: hsl(var(--background)); overflow: hidden; }
 .scrap-hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(2.5rem, 6vw, 6rem); }
 .scrap-eyebrow { color: hsl(var(--primary)); font-size: .6rem; font-weight: 500; line-height: 1.65; letter-spacing: .17em; }
-.scrap-hero-copy h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.8rem, 4.8vw, 4.8rem); line-height: 1.08; letter-spacing: -.045em; font-weight: 400; margin: 1.5rem 0 1.6rem; max-width: 13ch; overflow-wrap: break-word; }
+.scrap-hero-copy h1 { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: clamp(2.8rem, 4.8vw, 4.8rem); line-height: 1.08; letter-spacing: -.055em; font-weight: 600; margin: 1.5rem 0 1.6rem; max-width: 13ch; overflow-wrap: break-word; }
 .scrap-hero-copy h1[lang="ml"],
 .scrap-hero-copy h1[lang="hi"] { font-family: ui-sans-serif, system-ui, sans-serif; font-size: clamp(2rem, 3.5vw, 3.6rem); line-height: 1.35; letter-spacing: -.025em; max-width: none; }
 .scrap-hero-description { font-size: .9rem; line-height: 1.9; color: hsl(var(--muted-foreground)); max-width: 34rem; }
 .scrap-hero-actions { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 2rem; }
-.scrap-hero-actions > * { min-height: 3.1rem; border-radius: .1rem; padding-left: 1.25rem; padding-right: 1.25rem; font-size: .78rem; font-weight: 500; box-shadow: none; }
+.scrap-hero-actions > * { min-height: 3.1rem; border-radius: 999px; padding-left: 1.25rem; padding-right: 1.25rem; font-size: .78rem; font-weight: 500; box-shadow: none; }
 .scrap-hero-next { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1.35rem; min-height: 44px; font-size: .73rem; font-weight: 500; color: hsl(var(--primary)); }
 .scrap-hero-visual { position: relative; display: flex; align-items: center; min-height: 26rem; border-left: 1px solid hsl(var(--border)); padding-left: clamp(1.5rem, 3vw, 3rem); background: transparent; }
 .scrap-hero-visual > .division-artwork { width: 100%; }
 .scrap-hero-location { display: flex; justify-content: space-between; align-items: start; gap: 2rem; padding: 1.5rem 0; margin-top: 3.5rem; border-top: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); }
 .scrap-hero-location > span:first-child { font-size: .57rem; line-height: 1.8; letter-spacing: .13em; font-weight: 500; flex-shrink: 0; }
 .scrap-hero-location > span:last-child { font-size: .68rem; line-height: 1.8; text-align: right; max-width: 34rem; }
-.premium-scrap-page #pickup-enquiry { background: hsl(42 30% 99%); border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); }
-.premium-scrap-page .steel-tile { box-shadow: none; border-radius: .15rem; }
+.premium-scrap-page #pickup-enquiry { background: hsl(0 0% 100%); border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); }
+.premium-scrap-page .steel-tile { box-shadow: none; border-radius: 1rem; }
 .premium-scrap-page .steel-tile::before { display: none; }
 .scrap-quick-navigation { padding: clamp(3rem, 6vw, 6rem) 0; background: hsl(var(--background)); }
 .scrap-actions-heading { margin-bottom: 2rem; }
-.scrap-actions-heading h2 { font-family: Georgia, "Times New Roman", serif; margin-top: .8rem; font-size: clamp(2rem, 3.7vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; font-weight: 400; }
+.scrap-actions-heading h2 { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin-top: .8rem; font-size: clamp(2rem, 3.7vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; font-weight: 600; }
 .scrap-action-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
 .scrap-action-list > li { border-top: 1px solid hsl(var(--border)); }
 .scrap-action-list :is(a, button) { display: flex; align-items: start; gap: .85rem; width: 100%; min-height: 7rem; text-align: left; padding: 1.7rem 0; }
@@ -71,10 +71,10 @@
 .scrap-action-title { display: block; font-size: .85rem; font-weight: 500; line-height: 1.5; }
 .scrap-action-description { display: block; color: hsl(var(--muted-foreground)); font-size: .7rem; line-height: 1.75; margin-top: .35rem; }
 .scrap-action-arrow { width: .95rem; height: .95rem; margin: .15rem 0 0 auto; flex-shrink: 0; color: hsl(var(--muted-foreground)); }
-.scrap-public-footer { background: hsl(39 20% 92%); color: hsl(var(--foreground)); padding: 5rem 0 1.5rem; }
+.scrap-public-footer { background: hsl(214 45% 96%); color: hsl(var(--foreground)); padding: 5rem 0 1.5rem; }
 .scrap-footer-top { display: flex; justify-content: space-between; align-items: end; gap: 2rem; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 3rem; }
 .scrap-footer-top .scrap-eyebrow { color: hsl(var(--primary)); }
-.scrap-footer-top h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.1rem, 3.7vw, 3.6rem); line-height: 1.14; letter-spacing: -.035em; font-weight: 400; margin-top: 1rem; }
+.scrap-footer-top h2 { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: clamp(2.1rem, 3.7vw, 3.6rem); line-height: 1.14; letter-spacing: -.035em; font-weight: 600; margin-top: 1rem; }
 .scrap-footer-call { display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; color: hsl(var(--primary)); font-size: clamp(1rem, 1.8vw, 1.4rem); white-space: nowrap; }
 .scrap-footer-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 2.5rem; padding: 3rem 0; }
 .scrap-footer-grid h3 { font-size: .75rem; font-weight: 500; margin-bottom: 1rem; color: hsl(var(--foreground)); }
@@ -89,11 +89,11 @@
 .premium-rates-header { border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--background)); }
 .premium-rates-header .rates-brand-row { display: flex; align-items: center; gap: 1rem; }
 .premium-rates-header .kn-brand-stage { width: 5.25rem; border: 0; box-shadow: none; padding: 0; background: transparent; border-radius: 0; flex-shrink: 0; }
-.premium-rates-header h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.4rem; font-weight: 400; letter-spacing: -.02em; line-height: 1.25; }
+.premium-rates-header h1 { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 1.4rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
 .premium-rates-intro { padding-top: 2rem; }
-.premium-rates-intro > h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 400; line-height: 1.15; letter-spacing: -.035em; margin-bottom: 1.3rem; }
+.premium-rates-intro > h2 { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; margin-bottom: 1.3rem; }
 .premium-rates-catalog { padding-top: .75rem; }
-.premium-rate-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: none; border-radius: .15rem; height: 100%; }
+.premium-rate-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: none; border-radius: 1rem; height: 100%; }
 .premium-rate-card:hover { border-color: hsl(216 30% 55%); box-shadow: none; }
 .premium-rates-page :is(button, a, input, select):focus-visible,
 .premium-scrap-page :is(button, a, input, select):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; }

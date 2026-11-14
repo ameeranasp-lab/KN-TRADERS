@@ -2,7 +2,7 @@
 export const companyPresentation = {
   eyebrow: 'PATTAMBI, KERALA · INDIA',
   brand: 'KN TRADERS',
-  headline: ['A considered', 'way forward.'],
+  headline: ['Value.', 'In motion.'],
   description: 'Scrap trading, logistics and real estate. Distinct services, brought together by KN TRADERS in Pattambi, Kerala.',
   location: 'BASED IN PATTAMBI, PALAKKAD, KERALA',
   nextStepTitle: 'Find your next step.',

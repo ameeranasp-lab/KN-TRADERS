@@ -1,10 +1,10 @@
 .division-artwork {
-  --art-ink: hsl(216 23% 24%);
-  --art-blue: hsl(211 31% 43%);
-  --art-blue-light: hsl(211 24% 68%);
-  --art-paper: hsl(42 31% 97%);
+  --art-ink: hsl(215 50% 18%);
+  --art-blue: hsl(215 50% 39%);
+  --art-blue-light: hsl(213 55% 72%);
+  --art-paper: hsl(214 45% 99%);
   --art-steel-light: hsl(208 12% 88%);
-  --art-steel: hsl(211 13% 67%);
+  --art-steel: hsl(214 25% 63%);
   --art-line: hsl(213 16% 45% / .26);
   position: relative;
   width: 100%;

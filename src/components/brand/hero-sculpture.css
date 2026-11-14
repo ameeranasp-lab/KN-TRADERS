@@ -1,0 +1,33 @@
+.brand-sculpture {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+  border: 1px solid hsl(213 50% 87% / .65);
+  border-radius: 2rem;
+  background:
+    radial-gradient(ellipse at 72% 20%, hsl(0 0% 100% / .95) 0, hsl(0 0% 100% / 0) 58%),
+    linear-gradient(145deg, hsl(212 55% 98%), hsl(213 52% 92%));
+  perspective: 1000px;
+}
+.brand-sculpture::before {
+  content: '';
+  position: absolute;
+  inset: 20% 5% 10%;
+  border: 1px solid hsl(213 50% 80% / .25);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.brand-sculpture-tilt,
+.brand-sculpture-float { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.brand-sculpture .division-artwork { width: 100%; height: 100%; }
+.brand-sculpture .division-artwork > svg { transform: scale(1.12); transform-origin: center; }
+.brand-sculpture[data-motion="off"] .brand-sculpture-tilt,
+.brand-sculpture[data-motion="off"] .brand-sculpture-float { transform: none !important; }
+@media (max-width: 767px) { .brand-sculpture { height: 250px; border-radius: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .brand-sculpture-tilt,
+  .brand-sculpture-float { transform: none !important; animation: none !important; transition: none !important; }
+}

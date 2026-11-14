@@ -1,0 +1,9 @@
+.brand-reveal { min-width: 0; }
+.brand-reveal[data-brand-motion="off"] { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-reveal {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
