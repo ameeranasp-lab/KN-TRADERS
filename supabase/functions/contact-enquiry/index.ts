@@ -6,6 +6,7 @@ Deno.serve(async (req: Request) => {
   if (req.headers.get('origin') && req.headers.get('origin') !== origin) return reply({error:'Origin not allowed'},403);
   if (req.method === 'OPTIONS') return new Response(null,{status:204,headers});
   if (req.method !== 'POST') return reply({error:'Method not allowed'},405);
+  if (Deno.env.get('LEGACY_CONTACT_EMAIL_ENABLED') !== 'true') return reply({error:'This email-only endpoint is retired. Use the saved service-request flow.'},410);
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const sender = Deno.env.get('CONTACT_FROM_EMAIL');
   const captchaSecret = Deno.env.get('TURNSTILE_SECRET_KEY');

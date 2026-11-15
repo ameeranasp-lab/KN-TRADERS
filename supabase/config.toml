@@ -22,3 +22,19 @@ project_id = "vuseiucoppcabzietzyk"
 
 [functions.business-enquiry]
 verify_jwt = false
+
+[functions.service-request]
+verify_jwt = false
+[functions.service-request-track]
+verify_jwt = false
+[functions.request-alert-worker]
+verify_jwt = false
+[functions.admin-push-test]
+verify_jwt = false
+[functions.postal-pin-lookup]
+verify_jwt = false
+[functions.service-request-attachment]
+verify_jwt = false
+
+[functions.request-tracking-otp]
+verify_jwt = false

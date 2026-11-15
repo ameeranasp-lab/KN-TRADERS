@@ -21,13 +21,13 @@ Deno.serve(async(req:Request)=>{
   if(!url || !serviceKey)return reply(503,{error:"Notification service unavailable."});
   if(!auth?.startsWith("Bearer "))return reply(401,{error:"Authentication required."});
   const token=auth.slice(7);
-  const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  if(token!==serviceKey) {
-   const userClient=createClient(url,Deno.env.get("SUPABASE_ANON_KEY") || "",{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
+  const serviceRequest=token===serviceKey;
+  // Human callers read with their own JWT so booking RLS enforces workspace
+  // access. Only an exact internal service-role token gets a privileged client.
+  const userClient=createClient(url,serviceRequest?serviceKey:Deno.env.get("SUPABASE_ANON_KEY") || "",{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
+  if(!serviceRequest) {
    const {data:{user},error:authError}=await userClient.auth.getUser();
    if(authError || !user)return reply(401,{error:"Authentication required."});
-   const {data:allowed,error:roleError}=await admin.rpc("is_admin",{user_id:user.id});
-   if(roleError || allowed!==true)return reply(403,{error:"Administrator access required."});
   }
   const text=await req.text();
   if(new TextEncoder().encode(text).length>32768)return reply(413,{error:"Request too large."});
@@ -35,10 +35,11 @@ Deno.serve(async(req:Request)=>{
   try{body=JSON.parse(text);}catch{return reply(400,{error:"Invalid request."});}
   const requested=body?.booking as Record<string,unknown> | undefined;
   if(!requested || typeof requested.id!=="string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requested.id) || !["accepted","declined"].includes(String(body.status)))return reply(400,{error:"Invalid notification request."});
-  const {data:booking,error:bookingError}=await admin.from("bookings")
+  const {data:booking,error:bookingError}=await userClient.from("bookings")
    .select("id,name,email,phone,address,city,state,pincode,preferred_date,preferred_time,scrap_items,total_estimate,status")
    .eq("id",requested.id).maybeSingle();
   if(bookingError)return reply(503,{error:"Booking could not be loaded."});
+  if(!booking && !serviceRequest)return reply(403,{error:"Booking access required."});
   if(!booking || booking.status!==body.status)return reply(409,{error:"Save the booking decision before sending its notification."});
   if(!booking.email)return reply(200,{accepted:false,reason:"no_email"});
   const key=Deno.env.get("RESEND_API_KEY");

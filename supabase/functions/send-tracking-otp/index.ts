@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await readBody(req);
     const { action, method, otp, token } = body;
-    if (!["request","verify"].includes(String(action)) || !["phone","email"].includes(String(method))) return reply(400,{error:"Invalid action or verification method."});
+    if (typeof action!=="string" || !["request","verify"].includes(action) || typeof method!=="string" || !["phone","email"].includes(method)) return reply(400,{error:"Invalid action or verification method."});
     const value = method === "email" ? body.email : body.phone;
     if (typeof value !== "string" || value.length > 255) return reply(400,{error:"Invalid contact details."});
     const identifier = method === "email" ? value.trim().toLowerCase() : value.replace(/[\s\-()]/g,"").replace(/^(?:\+91|0091)/,"");
@@ -79,6 +79,14 @@ Deno.serve(async (req: Request) => {
     const url = Deno.env.get("SUPABASE_URL");
     if (Deno.env.get("TRACKING_OTP_ENABLED") !== "true" || secret.length < 32 || !serviceKey || !url) return reply(503,{error:unavailable});
     const supabase = createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    // Service-role reads bypass RLS: resolve the tenant from server configuration,
+    // never from a caller-supplied workspace ID or the contact identifier.
+    const {data:workspace,error:workspaceError}=await supabase.from("workspaces").select("id")
+      .eq("public_origin",allowedOrigin).eq("active",true).maybeSingle();
+    if(workspaceError || typeof workspace?.id!=="string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(workspace.id)) return reply(503,{error:unavailable});
+    // The legacy TEXT column can namespace both delivery method and tenant.
+    // Unscoped historical OTPs are intentionally unusable after this upgrade.
+    const otpIdentifier=`${workspace.id}:${method}:${identifier}`;
     const now = new Date().toISOString();
 
     if (action === "request") {
@@ -98,13 +106,13 @@ Deno.serve(async (req: Request) => {
       const verification = await verificationResponse.json();
       if (!verificationResponse.ok || verification.success !== true || verification.hostname !== new URL(allowedOrigin).hostname || verification.action !== "tracking_otp") return reply(400,{error:"Verification failed. Please verify again."});
       const {count,error:limitError} = await supabase.from("order_tracking_otp")
-        .select("id",{count:"exact",head:true}).eq("phone",identifier).gte("created_at",new Date(Date.now()-3600000).toISOString());
+        .select("id",{count:"exact",head:true}).eq("phone",otpIdentifier).gte("created_at",new Date(Date.now()-3600000).toISOString());
       // This legacy per-identifier limit is not an atomic global quota. Keep provider spend/fraud limits enabled.
       if (limitError || count === null || !Number.isFinite(count)) return reply(503,{error:unavailable});
       if (count >= 5) return reply(429,{error:"Too many requests. Please try again later."});
       const code = generateCode();
       const {data:record,error:insertError} = await supabase.from("order_tracking_otp")
-        .insert({phone:identifier,otp_code:await digest(identifier,code,secret)})
+        .insert({phone:otpIdentifier,otp_code:await digest(otpIdentifier,code,secret)})
         .select("id").single();
       if (insertError || !record?.id) return reply(503,{error:unavailable});
       let accepted = false;
@@ -129,7 +137,7 @@ Deno.serve(async (req: Request) => {
       } catch { accepted = false; }
       if (!accepted) {
         // Retain the attempt for rate limiting, but make a failed delivery unusable.
-        await supabase.from("order_tracking_otp").update({verified_at:now}).eq("id",record.id).is("verified_at",null);
+        await supabase.from("order_tracking_otp").update({verified_at:now}).eq("id",record.id).eq("phone",otpIdentifier).is("verified_at",null);
         return reply(502,{error:"The verification provider did not confirm the request. Please try again or contact us."});
       }
       // Do not reveal whether the identifier has bookings. Provider acknowledgement is not delivery confirmation.
@@ -139,22 +147,22 @@ Deno.serve(async (req: Request) => {
     if (typeof otp !== "string" || !/^\d{6}$/.test(otp)) return reply(400,{error:"Enter the six-digit verification code."});
     // Inspect the latest request, even if already used: older requests must never resurface.
     const {data:record,error:lookupError} = await supabase.from("order_tracking_otp")
-      .select("id,otp_code,attempts,verified_at,expires_at").eq("phone",identifier)
+      .select("id,otp_code,attempts,verified_at,expires_at").eq("phone",otpIdentifier)
       .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
     if (lookupError) return reply(503,{error:unavailable});
     if (!record || record.verified_at || !Number.isFinite(new Date(record.expires_at).getTime()) || new Date(record.expires_at).getTime() <= Date.now() || record.attempts >= MAX_ATTEMPTS || !String(record.otp_code).startsWith("v1:")) return reply(400,{error:"Code expired or unavailable. Request a new code."});
     const attempt = record.attempts + 1;
     const {data:claim,error:claimError} = await supabase.from("order_tracking_otp")
-      .update({attempts:attempt}).eq("id",record.id).eq("attempts",record.attempts).is("verified_at",null).gt("expires_at",now).select("id").maybeSingle();
+      .update({attempts:attempt}).eq("id",record.id).eq("phone",otpIdentifier).eq("attempts",record.attempts).is("verified_at",null).gt("expires_at",now).select("id").maybeSingle();
     if (claimError) return reply(503,{error:unavailable});
     if (!claim) return reply(409,{error:"Verification changed. Please try again."});
-    if (!equalDigest(record.otp_code,await digest(identifier,otp,secret))) return reply(400,{error:"Invalid code. Please try again or request a new code."});
+    if (!equalDigest(record.otp_code,await digest(otpIdentifier,otp,secret))) return reply(400,{error:"Invalid code. Please try again or request a new code."});
     const {data:consumed,error:consumeError} = await supabase.from("order_tracking_otp")
-      .update({verified_at:now}).eq("id",record.id).eq("attempts",attempt).is("verified_at",null).gt("expires_at",now).select("id").maybeSingle();
+      .update({verified_at:now}).eq("id",record.id).eq("phone",otpIdentifier).eq("attempts",attempt).is("verified_at",null).gt("expires_at",now).select("id").maybeSingle();
     if (consumeError) return reply(503,{error:unavailable});
     if (!consumed) return reply(409,{error:"This code has already been used. Request a new code."});
     const {data:bookings,error:bookingError} = await supabase.from("bookings").select(PUBLIC_BOOKING_FIELDS)
-      .eq(method === "email"?"email":"phone",identifier).order("created_at",{ascending:false}).limit(100);
+      .eq("workspace_id",workspace.id).eq(method === "email"?"email":"phone",identifier).order("created_at",{ascending:false}).limit(100);
     if (bookingError) return reply(503,{error:"History could not be loaded. Request a new code to retry, or contact us."});
     return reply(200,{success:true,verified:true,bookings:bookings || []});
   } catch (error) {

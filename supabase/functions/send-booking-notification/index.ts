@@ -2,8 +2,6 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 import { Resend } from "npm:resend@2.0.0";
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
-
 async function sendPushNotifications(supabase: SupabaseClient, booking: BookingNotification) {
   if (!booking.id) return;
   const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
@@ -117,6 +115,15 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // The workspace outbox owns delivery. Keep this retired global path off unless
+  // an operator explicitly enables the legacy rollback workflow.
+  if (Deno.env.get("LEGACY_BOOKING_NOTIFICATIONS_ENABLED") !== "true") {
+    return new Response(JSON.stringify({ error: "Legacy booking notifications are disabled." }), {
+      status: 410,
+      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+
   try {
     // Require service role authorization — this function is only meant to be
     // invoked internally by the database trigger (notify_new_booking), which
@@ -132,6 +139,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
     const rawBooking: BookingNotification = await req.json();
     
     // Sanitize all input data

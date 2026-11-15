@@ -7,11 +7,12 @@ const env:Record<string,string>={};
 const input={name:'Test Customer',email:'customer@example.com',phone:'1234567890',message:'Copper scrap enquiry for a bulk lot',token:'verified-test-token',requestId:'12345678-1234-1234-1234-123456789012'};
 const request=(body:unknown=input)=>new Request('https://example.test/contact-enquiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
 beforeEach(()=>{
- vi.resetAllMocks();for(const key of Object.keys(env))delete env[key];Object.assign(env,{RESEND_API_KEY:'test',CONTACT_FROM_EMAIL:'test@example.com',TURNSTILE_SECRET_KEY:'test'});
+ vi.resetAllMocks();for(const key of Object.keys(env))delete env[key];Object.assign(env,{LEGACY_CONTACT_EMAIL_ENABLED:'true',RESEND_API_KEY:'test',CONTACT_FROM_EMAIL:'test@example.com',TURNSTILE_SECRET_KEY:'test'});
  const code=ts.transpileModule(readFileSync('supabase/functions/contact-enquiry/index.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
  new Function('Deno','fetch',code)({env:{get:(k:string)=>env[k]},serve:(h:typeof handler)=>{handler=h;}},fetchMock);
 });
-describe('contact email acceptance',()=>{
+describe('legacy contact email acceptance',()=>{
+ it('is retired by default and cannot send an unsaved enquiry',async()=>{delete env.LEGACY_CONTACT_EMAIL_ENABLED;expect((await handler(request())).status).toBe(410);expect(fetchMock).not.toHaveBeenCalled();});
  it('fails closed when setup or input is missing',async()=>{
   delete env.RESEND_API_KEY;
   expect((await handler(request())).status).toBe(503);expect(fetchMock).not.toHaveBeenCalled();
