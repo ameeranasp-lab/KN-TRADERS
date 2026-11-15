@@ -1,4 +1,5 @@
 # Project rules
+- Edge functions with npm dependencies declare function-local automatic Deno dependency resolution so clean preview checks do not rely on preinstalled packages.
 - New build-time generators belong in `scripts/`, not `build/`, because the global ignore rules exclude new files under `build/` from saved deployments.
 - Public division pages use shared brand/navigation primitives and scoped presentation; operational scrap and business pipelines remain separate.
 - One authoritative public metadata registry feeds client metadata and generated HTML; preserve indexing exclusions for private and preview targets.
