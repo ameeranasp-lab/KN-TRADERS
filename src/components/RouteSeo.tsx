@@ -3,17 +3,18 @@ import { useLocation } from 'react-router-dom';
 import { businessPreviewPages, isBusinessPath } from '../lib/businessPreview';
 import { blogArticles } from '../data/blogArticles';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { getPageSeo, normalizePath, canonicalFor, schemaFor, safeJson } from '../lib/seo';
+import { getPageSeo, getUtilityPageSeo, normalizePath, canonicalFor, schemaFor, safeJson } from '../lib/seo';
 
 export default function RouteSeo() {
   const { pathname } = useLocation();
   const path = normalizePath(pathname);
   const page = getPageSeo(path);
+  const utility = getUtilityPageSeo(path);
   const preview = isBusinessPath(path) ? businessPreviewPages[path] : undefined;
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   useDocumentMeta({
-    title: page?.title ?? preview?.title ?? 'KN TRADERS',
-    description: page?.description ?? preview?.description ?? 'KN TRADERS customer and account services.',
+    title: page?.title ?? utility?.title ?? preview?.title ?? 'KN TRADERS',
+    description: page?.description ?? utility?.description ?? preview?.description ?? 'KN TRADERS customer and account services.',
     canonicalUrl: page || preview ? canonicalFor(path) : undefined,
     noindex: import.meta.env.VITE_SEO_NOINDEX === 'true' || !page,
     ogType: article ? 'article' : 'website',

@@ -63,7 +63,7 @@ export default function BulkScrapContent() {
       <h2 id="bulk-contact" className="text-xl md:text-2xl font-bold mb-3">Discuss your bulk scrap lot</h2>
       <p className="text-muted-foreground leading-relaxed mb-5">Send your material list and location first. KN TRADERS will review your enquiry and discuss whether an inspection or further information is needed. Any minimum quantity and collection availability are confirmed for the individual lot.</p>
       <div className="flex flex-wrap gap-4">
-        <a href="/contact" className="inline-flex items-center gap-2 rounded-md hero-gradient text-primary-foreground px-5 py-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Request a bulk scrap assessment <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+        <a href="/enquiry?service=BULK" className="inline-flex items-center gap-2 rounded-md hero-gradient text-primary-foreground px-5 py-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Request a bulk scrap assessment <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
         <a href="https://wa.me/919497871067" className="inline-flex items-center text-accent-foreground font-semibold px-2 py-3 underline underline-offset-4">WhatsApp the team</a>
         <a href="tel:+919497871067" className="inline-flex items-center text-accent-foreground font-semibold px-2 py-3 underline underline-offset-4">Call +91 9497871067</a>
       </div>

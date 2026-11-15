@@ -36,7 +36,7 @@ try {
    await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));
    assert.deepEqual(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)),[],`${path} broken images`);
    if(corporate||path==='/') {
-    if(width<1024){await page.getByRole('button',{name:'Open company menu'}).click();await page.getByRole('navigation',{name:'Company navigation'}).getByRole('link',{name:'Home',exact:true}).waitFor();await page.keyboard.press('Escape');assert.equal(await page.getByRole('button',{name:'Open company menu'}).getAttribute('aria-expanded'),'false');}
+    if(width<1024){await page.getByRole('button',{name:'Open company menu'}).click();await page.getByRole('navigation',{name:'Company navigation'}).getByRole('link',{name:'Scrap trading',exact:true}).waitFor();await page.keyboard.press('Escape');assert.equal(await page.getByRole('button',{name:'Open company menu'}).getAttribute('aria-expanded'),'false');}
     const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
     results.push({path,width,lab:await page.evaluate(()=>window.__corporateLab),violations:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
     await page.screenshot({path:`test-results/corporate-${path.replaceAll('/','')||'home'}-${width}.png`,fullPage:true});

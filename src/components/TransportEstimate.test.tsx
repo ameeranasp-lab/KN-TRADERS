@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TransportEstimate from './TransportEstimate';
+import AddressForm from './AddressForm';
 const mock = vi.hoisted(() => ({ getSession: vi.fn(), invoke: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { getSession: mock.getSession }, functions: { invoke: mock.invoke } } }));
 const address = { address:'Example Road 12',city:'Delhi',state:'Delhi',pincode:'110001' };
@@ -10,7 +11,15 @@ describe('optional route estimates', () => {
     vi.stubEnv('VITE_TRANSPORT_QUOTES_ENABLED', undefined);
     render(<TransportEstimate {...address} />);
     expect(screen.getByRole('button', {name:'Calculate distance'})).toBeVisible();
+    expect(screen.getByText(/distance calculation requires sign-in/)).toBeVisible();
     expect(mock.getSession).not.toHaveBeenCalled(); expect(mock.invoke).not.toHaveBeenCalled();
+  });
+  it('discloses sign-in before the customer enters the pickup address',()=>{
+    render(<AddressForm {...address} onChange={()=>{}} />);
+    const notice=screen.getByText(/distance calculation requires sign-in/);
+    const input=screen.getByLabelText('Pickup Address *');
+    expect(notice.compareDocumentPosition(input)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mock.getSession).not.toHaveBeenCalled();expect(mock.invoke).not.toHaveBeenCalled();
   });
   it('does not call the paid endpoint for an anonymous visitor', async () => {
     vi.stubEnv('VITE_TRANSPORT_QUOTES_ENABLED', 'true');

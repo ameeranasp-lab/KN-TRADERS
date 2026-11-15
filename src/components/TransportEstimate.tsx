@@ -3,7 +3,10 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Address { address: string; city: string; state: string; pincode: string }
-export default function TransportEstimate(props: Address) {
+export function TransportSignInDisclosure() {
+ return <p className="text-sm text-muted-foreground" data-transport-signin-disclosure>Optional Google Maps distance calculation requires sign-in. You can submit a pickup enquiry without calculating a distance; our team can review the route.</p>;
+}
+export default function TransportEstimate({showSignInDisclosure=true,...props}:Address & {showSignInDisclosure?:boolean}) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ addressKey: string; message: string } | null>(null);
   const addressKey = JSON.stringify(props);
@@ -27,6 +30,7 @@ export default function TransportEstimate(props: Address) {
     }
   }
   return <div className="space-y-2">
+    {showSignInDisclosure&&<TransportSignInDisclosure />}
     <Button type="button" variant="outline" onClick={calculate} disabled={busy || !props.address.trim() || !props.city.trim() || !props.state.trim() || !/^[1-9]\d{5}$/.test(props.pincode)}>{busy ? 'Calculating…' : 'Calculate distance'}</Button>
     <p className="text-sm text-muted-foreground">Calculate using Google Maps. Your address is shared with Google only when you request a distance calculation.</p>
     <p className="text-sm text-muted-foreground">Transport costs will be discussed after the deal is agreed.</p>

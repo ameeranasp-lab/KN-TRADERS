@@ -14,7 +14,12 @@
     "check:seo": "node scripts/check-seo.mjs",
     "check:corporate": "node scripts/check-corporate.mjs",
     "check:business-db": "node scripts/check-business-database.mjs",
-    "check:client-secrets": "node scripts/check-client-secrets.mjs"
+    "check:client-secrets": "node scripts/check-client-secrets.mjs",
+    "check:service-db": "node scripts/test-service-database.mjs",
+    "check:request-functions": "tsc --strict --noEmit --allowImportingTsExtensions --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --lib ES2022,DOM supabase/functions/service-request/handler.ts supabase/functions/service-request-track/handler.ts supabase/functions/service-request-attachment/handler.ts supabase/functions/admin-push-test/handler.ts supabase/functions/request-alert-worker/handler.ts supabase/functions/postal-pin-lookup/handler.ts supabase/functions/request-tracking-otp/handler.ts",
+    "check:reference-tracking-db": "node scripts/test-reference-tracking-database.mjs",
+    "check:service-browser": "node scripts/smoke-service-journeys.mjs",
+    "check:service-browser-ci": "node scripts/run-service-browser-smoke.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

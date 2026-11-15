@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { publicPaths, getPageSeo } from './seo';
+import { publicPaths, getPageSeo, getUtilityPageSeo } from './seo';
 import { discoveryShortcuts, publicSearchCatalog, searchPublicPages } from './publicDiscovery';
 
 describe('public service discovery', () => {
@@ -30,7 +30,10 @@ describe('public service discovery', () => {
       expect(page.title).toBe(getPageSeo(page.path)?.title);
       expect(page.path).not.toMatch(/^\/(admin|auth|order-history|booking\/confirmation)(\/|$)/);
     }
-    for (const shortcut of discoveryShortcuts) expect(publicPaths).toContain(shortcut.path.split('#')[0]);
+    for (const shortcut of discoveryShortcuts) {
+      const path = new URL(shortcut.path, 'https://kntraders.com').pathname;
+      expect(publicPaths.includes(path) || Boolean(getUtilityPageSeo(path))).toBe(true);
+    }
     for (const query of ['admin', 'password', 'order history', 'booking confirmation']) {
       expect(searchPublicPages(query)).toEqual([]);
     }

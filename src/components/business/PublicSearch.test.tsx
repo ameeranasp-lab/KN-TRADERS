@@ -13,8 +13,8 @@ afterAll(() => {
 afterEach(cleanup);
 
 function Location() {
-  const { pathname, hash } = useLocation();
-  return <output aria-label="Current route">{pathname}{hash}</output>;
+  const { pathname, search, hash } = useLocation();
+  return <output aria-label="Current route">{pathname}{search}{hash}</output>;
 }
 
 function setup() {
@@ -61,7 +61,7 @@ it('supports arrow-key selection and Enter navigation to an approved next step',
   await user.click(screen.getByRole('button', { name: 'Search services and guides' }));
   await waitFor(() => expect(screen.getByRole('option', { name: 'Current scrap rates' })).toHaveAttribute('aria-selected', 'true'));
   await user.keyboard('{ArrowDown}{Enter}');
-  expect(screen.getByLabelText('Current route')).toHaveTextContent('/booking');
+  expect(screen.getByLabelText('Current route')).toHaveTextContent('/enquiry?service=PICKUP');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
@@ -80,8 +80,8 @@ it('provides actionable recovery for an unknown query, including enquiry anchors
   await user.click(screen.getByRole('button', { name: 'Search services and guides' }));
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'admin' } });
   expect(screen.getByRole('status')).toHaveTextContent('No matching pages');
-  expect(screen.getAllByRole('option')).toHaveLength(4);
-  await user.click(screen.getByRole('option', { name: 'Build a property brief' }));
-  expect(screen.getByLabelText('Current route')).toHaveTextContent('/real-estate#contact');
+  expect(screen.getAllByRole('option')).toHaveLength(5);
+  await user.click(screen.getByRole('option', { name: 'Send a property enquiry' }));
+  expect(screen.getByLabelText('Current route')).toHaveTextContent('/enquiry?service=PROPERTY');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

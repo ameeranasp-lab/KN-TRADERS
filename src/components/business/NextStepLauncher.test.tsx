@@ -21,12 +21,12 @@ it('turns different scrap intents into relevant preparation details and real act
   await user.click(screen.getByRole('button', { name: 'Prepare a sale' }));
   expect(screen.getByRole('button', { name: 'Prepare a sale' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'Check material prices' })).toHaveAttribute('aria-pressed', 'false');
-  expect(screen.getByRole('link', { name: 'Prepare your scrap enquiry' })).toHaveAttribute('href', '/booking');
+  expect(screen.getByRole('link', { name: 'Request a scrap quote' })).toHaveAttribute('href', '/enquiry?service=SCRAP_QUOTE');
   expect(screen.getByRole('list')).toHaveTextContent('Collection address and access');
   expect(screen.getByRole('list')).toHaveTextContent('final terms need confirmation');
 
   await user.click(screen.getByRole('button', { name: 'Discuss a bulk lot' }));
-  expect(screen.getByRole('link', { name: 'Explore industrial scrap' })).toHaveAttribute('href', '/bulk-industrial-scrap');
+  expect(screen.getByRole('link', { name: 'Send a bulk scrap enquiry' })).toHaveAttribute('href', '/enquiry?service=BULK');
   expect(screen.getByRole('list')).toHaveTextContent('Inventory and material grades');
   expect(screen.queryByRole('link', { name: 'Explore current rates' })).not.toBeInTheDocument();
 });
@@ -36,23 +36,23 @@ it('resets the intent when changing divisions and replaces the checklist and des
   await user.click(screen.getByRole('button', { name: 'Discuss a bulk lot' }));
   await user.click(screen.getByRole('button', { name: 'Logistics' }));
   expect(screen.getByRole('button', { name: 'Move goods' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('link', { name: 'Build your transport brief' })).toHaveAttribute('href', '/logistics#contact');
+  expect(screen.getByRole('link', { name: 'Request a transport quote' })).toHaveAttribute('href', '/enquiry?service=LOGISTICS');
   const logisticsList = screen.getByRole('list');
   expect(logisticsList).toHaveTextContent('Origin and destination, including access restrictions.');
   expect(logisticsList).toHaveTextContent('Cargo description, weight and dimensions');
   expect(logisticsList).not.toHaveTextContent('Inventory and material grades');
   await user.click(screen.getByRole('button', { name: 'Plan a route' }));
   expect(screen.getByRole('button', { name: 'Plan a route' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('link', { name: 'Prepare route and cargo details' })).toHaveAttribute('href', '/logistics#contact');
+  expect(screen.getByRole('link', { name: 'Send route and cargo details' })).toHaveAttribute('href', '/enquiry?service=LOGISTICS');
 
   await user.click(screen.getByRole('button', { name: 'Real Estate' }));
   expect(screen.getByRole('button', { name: 'Buy or rent' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('link', { name: 'Build your property brief' })).toHaveAttribute('href', '/real-estate#contact');
+  expect(screen.getByRole('link', { name: 'Send a property enquiry' })).toHaveAttribute('href', '/enquiry?service=PROPERTY');
   expect(screen.getByRole('list')).toHaveTextContent('Purpose, property type and preferred or actual location.');
   expect(screen.getByRole('list')).toHaveTextContent('Budget or asking price, area and the correct area unit.');
   expect(screen.getByRole('list')).not.toHaveTextContent('Cargo description');
   await user.click(screen.getByRole('button', { name: 'Sell or let' }));
-  expect(screen.getByRole('link', { name: 'Prepare property requirements' })).toHaveAttribute('href', '/real-estate#contact');
+  expect(screen.getByRole('link', { name: 'Share property requirements' })).toHaveAttribute('href', '/enquiry?service=PROPERTY');
   expect(screen.getByRole('list')).toHaveTextContent('avoid sensitive documents in the initial brief');
 
   const areaButtons = within(screen.getByRole('group', { name: 'Your business area' })).getAllByRole('button');

@@ -10,11 +10,13 @@ import ServiceOverview from '../src/components/business/ServiceOverview';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ArticleContent from '../src/components/ArticleContent';
+import PrivacyContent from '../src/components/PrivacyContent';
 import type { Plugin } from 'vite';
 import { blogArticles } from '../src/data/blogArticles';
 import PublicSeoContent from '../src/components/PublicSeoContent';
 import RatesGuideContent, { RatesIntroContent } from '../src/components/RatesGuideContent';
-import { publicPaths, getPageSeo, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
+import { publicPaths, getPageSeo, getUtilityPageSeo, utilityPages, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
+import { serviceProfiles } from '../src/data/serviceProfiles';
 
 export function publishedLogisticsData() {
   const raw=readFileSync('public/data/logistics-capabilities.json','utf8');
@@ -30,8 +32,9 @@ export function publishedLogisticsData() {
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export function headFor(path: string, noindex = false) {
   const page = getPageSeo(path);
-  const title = page?.title ?? `Page Not Found | ${SITE_NAME}`;
-  const description = page?.description ?? 'This page could not be found. Visit KN TRADERS for scrap buying enquiries.';
+  const utility = getUtilityPageSeo(path);
+  const title = page?.title ?? utility?.title ?? `Page Not Found | ${SITE_NAME}`;
+  const description = page?.description ?? utility?.description ?? 'This page could not be found. Visit KN TRADERS for scrap buying enquiries.';
   const url = canonicalFor(path);
   const schema = schemaFor(path);
   return `<title>${escape(title)}</title>
@@ -71,10 +74,13 @@ function PublicRouteInfo({ path }: { path: string }) {
       </section>;
     case '/contact':
       return <section aria-label="Contact information">
-        <h2 className="text-2xl font-bold">Speak with KN TRADERS about your scrap</h2>
-        <p>KN TRADERS is located in Pattambi, Palakkad, Kerala, and receives enquiries about buying metal and industrial scrap from across India. For copper, aluminium, brass, mild steel, iron or bulk factory scrap, share your material grade, estimated weight and location.</p>
-        <p>Call <a href="tel:+919497871067">+91 9497871067</a> or <a href="https://wa.me/919497871067">send a WhatsApp message</a>. Ask the team to confirm pickup options, transport costs and current quotes before agreeing to a sale.</p>
+        <h2 className="text-2xl font-bold">Speak with KN TRADERS about your requirement</h2>
+        <p>KN TRADERS is located in Pattambi, Palakkad, Kerala. Contact the team about metal and industrial scrap, goods transport, property requirements or a business proposal.</p>
+        <p><a href="/enquiry?service=CONTACT">Send a website enquiry</a> without a customer account, or call <a href="tel:+919497871067">+91 9497871067</a>. You can also choose an optional <a href="https://wa.me/919497871067">WhatsApp message</a>. Service scope, quotations and arrangements require confirmation.</p>
+        <p><a href="/privacy">Read how enquiry information may be used</a> or <a href="/track-request">track a request using your private receipt information</a>.</p>
       </section>;
+    case '/privacy':
+      return <PrivacyContent />;
     default:
       return null;
   }
@@ -83,6 +89,7 @@ function PublicRouteInfo({ path }: { path: string }) {
 function CompanyHomepageContent() {
   return <StaticRouter location="/">
     <p>{companyPresentation.eyebrow}</p>
+    <p>{companyPresentation.tagline}</p>
     <p>{companyPresentation.description}</p>
     <p>{companyPresentation.location}</p>
     <section aria-labelledby="initial-businesses-title">
@@ -107,19 +114,22 @@ function CompanyHomepageContent() {
       <p>Availability, assessment and commercial terms are confirmed by the team.</p>
     </section>
     <CompanyIntroduction />
-    <p><a href="/contact">Discuss your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p>
+    <p><a href="/enquiry?service=CONTACT">Send an enquiry</a>, <a href="/track-request">track a request</a>, or <a href="/contact">contact the team</a>.</p>
+    <p><a href="tel:+919497871067">Call +91 9497871067</a> · <a href="/privacy">Privacy information</a>.</p>
   </StaticRouter>;
 }
 export function contentFor(inputPath: string) {
   const path = seoAliases[inputPath] ?? inputPath;
   const page = getPageSeo(path);
+  const utility = getUtilityPageSeo(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   return renderToStaticMarkup(<main className="container mx-auto px-4 py-10 max-w-4xl">
     <a href="/">KN TRADERS</a>
-    <h1 className="text-3xl font-bold my-6">{path === '/' ? <>{companyPresentation.brand} <span>{companyPresentation.headline.join(' ')}</span></> : page?.label ?? 'Page not found'}</h1>
-    <p>{page?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <CompanyHomepageContent /> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={`${path}#contact`}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
-    {page && <noscript><p>Enable JavaScript for the interactive price list and booking form, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
+    <h1 className="text-3xl font-bold my-6">{path === '/' ? <>{companyPresentation.brand} <span>{companyPresentation.headline.join(' ')}</span></> : page?.label ?? utility?.label ?? 'Page not found'}</h1>
+    <p>{page?.description ?? utility?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
+    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <CompanyHomepageContent /> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={serviceProfiles[path].actionHref}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
+    {utility && <section><h2>Customer request services</h2><p>Interactive request and tracking tools require JavaScript. <a href="/privacy">Read the privacy information</a> or <a href="/contact">contact the team</a> if you need assistance.</p></section>}
+    {(page || utility) && <noscript><p>Enable JavaScript for interactive features, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }
 export function seoPages({ noindex = false }: { noindex?: boolean } = {}): Plugin {
@@ -134,6 +144,7 @@ export function seoPages({ noindex = false }: { noindex?: boolean } = {}): Plugi
       if (path === '/') entry.source = render(path);
       else this.emitFile({ type: 'asset', fileName: `${path.slice(1)}/index.html`, source: render(path) });
     }
+    for (const path of Object.keys(utilityPages)) this.emitFile({ type: 'asset', fileName: `${path.slice(1)}/index.html`, source: render(path) });
     this.emitFile({ type: 'asset', fileName: '404.html', source: render('/404') });
     // Transactional pages must not inherit the homepage canonical/index directive.
     for (const path of ['/auth', '/admin', '/order-history', '/booking/confirmation', '/.lovable/oauth/consent']) {

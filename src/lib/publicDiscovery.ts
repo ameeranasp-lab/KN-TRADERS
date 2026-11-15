@@ -54,22 +54,24 @@ export function searchPublicPages(query: string) {
     .map(({ entry }) => entry);
 }
 export const discoveryShortcuts = [
-  { label: 'Current scrap rates', path: '/rates' }, { label: 'Sell Scrap', path: '/booking' },
-  { label: 'Build a logistics brief', path: '/logistics#contact' }, { label: 'Build a property brief', path: '/real-estate#contact' },
+  { label: 'Current scrap rates', path: '/rates' }, { label: 'Sell Scrap', path: '/enquiry?service=PICKUP' },
+  { label: 'Request a logistics quote', path: '/enquiry?service=LOGISTICS' }, { label: 'Send a property enquiry', path: '/enquiry?service=PROPERTY' },
+  { label: 'Track a request', path: '/track-request' },
 ];
 export const nextSteps = {
   scrap: { name: 'Scrap Trading', intents: [
     { name: 'Check material prices', action: 'Explore current rates', href: '/rates', checklist: ['Material and grade', 'Approximate quantity and unit', 'Collection location'] },
-    { name: 'Prepare a sale', action: 'Prepare your scrap enquiry', href: '/booking', checklist: ['Material, condition and approximate quantity', 'Collection address and access', 'Photos if available; final terms need confirmation'] },
-    { name: 'Discuss a bulk lot', action: 'Explore industrial scrap', href: '/bulk-industrial-scrap', checklist: ['Inventory and material grades', 'Approximate weight and loading access', 'Location and preferred timing'] },
+    { name: 'Prepare a sale', action: 'Request a scrap quote', href: '/enquiry?service=SCRAP_QUOTE', checklist: ['Material, condition and approximate quantity', 'Collection address and access', 'Photos if available; final terms need confirmation'] },
+    { name: 'Discuss a bulk lot', action: 'Send a bulk scrap enquiry', href: '/enquiry?service=BULK', checklist: ['Inventory and material grades', 'Approximate weight and loading access', 'Location and preferred timing'] },
+    { name: 'Request a pickup', action: 'Send a pickup request', href: '/enquiry?service=PICKUP', checklist: ['Material and approximate quantity', 'Collection address and loading access', 'Preferred date and contact details'] },
   ] },
   transport: { name: 'Logistics', intents: [
-    { name: 'Move goods', action: 'Build your transport brief', href: '/logistics#contact', checklist: [...serviceGuides['/logistics'].checklist] },
-    { name: 'Plan a route', action: 'Prepare route and cargo details', href: '/logistics#contact', checklist: [...serviceGuides['/logistics'].checklist] },
+    { name: 'Move goods', action: 'Request a transport quote', href: '/enquiry?service=LOGISTICS', checklist: [...serviceGuides['/logistics'].checklist] },
+    { name: 'Plan a route', action: 'Send route and cargo details', href: '/enquiry?service=LOGISTICS', checklist: [...serviceGuides['/logistics'].checklist] },
   ] },
   property: { name: 'Real Estate', intents: [
-    { name: 'Buy or rent', action: 'Build your property brief', href: '/real-estate#contact', checklist: [...serviceGuides['/real-estate'].checklist] },
-    { name: 'Sell or let', action: 'Prepare property requirements', href: '/real-estate#contact', checklist: [...serviceGuides['/real-estate'].checklist] },
+    { name: 'Buy or rent', action: 'Send a property enquiry', href: '/enquiry?service=PROPERTY', checklist: [...serviceGuides['/real-estate'].checklist] },
+    { name: 'Sell or let', action: 'Share property requirements', href: '/enquiry?service=PROPERTY', checklist: [...serviceGuides['/real-estate'].checklist] },
   ] },
 };
 export type NextStepDivision = keyof typeof nextSteps;

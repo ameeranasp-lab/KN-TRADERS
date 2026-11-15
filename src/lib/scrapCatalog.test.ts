@@ -3,10 +3,10 @@ import type { ScrapRate } from '@/data/scrapRates';
 import {selectionTotal} from './scrapUx';
 import {filterCatalog,readQuoteCart,cartLines} from './scrapCatalog';
 const rates=[
- {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',description:'Wire'},
- {id:'i',category:'Metal',material:'Iron',rate:35,unit:'kg',description:'Gates'},
- {id:'p',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',description:'Computer'},
- {id:'x',category:' plastic ',material:'PET',rate:20,unit:'kg',description:'Bottles'}
+ {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',lastUpdated:new Date().toISOString(),description:'Wire'},
+ {id:'i',category:'Metal',material:'Iron',rate:35,unit:'kg',lastUpdated:new Date().toISOString(),description:'Gates'},
+ {id:'p',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',lastUpdated:new Date().toISOString(),description:'Computer'},
+ {id:'x',category:' plastic ',material:'PET',rate:20,unit:'kg',lastUpdated:new Date().toISOString(),description:'Bottles'}
 ] as ScrapRate[];
 const filter={search:'',category:'All',unit:'all',sort:'category' as const};
 describe('quote catalogue',()=>{
@@ -35,7 +35,7 @@ describe('quote catalogue',()=>{
 
 it('searches material synonyms/categories and filters quote-only items without mixing price units',()=>{
  expect(filterCatalog(rates,{...filter,search:'Plastic'}).map(r=>r.id)).toEqual(['x']);
- const more=[...rates,{...rates[0],id:'al',material:'Aluminium',rate:0,lastUpdated:'2026-10-30T12:00:00Z'}];
+ const more=[...rates,{...rates[0],id:'al',material:'Aluminium',rate:0,lastUpdated:new Date(Date.now()+1000).toISOString()}];
  expect(filterCatalog(more,{...filter,search:'aluminum'}).map(r=>r.id)).toEqual(['al']);
  expect(filterCatalog(more,{...filter,priceAvailability:'quote'}).map(r=>r.id)).toEqual(['al']);
  expect(filterCatalog(more,{...filter,sort:'recent'})[0].id).toBe('al');
