@@ -1,10 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
 import { Resend } from "npm:resend@2.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
-async function sendPushNotifications(supabase: ReturnType<typeof createClient>, booking: BookingNotification) {
+async function sendPushNotifications(supabase: SupabaseClient, booking: BookingNotification) {
   if (!booking.id) return;
   const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
   const connectionApiKey = Deno.env.get('FIREBASE_MESSAGING_API_KEY');
@@ -225,7 +225,7 @@ const handler = async (req: Request): Promise<Response> => {
           booking.status === 'declined' ? '#ef4444' : 
           '#f59e0b'
         }; color: white; padding: 12px; border-radius: 8px; margin: 20px 0; text-align: center;">
-          <strong>Status: ${booking.status === 'pending' ? 'PENDING REVIEW' : booking.status.toUpperCase()}</strong>
+          <strong>Status: ${booking.status === 'pending' ? 'PENDING REVIEW' : booking.status?.toUpperCase() ?? 'PENDING REVIEW'}</strong>
         </div>
         
         ${booking.status === 'pending' && acceptUrl && declineUrl ? `
