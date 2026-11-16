@@ -1,14 +1,15 @@
 import { StrictMode } from 'react';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ rows:[] as Record<string,unknown>[],tables:[] as string[],channels: [] as {topic:string; callback?:()=>void; subscribed:boolean;table?:string}[] }));
+const mocks = vi.hoisted(() => ({ rows:[] as Record<string,unknown>[],error:null as unknown,selected:[] as string[],tables:[] as string[],channels: [] as {topic:string; callback?:()=>void; subscribed:boolean;table?:string}[] }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table:string) => {
       mocks.tables.push(table);
       const query:any = {};
-      for (const key of ['select','gte','lte','order','range','eq']) query[key]=()=>query;
-      query.then=(resolve:any)=>Promise.resolve({data:mocks.rows,error:null}).then(resolve);
+      for (const key of ['gte','lte','order','range','eq']) query[key]=()=>query;
+      query.select=(columns:string)=>{mocks.selected.push(columns);return query;};
+      query.then=(resolve:any)=>Promise.resolve({data:mocks.rows,error:mocks.error}).then(resolve);
       return query;
     },
     channel: (topic:string) => {
@@ -30,8 +31,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 import { useRateHistory } from './useRateHistory';
 describe('history subscription lifecycle', () => {
-  beforeEach(()=>{mocks.channels.length=0;mocks.tables.length=0;mocks.rows=[];});
-  afterEach(()=>cleanup());
+  beforeEach(()=>{vi.stubEnv('VITE_GRADE_RATE_PUBLICATIONS_ENABLED',undefined);mocks.channels.length=0;mocks.tables.length=0;mocks.selected.length=0;mocks.rows=[];mocks.error=null;});
+  afterEach(()=>{cleanup();vi.unstubAllEnvs();});
   it('supports simultaneous consumers, StrictMode replay and refetch', async () => {
     const {result,unmount}=renderHook(()=>[useRateHistory(),useRateHistory()], {wrapper:StrictMode});
     await waitFor(()=>expect(result.current.every(h=>!h.isLoading)).toBe(true));
@@ -42,6 +43,7 @@ describe('history subscription lifecycle', () => {
     unmount();
   });
   it('uses only actual grade publications and does not mix grades or fabricate legacy history',async()=>{
+    vi.stubEnv('VITE_GRADE_RATE_PUBLICATIONS_ENABLED','true');
     const at=new Date(Date.now()-1000).toISOString();
     mocks.rows=[
       {rate_id:'bright',material:'Copper',grade:'Bare bright',rate:1300,unit:'kg',recorded_at:at,valid_until:null},
@@ -55,5 +57,20 @@ describe('history subscription lifecycle', () => {
     mocks.rows=[];
     await act(async()=>{await result.current.refetch();});
     expect(result.current.history).toEqual([]);
+  });
+  it('defaults to real legacy observations without inventing grade, rate identity or update dates',async()=>{
+    const first=new Date(Date.now()-86400000).toISOString(),last=new Date(Date.now()-1000).toISOString();
+    mocks.rows=[{item_name:'Copper',rate:190,unit:'kg',recorded_at:first},{item_name:'Copper',rate:200,unit:'kg',recorded_at:last}];
+    const {result}=renderHook(()=>useRateHistory());
+    await waitFor(()=>expect(result.current.isLoading).toBe(false));
+    expect(mocks.tables).toEqual(['scrap_rate_history']);expect(mocks.selected).toEqual(['item_name,rate,unit,recorded_at']);
+    expect(mocks.channels[0].table).toBe('scrap_rate_history');
+    expect(result.current.history).toEqual([{material:'Copper',unit:'kg',grade:'',rateId:'',data:[{recorded_at:first,rate:190},{recorded_at:last,rate:200}]}]);
+  });
+  it('never substitutes legacy history after an explicitly selected canonical source fails',async()=>{
+    vi.stubEnv('VITE_GRADE_RATE_PUBLICATIONS_ENABLED','true');mocks.error={code:'42P01',message:'not deployed'};
+    const {result}=renderHook(()=>useRateHistory());
+    await waitFor(()=>expect(result.current.isLoading).toBe(false));
+    expect(result.current.history).toEqual([]);expect(mocks.tables).toEqual(['rate_publications']);
   });
 });

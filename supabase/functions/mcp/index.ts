@@ -94,6 +94,11 @@ function normalizePublishedRates(rows) {
   return { rates, conflicts: [...conflicts].map((key) => names.get(key) || key) };
 }
 
+// src/lib/rateSchema.ts
+var legacyRateColumns = "id,category,material,rate,unit,description,trend,updated_at";
+var gradeRateColumns = "id,category,material,grade,rate,unit,description,trend,updated_at,valid_until";
+var gradePublicationsEnabled = (value) => value === "true";
+
 // src/lib/mcp/rates.ts
 var env = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
 function supabaseAnon() {
@@ -102,7 +107,8 @@ function supabaseAnon() {
   });
 }
 async function getLiveRates() {
-  const { data, error } = await supabaseAnon().from("live_scrap_rates").select("id,category,material,grade,rate,unit,description,updated_at,valid_until").eq("is_active", true).order("sort_order");
+  const client = supabaseAnon();
+  const { data, error } = gradePublicationsEnabled(env("GRADE_RATE_PUBLICATIONS_ENABLED")) ? await client.from("live_scrap_rates").select(gradeRateColumns).eq("is_active", true).order("sort_order") : await client.from("live_scrap_rates").select(legacyRateColumns).eq("is_active", true).order("sort_order");
   if (error || !Array.isArray(data)) throw new Error("Published rates are unavailable. Please contact KN TRADERS for a current quote.");
   const result = normalizePublishedRates(data);
   if (result.conflicts.length) throw new Error("Conflicting material rates require administrator review.");

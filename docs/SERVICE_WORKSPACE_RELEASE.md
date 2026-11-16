@@ -1,10 +1,12 @@
 # KN TRADERS service workspaces — staged release
 
-Implementation and local verification are recorded here. **This upgrade is not activated on kntraders.com.** No production request rows, migrations, notification jobs, credentials or DNS settings were changed by this implementation. Real customer submissions and installed-phone delivery remain launch checks.
+The public frontend from main revision `db8617b` is live on kntraders.com, but **the new workspace backend is not activated**. No production backend migrations for this upgrade have been applied; new workspace tables, grade/expiry columns and publication history are absent. New website submissions remain disabled. The legacy administrator/rate compatibility recovery is implemented on `fix/admin-access-rollout`. Local production-build mobile browser QA against the real backend passed; publication and live-domain recovery verification remain pending. See [ADMIN_RECOVERY.md](ADMIN_RECOVERY.md) for the current state and required false flags.
 
-## Audit and current live situation
+This report distinguishes source implementation and local verification from backend activation. Earlier isolated/browser checks below are implementation evidence; they do not establish successful live recovery, real customer submissions or installed-phone delivery.
 
-Read-only inspection of kntraders.com and its managed database preceded edits. The live business has seven pending pickup records, no workspace isolation, direct anonymous booking inserts and an email-only Contact endpoint. Business enquiries already use a separate idempotent pipeline, but have no durable alert job. The existing push trigger does not provide reliable delivery records. These seven records are preserved by the migration and are **not** treated as new alerts.
+## Initial audit (historical baseline)
+
+Read-only inspection of kntraders.com and its managed database preceded edits. At that initial inspection, the business had seven pending pickup records, no workspace isolation, direct anonymous booking inserts and an email-only Contact endpoint. Business enquiries used a separate idempotent pipeline, but had no durable alert job. The existing push trigger did not provide reliable delivery records. The prepared migration preserves those historical records and does **not** treat them as new alerts; it has not been applied to production.
 
 The saved live feature flags were: bookingsOpen, cinematicAnimations, festivalTheme, photoUpload, rateHistoryChart, showRates and whatsappButton **true**; priceChat **false**. Pickup closure and photo settings remain enforced in the new UI and database paths. New enquiries have separate frontend/server rollout gates; missing verification configuration fails closed. The [project rule](../AGENTS.md) explicitly requires “CAPTCHA setup must remain fail-closed and a reference requires server-acknowledged persistence”; a missing private verification key cannot be treated as a successful submission.
 
@@ -17,6 +19,8 @@ During that capability check, Lovable also made a small preview dependency/type 
 ## Generated migrations
 
 Apply through the managed workflow in this order:
+
+These are prepared migration files, **not applied production state**. Leave the workspace, grade-publication and intake gates false until their corresponding migration and actual backend checks pass.
 
 1. `20261114135033_service_workspaces.sql` — workspaces/memberships, historical envelopes, tenant policies, atomic intake/tracking, quotes/history and durable push outbox/tests.
 2. `20261114140035_grade_rate_publications.sql` — grade/unit identity, expiry and genuine publication history/timestamp guards.
@@ -33,7 +37,7 @@ Apply through the managed workflow in this order:
 - Reference-and-code tracking provides an additional contact-on-file verification path when its providers and flags are configured. Codes, send limits and attempts are scoped to the workspace; codes are not put in URLs or browser storage. Provider tests remain mocked until configured.
 - Bulk forms collect grades, quantity, inventory, site access and preferred timing. After saving, scrap customers can optionally attach up to five photos and one inventory file. Private uploads have size/type/magic checks, stable retry identities and tenant-scoped storage access. Staff generate short-lived file links only after clicking.
 - Customer forms, errors, receipts, uploads and tracking have English, Malayalam and Hindi copy. Property begins with Buy/Sell/Rent/Let. International enquiries capture country, requested service and timezone. A receipt does not imply a confirmed collection, freight booking, property reservation or commercial agreement.
-- `/admin` selects only verified workspace memberships and provides one queue for assignment, customer/internal messages, follow-ups, status history, issued quote revisions and failed alerts. Existing global admin roles are seeded only into KN TRADERS. Future staff must use workspace memberships; do not grant them global `user_roles.admin`.
+- With `VITE_WORKSPACE_ADMIN_ENABLED=true`, `/admin` selects verified workspace memberships and provides one queue for assignment, customer/internal messages, follow-ups, status history, issued quote revisions and failed alerts. Recovery keeps this flag false to select existing administrator access and legacy controls without querying absent workspace tables. The prepared migration seeds existing global admin roles only into KN TRADERS. Future staff must use workspace memberships; do not grant them global `user_roles.admin`.
 
 ## Phone notifications
 
@@ -49,7 +53,7 @@ Background notification sound is controlled by the phone/browser, volume and Sil
 
 Recorded rate amounts and dates were not refreshed. Rates use material + grade + unit identities and actual record IDs. Expired, missing-date and future-date records require a current quote. An explicit expiry governs availability; legacy records use a disclosed 24-hour calculator safeguard. Arithmetic is preserved, and the first saved request resolves catalogue values inside its transaction. A retry does not recalculate its original saved estimate after a market edit.
 
-The grade publication table records actual new publications only. Metadata or timestamp-only edits cannot make an old price look freshly published. The staff editor supports grade and expiry in IST and requires confirmed writes before success. Unknown grades remain unspecified. See [RATES_AND_POSTAL_CHECKS.md](RATES_AND_POSTAL_CHECKS.md).
+The grade publication implementation records actual new publications only. Metadata or timestamp-only edits cannot make an old price look freshly published. Its staff editor supports grade and expiry in IST and requires confirmed writes before success. These paths require the unapplied grade/publication migration. Recovery keeps `VITE_GRADE_RATE_PUBLICATIONS_ENABLED=false` and server `GRADE_RATE_PUBLICATIONS_ENABLED=false`, selecting existing rate columns and genuine unknown-grade legacy history. No query failure triggers an alternate-schema fallback. Unknown grades remain unspecified. See [RATES_AND_POSTAL_CHECKS.md](RATES_AND_POSTAL_CHECKS.md).
 
 PIN existence uses a configured official Department of Posts/data.gov.in source. An unavailable/unrecognised response becomes manual review; a six-digit shape or a directory match does not establish collection coverage. No official anonymous machine endpoint was verified during the audit. `999999` is never presented as verified by the client fallback. Sign-in for the optional distance tool is disclosed before address entry.
 
@@ -61,10 +65,12 @@ No new fleet claims, property inventory, rates, testimonials, registration detai
 
 Use the exact same reviewed source revision for SQL, functions and frontend. First configure verification and test against an isolated backend. Applying these migrations to a shared preview backend also affects production if they share the database.
 
+**Current recovery configuration:** keep `VITE_WORKSPACE_ADMIN_ENABLED=false`, `VITE_GRADE_RATE_PUBLICATIONS_ENABLED=false` and server `GRADE_RATE_PUBLICATIONS_ENABLED=false`. Keep paired submission gates false as well. The recovery frontend is pending publication; local browser success does not establish live-domain recovery. The [recovery guide](ADMIN_RECOVERY.md) supplements [the environment example](../config/service-workspaces.env.example) without requiring an immediate migration.
+
 1. **Prepare configuration.** Use [the environment example](../config/service-workspaces.env.example). Add the private Turnstile key in Lovable Settings → Secrets and the public site key in build configuration; allow the intended host and the `service_request` / `request_tracking` actions. Do not paste private keys into Git or chat. Keep all new production gates false during setup. Supabase platform URL/service credentials remain server-only. Confirm Firebase Web App, sender ID, VAPID and connector server credentials belong to the same project.
 2. **Coordinate the database cutover.** Back up the managed database and arrange the deployment window. Pause pickups through the existing bookingsOpen control before the cutover, so the old UI does not promise an available submission during the switch. Apply generated migrations in filename order. They backfill historical KN records and replace the legacy global/public write policies; reverting only frontend code afterwards will not restore old inserts.
 3. **Deploy functions through Lovable Cloud.** Deploy `service-request`, `service-request-track`, `service-request-attachment`, `request-tracking-otp`, `admin-push-test`, `request-alert-worker`, `postal-pin-lookup`, the scoped legacy `send-tracking-otp` / `send-customer-notification`, retired legacy notification/action functions, and the regenerated `mcp` endpoint. Keep `LEGACY_BOOKING_NOTIFICATIONS_ENABLED=false` and `LEGACY_CONTACT_EMAIL_ENABLED=false`; deploy the retired `contact-enquiry` endpoint too. Old unscoped OTPs require a new code.
-4. **Publish frontend and verify intake.** Enable paired server/frontend enquiry flags after migrations and endpoints are deployed, reopen pickups, and test genuine saved receipts and retry recovery for every service. Reference OTP also requires its server/frontend gates, a separate >=32-character secret, verified Resend sender for email and/or configured Twilio SMS. Tests must go only to approved contact details. PIN verification requires an activated official resource/API key; manual review remains usable without it.
+4. **Publish the coordinated frontend and verify intake.** Enable workspace administration only after the actual workspace/membership rollout is verified. Enable both browser/server grade-publication flags only after the grade/expiry/history migration and reads pass. Enable paired server/frontend enquiry flags after their migrations and endpoints are deployed, reopen pickups, and test genuine saved receipts and retry recovery for every service. Reference OTP also requires its server/frontend gates, a separate >=32-character secret, verified Resend sender for email and/or configured Twilio SMS. Tests must go only to approved contact details. PIN verification requires an activated official resource/API key; manual review remains usable without it.
 5. **Verify the owner's installed phone.** In the installed new admin app, select KN TRADERS, enable notifications, send a test, open the notification and acknowledge receipt. Verify foreground and background behavior on the actual handset. Only then enable `REQUEST_PUSH_ENABLED=true`. Apply [the optional durable schedule/wakeup setup](../supabase/setup-alert-schedule.sql) after enabling pg_net/pg_cron/Vault and securely storing the worker URL/secret. Use the same random >=32-character worker secret in Vault and Edge secrets. Check acceptance, missed acknowledgement, retry and dashboard fallback.
 6. **Activate real HTTP statuses.** Follow [the hosting adapter instructions](../hosting/README.md) using the built static assets and a separately configured hosting/domain binding. The current Lovable project origin redirects to kntraders.com, so the optional HTTP proxy mode cannot be used against that redirecting origin. Until that binding is active, the live soft 404 remains unresolved. Verify GET/HEAD status, private noindex, assets and all customer journeys on the public domain.
 
@@ -72,19 +78,22 @@ For an incident, close new intake/alert gates, retain saved requests/outbox rows
 
 ## Validation evidence
 
-The final verification results and service matrix are recorded below after the complete suite. Local tests use synthetic data, isolated PostgreSQL and mocked/intercepted providers; they do not prove live provider acceptance, handset sound, DNS activation or production deployment.
+The current recovery verification records **577 tests in 74 files passed**, plus TypeScript, production build, the 18-public-URL SEO guard and client credential guard. Local production-build mobile browser QA passed against the real backend; publication/live-domain verification remain pending and no production backend migrations have been applied. Other rows below retain earlier isolated implementation evidence; those browser/database runs are not new recovery or production results. Automated provider tests use mocks or intercepted responses.
 
 | Check | Result | Scope / limit |
 |---|---:|---|
-| Full Vitest suite | 517 tests, 69 files passed | Includes 143 HTTP-adapter tests, private receipt/OTP flows, notification proof, grade freshness, PIN fallback, assignment/quotes and translations |
+| Current full Vitest suite | 577 tests, 74 files passed | Includes schema rollout selection, legacy compatibility, freshness, private receipt/OTP flows and administrator behavior; no live recovery claim |
+| Current recovery TypeScript/build guards | Passed | TypeScript, Vite production build, 18-public-URL SEO guard and client credential guard |
+| Current local recovery browser check | Passed | Production build on mobile against the real backend: five administrator tabs, rates loaded, no absent-schema calls/backend HTTP errors; zero business writes/provider messages; session signed out |
+| Current publication/live-domain recovery | Pending | Recovery frontend has not been published/verified on the public domain yet |
 | Atomic intake / workspace PostgreSQL suite | 74 checks passed | All four migrations together on PostgreSQL 17; historical preservation, one-reference retries, rollback, quotas, cross-workspace denial, revocation, quotes, files, token replacement and alert retries |
 | Reference OTP PostgreSQL suite | 73 checks passed | Concurrent attempts, one-use codes, expiry, provider acceptance, tenant/contact quotas and safe projections |
-| Browser service journeys | 16 cases passed | Seven services at 390/1440px plus Hindi/Malayalam Contact; intercepted providers only; saved acknowledgement, downloadable receipt, explicit private tracking, no overflow or page exceptions |
-| Existing calculator browser check | 3 widths passed | ₹12,000 mixed-unit arithmetic, real grade IDs, PIN states, new handoff and cart reload/reset |
-| Existing logistics/festival browser checks | 3 logistics widths + 44 festival views / 22 accessibility scans passed | Route/weight/state controls, reduced motion, feature gates and persistence |
-| Corporate browser checks | 63 route/viewport cases + 36 accessibility scans passed | Nine widths; navigation, metadata, images, overflow; backend mocked |
+| Earlier browser service journeys | 16 cases passed | Historical intercepted-provider implementation checks, not recovery/live checks |
+| Earlier calculator browser check | 3 widths passed | Historical ₹12,000 mixed-unit arithmetic, grade IDs, PIN states, handoff and reload/reset checks |
+| Earlier logistics/festival browser checks | 3 logistics widths + 44 festival views / 22 accessibility scans passed | Historical route/weight/state, reduced-motion, feature-gate and persistence checks |
+| Earlier corporate browser checks | 63 route/viewport cases + 36 accessibility scans passed | Historical navigation, metadata, imagery and overflow checks; backend mocked |
 | Hosting adapter | Wrangler dry-run + 35 local HTTP checks passed | Built Static Assets; actual local GET/HEAD404, private noindex/no-store, assets, sitemap, redirects and POST405; no production route |
-| Type/runtime/build guards | Passed | App TypeScript, strict function TypeScript, Deno 2.6.7 entry checks, Vite production build, 18-URL SEO guard and client credential guard |
+| Earlier function/runtime checks | Passed | Historical strict function TypeScript and Deno 2.6.7 entry checks |
 
 Service coverage is explicit:
 
@@ -113,7 +122,7 @@ npm run check:client-secrets
 
 For the synthetic browser contract test, start a local Vite server with `VITE_SERVICE_REQUESTS_ENABLED=true VITE_TURNSTILE_SITE_KEY=local-test-only npm run dev -- --host 127.0.0.1 --port 5175`, then run `CHROMIUM_PATH=/usr/bin/chromium npm run check:service-browser`. Its provider/API requests are intercepted; the script refuses a non-local site. Do not publish this test configuration. The standalone `CHROMIUM_PATH=/usr/bin/chromium npm run check:service-browser-ci` command starts and stops that test server automatically. CI now includes both new database suites, strict function typing and these service journeys. Node build typing, the pre-existing private business-schema check and preview noindex checks also passed. The wider layout check accepts `CHROMIUM_PATH=/usr/bin/chromium CORPORATE_TEST_URL=http://127.0.0.1:5175 npm run check:corporate`.
 
-Machine-readable local summaries are in [evidence/service-workspace-validation.json](evidence/service-workspace-validation.json). Actual provider delivery, phone sound, production schema/policies and domain response behavior must be verified after activation. Native language review of final customer copy is also advisable before launch. Vite reports a main-bundle size warning (~253KB gzip); production Core Web Vitals and further splitting remain performance work, not a claimed passing field-performance result.
+Earlier machine-readable local summaries are in [evidence/service-workspace-validation.json](evidence/service-workspace-validation.json); the current recovery counts/status are recorded above and in [ADMIN_RECOVERY.md](ADMIN_RECOVERY.md). Actual provider delivery, phone sound, production schema/policies and domain response behavior must be verified after activation. Native language review of final customer copy is also advisable before launch. The earlier Vite build reported a main-bundle size warning (~253KB gzip); production Core Web Vitals and further splitting remain performance work, not a claimed passing field-performance result.
 
 
 ## Remaining external setup and proof

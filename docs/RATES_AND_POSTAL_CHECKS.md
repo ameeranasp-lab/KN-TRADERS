@@ -2,6 +2,13 @@
 
 ## Public rate behavior
 
+Current rollout: the public frontend from main revision `db8617b` is live, while
+the legacy-schema recovery is pending publication/live-domain verification.
+Local production-build mobile browser QA against the real backend passed.
+No production grade/publication migration has been applied. Keep frontend
+`VITE_GRADE_RATE_PUBLICATIONS_ENABLED=false` and server
+`GRADE_RATE_PUBLICATIONS_ENABLED=false`; see [ADMIN_RECOVERY.md](ADMIN_RECOVERY.md).
+
 Recorded prices and timestamps are preserved. Each material displays its own
 recorded update time and its supplied grade, or an explicit statement that the
 grade is unspecified. No grade is inferred from a generic material name.
@@ -26,12 +33,19 @@ when it identifies one record; it never silently chooses between two grades.
 Booking serialization carries `rate_id`, material, grade and unit and recalculates
 from that record instead of trusting transferred amounts.
 
-The hooks now select `grade` and `valid_until` and read history from the new
-`rate_publications` table. Deploy the stage-two grade/publication migration before
-this frontend. `publicRatesClient.ts` provides a narrow typed extension for that
-migration until the full generated Database type is refreshed. History remains
-separate by rate ID, grade and unit, excludes conflicting same-time observations
-and never backfills invented observations from the old material-only history.
+The default recovery path selects existing rate columns and reads genuine
+`scrap_rate_history` observations. It does not add grades, publication IDs, dates
+or prices to that source. The chart accepts legacy history only for one uniquely
+matching, still-ungraded material/unit; a specified grade cannot reuse it.
+
+Only exact `VITE_GRADE_RATE_PUBLICATIONS_ENABLED=true` opts the browser into
+`grade`/`valid_until` reads and the new `rate_publications` history table. MCP
+requires its separate server `GRADE_RATE_PUBLICATIONS_ENABLED=true` switch.
+Apply and verify the stage-two migration before enabling either path. Query
+failure never selects a different schema. `publicRatesClient.ts` provides a narrow
+typed extension until the generated Database type is refreshed. Canonical history
+remains separate by rate ID, grade and unit, excludes conflicting observations
+and never backfills invented observations from material-only history.
 A general row timestamp is labelled as an item update rather than guaranteed
 market-price verification; the backend publication trigger owns actual rate
 publication dates.
@@ -83,10 +97,13 @@ Google request, key, distance estimate or transport fee is introduced.
 
 ## Validation
 
-The rate/grade, cart, publication history, postal and distance tests are mocked
-at the API boundary. The latest targeted run passed 57 tests across 12 files,
-including grade ambiguity rejection, preserved amounts/timestamps, in-tab expiry,
-invalid/unverified PIN, late postal response and pre-address disclosure checks.
-Integrated typecheck has unrelated concurrent notification-test errors at the
-time of this record; root owns the final integrated validation. Browser and real
-database/provider deployment evidence belong to the overall release record.
+The schema recovery's targeted run passed 24 tests across five files, including
+explicit legacy/canonical selection, no error fallback, preserved amounts/dates,
+unknown-grade history and rejection of known-grade reuse. The overall recovery
+records 577 tests in 74 files, TypeScript, production build, the 18-public-URL SEO
+guard and client credential guard passed. API-boundary tests are mocked. No
+production backend migrations were applied. Local production-build mobile browser
+QA loaded rates without absent-schema calls/backend HTTP errors and made zero
+business writes/provider messages. Publication/live-domain checks remain pending;
+earlier implementation checks are separately recorded in the
+[release report](SERVICE_WORKSPACE_RELEASE.md).

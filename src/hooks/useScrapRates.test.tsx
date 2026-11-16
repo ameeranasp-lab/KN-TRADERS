@@ -1,9 +1,9 @@
 import { StrictMode } from 'react';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks=vi.hoisted(()=>({fetch:vi.fn(),topics:[] as string[],callbacks:[] as (()=>void)[]}));
+const mocks=vi.hoisted(()=>({fetch:vi.fn(),selected:[] as string[],topics:[] as string[],callbacks:[] as (()=>void)[]}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{
- from:()=>({select:()=>({eq:()=>({order:()=>mocks.fetch()})})}),
+ from:()=>({select:(columns:string)=>{mocks.selected.push(columns);return {eq:()=>({order:()=>mocks.fetch()})};}}),
  channel:(topic:string)=>{
   if(mocks.topics.includes(topic))throw new Error('duplicate subscription lifetime');
   mocks.topics.push(topic);
@@ -15,8 +15,8 @@ vi.mock('@/integrations/supabase/client',()=>({supabase:{
 import {useScrapRates} from './useScrapRates';
 import {scrapRates,setLiveRates} from '../utils/pricingCalculator';
 const row={id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',description:'',trend:'stable',updated_at:new Date().toISOString()};
-beforeEach(()=>{vi.resetAllMocks();mocks.topics.length=0;mocks.callbacks.length=0;localStorage.clear();mocks.fetch.mockResolvedValue({data:[row],error:null});});
-afterEach(()=>{cleanup();setLiveRates([]);vi.restoreAllMocks();});
+beforeEach(()=>{vi.resetAllMocks();vi.stubEnv('VITE_GRADE_RATE_PUBLICATIONS_ENABLED',undefined);mocks.selected.length=0;mocks.topics.length=0;mocks.callbacks.length=0;localStorage.clear();mocks.fetch.mockResolvedValue({data:[row],error:null});});
+afterEach(()=>{cleanup();setLiveRates([]);vi.restoreAllMocks();vi.unstubAllEnvs();});
 describe('database rate lifecycle',()=>{
  it('starts without seed prices, then uses active records and handles StrictMode replay',async()=>{
   const {result}=renderHook(()=>useScrapRates(),{wrapper:StrictMode});
@@ -39,6 +39,33 @@ describe('database rate lifecycle',()=>{
   mocks.fetch.mockResolvedValue({data:[row],error:null});
   await act(async()=>{await result.current.refresh();});
   expect(result.current.rates[0].rate).toBe(200);expect(result.current.error).toBeNull();
+ });
+ it('uses only deployed legacy columns by default and preserves a stale source rate/date without inventing grade',async()=>{
+  const recorded={...row,updated_at:'2026-09-06T00:00:00Z'};
+  mocks.fetch.mockResolvedValue({data:[recorded],error:null});
+  const {result}=renderHook(()=>useScrapRates());
+  await waitFor(()=>expect(result.current.isLoading).toBe(false));
+  expect(mocks.selected).toEqual(['id,category,material,rate,unit,description,trend,updated_at']);
+  expect(result.current.rates[0]).toMatchObject({id:recorded.id,material:recorded.material,unit:recorded.unit,rate:recorded.rate,lastUpdated:recorded.updated_at});
+  expect(result.current.rates[0]).not.toHaveProperty('grade');expect(result.current.rates[0]).not.toHaveProperty('validUntil');
+  expect(result.current.error).toBeNull();expect(scrapRates.Metal.Copper).toBe(0);
+ });
+ it('reads grade/expiry only when the schema switch is explicitly true',async()=>{
+  vi.stubEnv('VITE_GRADE_RATE_PUBLICATIONS_ENABLED','true');
+  const expiry=new Date(Date.now()+3600000).toISOString();
+  mocks.fetch.mockResolvedValue({data:[{...row,grade:'Bare bright',valid_until:expiry}],error:null});
+  const {result}=renderHook(()=>useScrapRates());
+  await waitFor(()=>expect(result.current.isLoading).toBe(false));
+  expect(mocks.selected[0]).toBe('id,category,material,grade,rate,unit,description,trend,updated_at,valid_until');
+  expect(result.current.rates[0]).toMatchObject({grade:'Bare bright',validUntil:expiry,rate:row.rate,lastUpdated:row.updated_at});
+ });
+ it('does not switch schemas after a canonical query fails',async()=>{
+  vi.stubEnv('VITE_GRADE_RATE_PUBLICATIONS_ENABLED','true');
+  mocks.fetch.mockResolvedValue({data:null,error:{code:'42703',message:'column not deployed'}});
+  const {result}=renderHook(()=>useScrapRates());
+  await waitFor(()=>expect(result.current.isLoading).toBe(false));
+  expect(result.current.rates).toEqual([]);expect(result.current.error).toMatch(/could not be loaded/);
+  expect(mocks.selected).toHaveLength(1);expect(mocks.selected[0]).toContain('valid_until');
  });
  it('keeps the latest response when an earlier request resolves late',async()=>{
   let resolve:(value:unknown)=>void=()=>{};

@@ -5,7 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { BarChart3 } from 'lucide-react';
 import { useRateHistory } from '@/hooks/useRateHistory';
-import { DAY, seriesKey } from '@/lib/scrapUx';
+import { DAY, seriesKey, historyMatchesRate } from '@/lib/scrapUx';
+import { gradePublicationsEnabled } from '@/lib/rateSchema';
 import { motion } from 'framer-motion';
 
 export default function RateHistoryChart({ availableMaterials }: { availableMaterials: {id?:string;grade?:string;material: string; unit: string }[] }) {
@@ -13,8 +14,8 @@ export default function RateHistoryChart({ availableMaterials }: { availableMate
   const [selected, setSelected] = useState('');
   const { history, isLoading, isTruncated } = useRateHistory();
   const now = Date.now();
-  const allowed = new Set(availableMaterials.map(r => seriesKey(r.material, r.unit,r.grade,r.id)));
-  const all = history.filter(s => allowed.has(seriesKey(s.material, s.unit,s.grade,s.rateId)) && s.data.length >= 2);
+  const canonical=gradePublicationsEnabled(import.meta.env.VITE_GRADE_RATE_PUBLICATIONS_ENABLED);
+  const all = history.filter(series => availableMaterials.some(rate=>historyMatchesRate(series,rate,canonical,availableMaterials)) && series.data.length >= 2);
   const eligible = all.map(s => ({ ...s, data: s.data.filter(p => Date.parse(p.recorded_at) >= now - days * DAY) })).filter(s => s.data.length >= 2);
   const active = eligible.find(s => seriesKey(s.material, s.unit,s.grade,s.rateId) === selected) ?? eligible[0];
   if (isLoading || !all.length) return null;
@@ -34,7 +35,7 @@ export default function RateHistoryChart({ availableMaterials }: { availableMate
           </Select>
           <div className="flex gap-2" aria-label="History period">{([7, 30] as const).map(n => <Button key={n} className="h-11" variant={effectiveDays === n ? 'default' : 'outline'} aria-pressed={effectiveDays === n} onClick={() => setDays(n)} disabled={n === 7 && !eligible.length && days === 7}>{n} days</Button>)}</div>
         </div>
-        <p className="text-xs text-muted-foreground">Actual grade-specific recorded observations · INR/{displayed.unit}{isTruncated ? ' · Latest available observations (history limit reached)' : ''}</p>
+        <p className="text-xs text-muted-foreground">{canonical?'Actual grade-specific recorded observations':'Actual recorded observations · grade not recorded'} · INR/{displayed.unit}{isTruncated ? ' · Latest available observations (history limit reached)' : ''}</p>
         <div className="h-64 md:h-80 w-full min-w-0" role="img" aria-label={`${displayed.material} recorded rates over ${effectiveDays} days, ${displayed.data.length} observations`}>
           <ResponsiveContainer width="100%" height="100%"><LineChart data={displayed.data.map(p => ({ ...p, time: Date.parse(p.recorded_at) }))} margin={{ top: 10, right: 15, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,7 +19,7 @@ interface Booking {
   state: string | null;
   preferred_date: string;
   preferred_time: string;
-  scrap_items: any[];
+  scrap_items: unknown[];
   notes: string | null;
   distance: number | null;
   pickup_fee: number | null;
@@ -34,7 +33,6 @@ interface BookingsTableProps {
 }
 
 export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps) {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -58,8 +56,9 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-warning/20 text-warning-foreground';
-      case 'accepted': return 'bg-success/20 text-success';
-      case 'declined': return 'bg-destructive/20 text-destructive';
+      case 'confirmed': return 'bg-success/20 text-success';
+      case 'completed': return 'bg-primary/20 text-primary';
+      case 'cancelled': return 'bg-destructive/20 text-destructive';
       default: return 'bg-muted';
     }
   };
@@ -77,20 +76,22 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
           <Input
             placeholder="Search by name, phone, or address..."
+            aria-label="Search bookings"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48" aria-label="Filter bookings by status">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="accepted">Accepted</SelectItem>
-            <SelectItem value="declined">Declined</SelectItem>
+            <SelectItem value="confirmed">Confirmed</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -116,7 +117,7 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
                 <Button variant="outline" size="icon" onClick={() => handleViewDetails(booking)} aria-label={`View ${booking.name}'s booking`}><Eye className="h-4 w-4" /></Button>
                 <Button asChild variant="outline" size="icon"><a href={`tel:${booking.phone}`} aria-label={`Call ${booking.name}`}><Phone className="h-4 w-4" /></a></Button>
                 <Button asChild variant="outline" size="icon"><a href={`https://wa.me/${phone}?text=${message}`} target="_blank" rel="noreferrer" aria-label={`Message ${booking.name} on WhatsApp`}><MessageCircle className="h-4 w-4" /></a></Button>
-                <Button size="icon" onClick={() => navigate(`/admin/pickup/${booking.id}`)} aria-label={`Manage ${booking.name}'s booking`}><CheckCircle2 className="h-4 w-4" /></Button>
+                <Button size="icon" onClick={() => handleViewDetails(booking)} aria-label={`Manage ${booking.name}'s booking`}><CheckCircle2 className="h-4 w-4" /></Button>
               </div>
             </article>
           );
@@ -165,17 +166,18 @@ export default function BookingsTable({ bookings, onUpdate }: BookingsTableProps
                         variant="ghost"
                         size="sm"
                         onClick={() => handleViewDetails(booking)}
-                        aria-label="View booking details"
+                        aria-label={`View ${booking.name}'s booking`}
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => navigate(`/admin/pickup/${booking.id}`)}
+                        onClick={() => handleViewDetails(booking)}
+                        aria-label={`Manage ${booking.name}'s booking`}
                       >
                         <CheckCircle2 className="w-4 h-4 mr-1" />
-                        Confirm
+                        Manage
                       </Button>
                     </div>
                   </TableCell>

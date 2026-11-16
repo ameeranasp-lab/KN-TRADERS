@@ -72,6 +72,19 @@ describe('verified workspace access', () => {
     expect(mocks.queries.map(query => query.table)).toEqual(['workspace_memberships']);
   });
 
+  it('keeps a missing workspace schema as an access error and permits a later verified retry', async () => {
+    mocks.results.workspace_memberships = { data: null, error: { code: 'PGRST205', message: 'Could not find the table public.workspace_memberships in the schema cache' } };
+    const { result } = renderHook(() => useWorkspaces());
+    await waitFor(() => expect(result.current.error).toMatch(/could not be verified/));
+    expect(result.current.workspaces).toEqual([]);
+    expect(result.current.activeWorkspace).toBeNull();
+    expect(mocks.queries.map(query => query.table)).toEqual(['workspace_memberships']);
+    mocks.results.workspace_memberships = { data: memberships, error: null };
+    await act(async () => { await result.current.refresh(); });
+    expect(result.current.error).toBeNull();
+    expect(result.current.activeWorkspaceId).toBe('workspace-a');
+  });
+
   it('clears private workspace state on logout and fails closed on an access error', async () => {
     const { result, rerender } = renderHook(() => useWorkspaces());
     await waitFor(() => expect(result.current.workspaces).toHaveLength(2));
