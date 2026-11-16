@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import TransportEstimate from "./TransportEstimate";
+import TransportEstimate, { TransportSignInDisclosure } from "./TransportEstimate";
 import { MapPin } from "lucide-react";
 
 interface AddressFormProps {
@@ -16,6 +16,7 @@ interface AddressFormProps {
 export default function AddressForm({ address, pincode, city, state, onChange, errors = {} }: AddressFormProps) {
   return (
     <div className="space-y-4">
+      <TransportSignInDisclosure />
       <div className="space-y-2">
         <Label htmlFor="address" className="flex items-center gap-2">
           <MapPin className="w-4 h-4" />
@@ -65,7 +66,7 @@ export default function AddressForm({ address, pincode, city, state, onChange, e
           {errors.state && <p className="text-sm text-destructive">{errors.state}</p>}
         </div>
       </div>
-      <TransportEstimate address={address} city={city} state={state} pincode={pincode} />
+      <TransportEstimate address={address} city={city} state={state} pincode={pincode} showSignInDisclosure={false} />
     </div>
   );
 }

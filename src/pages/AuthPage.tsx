@@ -11,18 +11,18 @@ import logo from '@/assets/kn-traders-logo-new.png';
 
 export default function AuthPage() {
   const navigate = useNavigate();
-  const { user, isAdmin, loading, signIn } = useAuth();
+  const { user, loading, signIn } = useAuth();
   const nextParam = new URLSearchParams(window.location.search).get('next');
-  const safeNext = nextParam?.startsWith('/admin') ? nextParam : '/admin';
+  const safeNext = nextParam && /^\/admin(?:\/[^?#]*)?$/.test(nextParam) ? nextParam : '/admin';
   const [isLoading, setIsLoading] = useState(false);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
 
-  // An authenticated admin visiting the login screen always returns to admin.
+  // Membership is checked inside the workspace dashboard after authentication.
   useEffect(() => {
-    if (!loading && user && isAdmin) {
+    if (!loading && user) {
       navigate(safeNext, { replace: true });
     }
-  }, [user, isAdmin, loading, navigate, safeNext]);
+  }, [user, loading, navigate, safeNext]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

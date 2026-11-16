@@ -7,15 +7,22 @@ export const DEFAULT_IMAGE = `${SITE_URL}/kn-traders-logo.png`;
 export const INDEX_ROBOTS = 'index, follow, max-image-preview:large';
 export interface PageSeo { title: string; description: string; label: string }
 export const publicPages: Record<string, PageSeo> = {
-  '/': { title: 'KN TRADERS | Scrap Trading, Logistics & Real Estate', label: 'Connecting industries. Creating opportunities.', description: 'KN TRADERS brings together metal scrap trading, logistics and real estate enquiries from Pattambi, Kerala. Discuss scrap requirements across India and speak with our team.' },
+  '/': { title: 'KN TRADERS | Scrap Trading, Logistics & Real Estate', label: 'Metal scrap buying, goods transport and property enquiries.', description: 'KN TRADERS brings together metal scrap buying, goods transport and property enquiries from Pattambi, Kerala. Send a service request directly to our team.' },
   '/scrap-trading': { title: 'KN TRADERS | Scrap Dealer & Metal Buyers in India', label: 'Scrap Buyers Across India', description: 'KN TRADERS buys metal and industrial scrap, with enquiries welcome across India. Explore scrap rates and discuss copper, aluminium, brass, iron or steel lots.' },
   '/bulk-industrial-scrap': { title: 'Bulk Industrial Scrap Buyers in India | KN TRADERS', label: 'Bulk industrial scrap buyers in India', description: 'Discuss factory metal scrap, fabrication offcuts and machinery lots with KN TRADERS. Share your inventory and location to confirm buying and transport terms.' },
   '/rates': { title: 'Scrap Rates per Kg in India | KN TRADERS, Kerala', label: 'Scrap Rates per Kg in India', description: 'Compare indicative iron, steel, copper, aluminium and brass scrap rates per kg. Based in Pattambi, Kerala; enquiries welcome across India. Request a quote.' },
   '/booking': { title: 'Request Scrap Pickup Across India | KN TRADERS', label: 'Request Scrap Pickup', description: 'Request a scrap pickup from KN TRADERS. Share your materials, estimated quantity and location so our team can assess your enquiry anywhere in India.' },
   '/about': { title: 'About KN TRADERS | Indian Metal Scrap Dealer', label: 'About KN TRADERS', description: 'Learn about KN TRADERS, a scrap trading business in Pattambi, Palakkad, accepting metal and industrial scrap enquiries across India.' },
-  '/contact': { title: 'Contact KN TRADERS | Metal Scrap Dealer in India', label: 'Contact KN TRADERS', description: 'Call or WhatsApp KN TRADERS at +91 9497871067 for scrap buying enquiries, material assessment and pickup availability across India.' },
+  '/contact': { title: 'Contact KN TRADERS | Service Enquiries & Quotations', label: 'Contact KN TRADERS', description: 'Send KN TRADERS a scrap, logistics, property or general business enquiry directly through the website, or contact our Pattambi team by telephone and email.' },
   '/blog': { title: 'Scrap Selling Guides & Material Tips | KN TRADERS', label: 'Scrap Selling Guides', description: 'Read KN TRADERS guides to sorting scrap, preparing materials for assessment and understanding metal and industrial scrap buying.' },
+  '/privacy': { title: 'Privacy & Request Information | KN TRADERS', label: 'Privacy and your information', description: 'Understand how information supplied to KN TRADERS may be used for enquiries, quotations, request tracking and communications, and how to contact the team about your data.' },
 };
+/** Transactional destinations have useful metadata but never enter the public catalog or sitemap. */
+export const utilityPages: Record<string, PageSeo> = {
+  '/enquiry': { title: 'Send a Service Request | KN TRADERS', label: 'Send a service request', description: 'Share a scrap, transport, property or business requirement with KN TRADERS. A recorded request is separate from a confirmed quotation or booking.' },
+  '/track-request': { title: 'Track Your Request | KN TRADERS', label: 'Track your request', description: 'Use the private tracking information supplied with your KN TRADERS receipt to view the available request status. Keep tracking credentials private.' },
+};
+export const getUtilityPageSeo = (pathname: string) => utilityPages[normalizePath(pathname)];
 // Preserve the legacy company overview URL without creating a competing canonical.
 export const seoAliases: Record<string, string> = { '/services': '/' };
 for (const [path, service] of Object.entries(serviceProfiles)) {

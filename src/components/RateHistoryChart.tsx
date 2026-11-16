@@ -8,18 +8,18 @@ import { useRateHistory } from '@/hooks/useRateHistory';
 import { DAY, seriesKey } from '@/lib/scrapUx';
 import { motion } from 'framer-motion';
 
-export default function RateHistoryChart({ availableMaterials }: { availableMaterials: { material: string; unit: string }[] }) {
+export default function RateHistoryChart({ availableMaterials }: { availableMaterials: {id?:string;grade?:string;material: string; unit: string }[] }) {
   const [days, setDays] = useState<7 | 30>(7);
   const [selected, setSelected] = useState('');
   const { history, isLoading, isTruncated } = useRateHistory();
   const now = Date.now();
-  const allowed = new Set(availableMaterials.map(r => seriesKey(r.material, r.unit)));
-  const all = history.filter(s => allowed.has(seriesKey(s.material, s.unit)) && s.data.length >= 2);
+  const allowed = new Set(availableMaterials.map(r => seriesKey(r.material, r.unit,r.grade,r.id)));
+  const all = history.filter(s => allowed.has(seriesKey(s.material, s.unit,s.grade,s.rateId)) && s.data.length >= 2);
   const eligible = all.map(s => ({ ...s, data: s.data.filter(p => Date.parse(p.recorded_at) >= now - days * DAY) })).filter(s => s.data.length >= 2);
-  const active = eligible.find(s => seriesKey(s.material, s.unit) === selected) ?? eligible[0];
+  const active = eligible.find(s => seriesKey(s.material, s.unit,s.grade,s.rateId) === selected) ?? eligible[0];
   if (isLoading || !all.length) return null;
   // If a seven-day window is empty but 30-day data exists, show that actual window.
-  const displayed = active ?? (days === 7 ? all.find(s => seriesKey(s.material, s.unit) === selected) ?? all[0] : undefined);
+  const displayed = active ?? (days === 7 ? all.find(s => seriesKey(s.material, s.unit,s.grade,s.rateId) === selected) ?? all[0] : undefined);
   if (!displayed) return null;
   const effectiveDays = active ? days : 30;
   const options = active ? eligible : all;
@@ -28,13 +28,13 @@ export default function RateHistoryChart({ availableMaterials }: { availableMate
       <CardHeader><CardTitle className="flex items-center gap-2 text-base md:text-xl"><BarChart3 className="h-5 w-5 text-primary" />Recorded rate history</CardTitle></CardHeader>
       <CardContent className="space-y-4 px-3 md:px-6">
         <div className="flex flex-wrap gap-3">
-          <Select value={seriesKey(displayed.material, displayed.unit)} onValueChange={setSelected}>
+          <Select value={seriesKey(displayed.material, displayed.unit,displayed.grade,displayed.rateId)} onValueChange={setSelected}>
             <SelectTrigger aria-label="History material and unit" className="w-full sm:w-64 h-11 min-w-0"><SelectValue /></SelectTrigger>
-            <SelectContent>{options.map(s => <SelectItem key={seriesKey(s.material, s.unit)} value={seriesKey(s.material, s.unit)}>{s.material} · INR/{s.unit}</SelectItem>)}</SelectContent>
+            <SelectContent>{options.map(s => <SelectItem key={seriesKey(s.material, s.unit,s.grade,s.rateId)} value={seriesKey(s.material, s.unit,s.grade,s.rateId)}>{s.material}{s.grade?' · '+s.grade:''} · INR/{s.unit}</SelectItem>)}</SelectContent>
           </Select>
           <div className="flex gap-2" aria-label="History period">{([7, 30] as const).map(n => <Button key={n} className="h-11" variant={effectiveDays === n ? 'default' : 'outline'} aria-pressed={effectiveDays === n} onClick={() => setDays(n)} disabled={n === 7 && !eligible.length && days === 7}>{n} days</Button>)}</div>
         </div>
-        <p className="text-xs text-muted-foreground">Actual recorded observations · INR/{displayed.unit}{isTruncated ? ' · Latest available observations (history limit reached)' : ''}</p>
+        <p className="text-xs text-muted-foreground">Actual grade-specific recorded observations · INR/{displayed.unit}{isTruncated ? ' · Latest available observations (history limit reached)' : ''}</p>
         <div className="h-64 md:h-80 w-full min-w-0" role="img" aria-label={`${displayed.material} recorded rates over ${effectiveDays} days, ${displayed.data.length} observations`}>
           <ResponsiveContainer width="100%" height="100%"><LineChart data={displayed.data.map(p => ({ ...p, time: Date.parse(p.recorded_at) }))} margin={{ top: 10, right: 15, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />

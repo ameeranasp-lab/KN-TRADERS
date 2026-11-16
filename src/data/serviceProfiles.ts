@@ -9,7 +9,7 @@ export const serviceProfiles = {
     description: 'KN TRADERS reviews metal scrap, industrial machinery and bulk scrap enquiries from across India. Quotations depend on grade, quantity, condition and location.',
     serviceType: 'Metal and industrial scrap buying enquiries',
     action: 'Get a Scrap Quotation',
-    actionHref: '/booking',
+    actionHref: '/enquiry?service=SCRAP_QUOTE',
   },
   '/logistics': {
     name: 'Logistics',
@@ -17,8 +17,8 @@ export const serviceProfiles = {
     headline: 'Logistics. Plan the journey around your goods.',
     description: 'All-India transport coordination from KN TRADERS in Pattambi, Kerala. Discuss cargo, collection, delivery, vehicle preferences and handling for a tailored quote.',
     serviceType: 'Goods transport coordination enquiries',
-    action: 'Build Your Transport Brief',
-    actionHref: '/logistics#contact',
+    action: 'Request a Transport Quote',
+    actionHref: '/enquiry?service=LOGISTICS',
   },
   '/real-estate': {
     name: 'Real Estate',
@@ -26,8 +26,8 @@ export const serviceProfiles = {
     headline: 'Real Estate. Start with the space you need.',
     description: 'Discuss buying, selling, renting or letting with KN TRADERS in Pattambi, Kerala. Prepare a property brief with your location, purpose, budget and priorities.',
     serviceType: 'Property requirement and real estate enquiries',
-    action: 'Build Your Property Brief',
-    actionHref: '/real-estate#contact',
+    action: 'Send a Property Enquiry',
+    actionHref: '/enquiry?service=PROPERTY',
   },
 } as const;
 

@@ -1,5 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { canEstimateRate } from "../../rateFreshness";
+import { rateLabel } from "../../rateIdentity";
 import { getLiveRates } from "../rates";
 
 export default defineTool({
@@ -18,14 +20,15 @@ export default defineTool({
   handler: async ({ category, material }) => {
     let live: Awaited<ReturnType<typeof getLiveRates>>;
     try { live = await getLiveRates(); } catch { return { content: [{ type:'text', text:'Published rates are unavailable. Contact KN TRADERS for a current quote.' }], isError:true }; }
-    const rates = live.filter(
+    const selected = live.filter(
       (r) =>
         (!category || r.category.toLowerCase() === category.toLowerCase()) &&
         (!material || r.material.toLowerCase().includes(material.toLowerCase())),
     );
 
-    const text = rates.length
-      ? rates.map((r) => `${r.material} (${r.category}): ${r.rate > 0 ? `₹${r.rate}/${r.unit}` : 'Request Current Quote'} — ${r.description}`).join("\n")
+    const rates=selected.map(rate=>({...rate,rate:canEstimateRate(rate)?rate.rate:null,quote_required:!canEstimateRate(rate)}));
+    const text = selected.length
+      ? selected.map((r) => `${rateLabel(r)} (${r.category}): ${canEstimateRate(r) ? `₹${r.rate}/${r.unit}` : 'Request Current Quote'} — ${r.description}`).join("\n")
       : "No matching scrap rates found.";
 
     return { content: [{ type: "text", text }], structuredContent: { rates } };

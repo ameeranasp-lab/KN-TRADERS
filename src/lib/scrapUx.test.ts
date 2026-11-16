@@ -10,7 +10,7 @@ describe('scrap enquiries and estimates', () => {
     for (const raw of ['-1','Infinity','1e9','1000001','1.1234']) expect(parseQuantity(raw,'kg')).toBeNull();
     expect(parseQuantity('1.5','piece')).toBeNull();
     expect(parseQuantity('0','pcs')).toBe(0);
-    const rates = [{id:'c',rate:200,unit:'kg'}, {id:'p',rate:0,unit:'piece'}] as ScrapRate[];
+    const rates = [{id:'c',rate:200,unit:'kg',lastUpdated:new Date().toISOString()}, {id:'p',rate:0,unit:'piece'}] as ScrapRate[];
     expect(selectionTotal(rates,{c:'50',p:'2'})).toBe(10000);
   });
   it('validates PINs and local photos without claiming coverage or upload', () => {
@@ -34,5 +34,20 @@ describe('scrap enquiries and estimates', () => {
     expect(weekTrend(series[0],current,now)?.delta).toBe(20);
     expect(weekTrend(series[0],{...current,lastUpdated:at(2)},now)).toBeNull();
     expect(weekTrend(series[1],current,now)).toBeNull();
+  });
+  it('keeps publication history separated by grade and rate identity and hides conflicting observations',()=>{
+    const now=Date.parse('2026-11-14T10:00:00Z'),at=(days:number)=>new Date(now-days*DAY).toISOString();
+    const rows=[
+      {item_name:'Copper',grade:'Bare bright',rate_id:'bright',unit:'kg',rate:1000,recorded_at:at(7)},
+      {item_name:'Copper',grade:'Bare bright',rate_id:'bright',unit:'kg',rate:1300,recorded_at:at(0)},
+      {item_name:'Copper',grade:'Insulated cable',rate_id:'cable',unit:'kg',rate:400,recorded_at:at(7)},
+      {item_name:'Copper',grade:'Insulated cable',rate_id:'cable',unit:'kg',rate:450,recorded_at:at(0)},
+    ];
+    const history=groupHistory(rows,now);
+    expect(history).toHaveLength(2);
+    expect(weekTrend(history[0],{id:'bright',material:'Copper',grade:'Bare bright',unit:'kg',rate:1300,lastUpdated:at(0)},now)?.delta).toBe(300);
+    expect(weekTrend(history[1],{id:'bright',material:'Copper',grade:'Bare bright',unit:'kg',rate:1300,lastUpdated:at(0)},now)).toBeNull();
+    const conflict=groupHistory([...rows,{...rows[1],rate:1400}],now);
+    expect(conflict.find(series=>series.rateId==='bright')?.data).toHaveLength(1);
   });
 });

@@ -1,0 +1,15 @@
+# Review this template and copy to an untracked/local hosting/wrangler.toml.
+# No production domain route, zone ID or DNS binding is configured here.
+name = "kntraders-http-status"
+main = "cloudflare-worker.ts"
+compatibility_date = "2026-11-15"
+workers_dev = false
+preview_urls = false
+
+# Serve this revision's Vite output without requesting a Lovable/custom-domain origin.
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "single-page-application"

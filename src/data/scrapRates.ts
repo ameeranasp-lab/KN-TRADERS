@@ -8,6 +8,10 @@ export interface ScrapRate {
   trend: "up" | "down" | "stable";
   description: string;
   lastUpdated?: string;
+  /** Only populated when the source explicitly supplies the material grade. */
+  grade?: string;
+  /** Explicit source expiry, when available; never inferred to be a guaranteed quote. */
+  validUntil?: string;
 }
 
 // Historical reference list retained for regression fixtures.

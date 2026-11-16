@@ -9,31 +9,37 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z } from "npm:zod@^3.25.76";
 
+// src/lib/rateFreshness.ts
+var RATE_ESTIMATE_MAX_AGE_MS = 24 * 60 * 60 * 1e3;
+function rateFreshness(rate, now = Date.now()) {
+  if (!Number.isFinite(rate.rate) || rate.rate <= 0) return "unavailable";
+  const updated = Date.parse(rate.lastUpdated ?? "");
+  if (!Number.isFinite(updated)) return "undated";
+  if (updated > now) return "future-dated";
+  const expires = rate.validUntil === void 0 ? updated + RATE_ESTIMATE_MAX_AGE_MS : Date.parse(rate.validUntil);
+  if (!Number.isFinite(expires) || expires <= updated) return "unavailable";
+  return now < expires ? "current" : "expired";
+}
+function canEstimateRate(rate, now = Date.now()) {
+  return rateFreshness(rate, now) === "current";
+}
+
+// src/lib/rateIdentity.ts
+function rateIdentityKey(material, grade = "", unit = "kg") {
+  return JSON.stringify([material.trim().toLocaleLowerCase("en-IN"), grade.trim().toLocaleLowerCase("en-IN"), unit.trim().toLowerCase()]);
+}
+function rateLabel(rate) {
+  return [rate.material, rate.grade?.trim(), rate.unit].filter(Boolean).join(" \xB7 ");
+}
+
 // src/lib/mcp/rates.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.81.1";
 
 // src/lib/scrapUx.ts
-var MAX_QUANTITY = 1e6;
-var isPiece = (unit) => /^(piece|pieces|pc|pcs)$/i.test(unit.trim());
 function normalizeCategory(value) {
   const key = value.trim().replace(/\s+/g, " ").toLowerCase();
   const aliases = { all: "All", metal: "Metal", metals: "Metal", industrial: "Industrial", "industrial scrap": "Industrial", paper: "Paper", papers: "Paper", plastic: "Plastic", plastics: "Plastic", electronics: "Electronics", electronic: "Electronics", "e-waste": "Electronics", "electronic waste": "Electronics" };
   return aliases[key] ?? key.replace(/\b\w/g, (c) => c.toUpperCase());
-}
-function parseQuantity(raw, unit) {
-  if (!raw.trim()) return 0;
-  const text = raw.trim();
-  if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
-  const value = Number(text);
-  if (!Number.isFinite(value) || value < 0 || value > MAX_QUANTITY) return null;
-  if (isPiece(unit) && !/^\d+$/.test(text)) return null;
-  if (unit.trim().toLowerCase() === "kg" && (text.split(".")[1]?.length ?? 0) > 3) return null;
-  return value;
-}
-var canEstimate = (rate) => Number.isFinite(rate) && rate > 0;
-function lineEstimate(rate, quantity) {
-  const value = rate * quantity;
-  return canEstimate(rate) && quantity > 0 && Number.isFinite(value) ? Math.round((value + Number.EPSILON) * 100) / 100 : 0;
 }
 
 // src/lib/publicRates.ts
@@ -41,12 +47,14 @@ function normalizePublishedRates(rows) {
   const groups = /* @__PURE__ */ new Map();
   const conflicts = /* @__PURE__ */ new Set();
   const ids = /* @__PURE__ */ new Map();
+  const names = /* @__PURE__ */ new Map();
   for (const row of rows) {
     const material = typeof row.material === "string" ? row.material.trim() : "";
-    const key = material.toLocaleLowerCase("en-IN");
+    const key = rateIdentityKey(material, row.grade || "", row.unit || "");
+    names.set(key, [material.toLocaleLowerCase("en-IN"), row.grade?.trim(), row.unit?.trim().toLowerCase() === "kg" ? "" : row.unit?.trim().toLowerCase()].filter(Boolean).join(" \xB7 "));
     const id = typeof row.id === "string" ? row.id.trim() : "";
-    if (row.rate !== null && (!Number.isFinite(Number(row.rate)) || Number(row.rate) < 0) || !id || !key || !row.category?.trim() || !["kg", "piece", "tonne"].includes(row.unit?.trim().toLowerCase())) {
-      if (key) conflicts.add(key);
+    if (row.rate !== null && (!Number.isFinite(Number(row.rate)) || Number(row.rate) < 0) || !id || !material || !row.category?.trim() || !["kg", "piece", "tonne"].includes(row.unit?.trim().toLowerCase())) {
+      if (material) conflicts.add(key);
       continue;
     }
     if (ids.has(id) && ids.get(id) !== key) {
@@ -58,7 +66,7 @@ function normalizePublishedRates(rows) {
   }
   const rates = [];
   for (const [key, group] of groups) {
-    const signatures = new Set(group.map((row2) => JSON.stringify([normalizeCategory(row2.category), row2.unit.trim().toLowerCase(), row2.rate === null ? null : Number(row2.rate)])));
+    const signatures = new Set(group.map((row2) => JSON.stringify([normalizeCategory(row2.category), row2.unit.trim().toLowerCase(), row2.rate === null ? null : Number(row2.rate), row2.updated_at ?? null, row2.grade?.trim() || null, row2.valid_until ?? null])));
     if (signatures.size !== 1 || conflicts.has(key)) {
       conflicts.add(key);
       continue;
@@ -78,10 +86,12 @@ function normalizePublishedRates(rows) {
       unit: row.unit.trim().toLowerCase(),
       description: row.description || "",
       trend: row.trend === "up" || row.trend === "down" ? row.trend : "stable",
-      lastUpdated: timestamp
+      lastUpdated: timestamp,
+      ...row.grade?.trim() ? { grade: row.grade.trim() } : {},
+      ...row.valid_until != null ? { validUntil: row.valid_until } : {}
     });
   }
-  return { rates, conflicts: [...conflicts] };
+  return { rates, conflicts: [...conflicts].map((key) => names.get(key) || key) };
 }
 
 // src/lib/mcp/rates.ts
@@ -92,7 +102,7 @@ function supabaseAnon() {
   });
 }
 async function getLiveRates() {
-  const { data, error } = await supabaseAnon().from("live_scrap_rates").select("id,category,material,rate,unit,description,updated_at").eq("is_active", true).order("sort_order");
+  const { data, error } = await supabaseAnon().from("live_scrap_rates").select("id,category,material,grade,rate,unit,description,updated_at,valid_until").eq("is_active", true).order("sort_order");
   if (error || !Array.isArray(data)) throw new Error("Published rates are unavailable. Please contact KN TRADERS for a current quote.");
   const result = normalizePublishedRates(data);
   if (result.conflicts.length) throw new Error("Conflicting material rates require administrator review.");
@@ -116,150 +126,49 @@ var get_scrap_rates_default = defineTool({
     } catch {
       return { content: [{ type: "text", text: "Published rates are unavailable. Contact KN TRADERS for a current quote." }], isError: true };
     }
-    const rates = live.filter(
+    const selected = live.filter(
       (r) => (!category || r.category.toLowerCase() === category.toLowerCase()) && (!material || r.material.toLowerCase().includes(material.toLowerCase()))
     );
-    const text = rates.length ? rates.map((r) => `${r.material} (${r.category}): ${r.rate > 0 ? `\u20B9${r.rate}/${r.unit}` : "Request Current Quote"} \u2014 ${r.description}`).join("\n") : "No matching scrap rates found.";
+    const rates = selected.map((rate) => ({ ...rate, rate: canEstimateRate(rate) ? rate.rate : null, quote_required: !canEstimateRate(rate) }));
+    const text = selected.length ? selected.map((r) => `${rateLabel(r)} (${r.category}): ${canEstimateRate(r) ? `\u20B9${r.rate}/${r.unit}` : "Request Current Quote"} \u2014 ${r.description}`).join("\n") : "No matching scrap rates found.";
     return { content: [{ type: "text", text }], structuredContent: { rates } };
   }
 });
 
 // src/lib/mcp/tools/create-pickup-booking.ts
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
-import { z as z3 } from "npm:zod@^3.25.76";
-
-// src/lib/validationSchemas.ts
-import { z as z2 } from "npm:zod@^3.25.76";
-var bookingFormSchema = z2.object({
-  name: z2.string().trim().min(2, "Name must be at least 2 characters").max(100, "Name is too long").regex(/^[\p{L}\p{M}\u200c\u200d\s.'’\-]+$/u, "Use letters, spaces, dots, hyphens or apostrophes in your name"),
-  phone: z2.string().trim().transform((val) => val.replace(/[\s\-\(\)]/g, "").replace(/^(?:\+91|0091)/, "")).refine((val) => /^[6-9]\d{9}$/.test(val), "Enter valid 10-digit Indian mobile number"),
-  email: z2.string().trim().toLowerCase().email("Enter a valid email address").max(255, "Email is too long").optional().or(z2.literal("")),
-  address: z2.string().trim().min(10, "Address must be at least 10 characters").max(500, "Address is too long"),
-  pincode: z2.string().trim().transform((val) => val.replace(/\s/g, "")).refine((val) => val === "" || /^[1-9]\d{5}$/.test(val), "Enter valid 6-digit pincode").optional().or(z2.literal("")),
-  city: z2.string().trim().max(100, "City name is too long").optional().or(z2.literal("")),
-  state: z2.string().trim().max(100, "State name is too long").optional().or(z2.literal("")),
-  notes: z2.string().trim().max(2e3, "Notes are too long (max 2000 characters)").optional().or(z2.literal(""))
-});
-
-// src/lib/businessDetails.ts
-var preferredTimeSlots = [
-  "10:00 AM - 12:00 PM",
-  "12:00 PM - 02:00 PM",
-  "02:00 PM - 04:00 PM",
-  "04:00 PM - 06:00 PM",
-  "06:00 PM - 08:00 PM",
-  "08:00 PM - 10:00 PM"
-];
-function indiaDateKey(now = /* @__PURE__ */ new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
-  return ["year", "month", "day"].map((type) => parts.find((p) => p.type === type)?.value || "").join("-");
-}
-
-// src/lib/mcp/tools/create-pickup-booking.ts
-function supabaseForUser(ctx) {
-  return createClient2(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY") || env("SUPABASE_ANON_KEY"), {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
-var itemSchema = z3.object({
-  material: z3.string().describe("Material name, e.g. Copper. Must match a KN Traders rate item."),
-  quantity: z3.number().finite().positive().max(1e6).describe("Estimated quantity in kg (or pieces for phones/laptops).")
-});
 var create_pickup_booking_default = defineTool2({
   name: "create_pickup_booking",
-  title: "Create scrap pickup booking",
-  description: "Request a scrap pickup with KN Traders anywhere in India. Collection, transport charges and timing require team confirmation. Requires customer name, phone, address, preferred date and time slot.",
-  inputSchema: {
-    name: bookingFormSchema.shape.name.describe("Customer full name."),
-    phone: bookingFormSchema.shape.phone.describe("Contact phone number."),
-    email: bookingFormSchema.shape.email.describe("Optional contact email."),
-    address: bookingFormSchema.shape.address.describe("Full pickup address."),
-    city: z3.string().optional(),
-    state: z3.string().optional().describe("Indian state or union territory."),
-    pincode: bookingFormSchema.shape.pincode,
-    preferred_date: z3.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Preferred pickup date, YYYY-MM-DD."),
-    preferred_time: z3.enum(preferredTimeSlots).describe("Preferred time slot, e.g. '10:00 AM - 12:00 PM'."),
-    notes: bookingFormSchema.shape.notes.describe("Any extra instructions."),
-    items: z3.array(itemSchema).min(1).max(100).describe("Scrap items with estimated quantities.")
+  title: "Open a scrap pickup request",
+  description: "Open the KN TRADERS website to submit a pickup request without an account. This tool saves no request and collects no contact details. The website verifies and saves the request, then issues its tracking receipt. Collection, charges and timing require team confirmation.",
+  inputSchema: {},
+  annotations: {
+    readOnlyHint: true,
+    idempotentHint: true,
+    destructiveHint: false,
+    openWorldHint: false
   },
-  annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
-  handler: async (input, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
-    }
-    try {
-      const date = /* @__PURE__ */ new Date(input.preferred_date + "T12:00:00Z");
-      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== input.preferred_date || input.preferred_date < indiaDateKey()) return { content: [{ type: "text", text: "Choose today or a future valid preferred date. Collection requires confirmation." }], isError: true };
-      const liveRates = await getLiveRates();
-      const scrap_items = input.items.map((item) => {
-        const match = liveRates.find(
-          (r) => r.material.toLowerCase() === item.material.toLowerCase()
-        );
-        if (!match || parseQuantity(String(item.quantity), match.unit) === null) throw new Error("invalid_material");
-        const priced = canEstimate(match.rate);
-        return {
-          category: match.category,
-          material: match.material,
-          quantity: item.quantity,
-          weight: item.quantity,
-          rate: priced ? match.rate : null,
-          unit: match.unit,
-          quote_required: !priced,
-          estimatedValue: priced ? lineEstimate(match.rate, item.quantity) : 0
-        };
-      });
-      const total_estimate = scrap_items.reduce((sum, i) => sum + Math.round(i.estimatedValue * 100), 0) / 100;
-      const { error } = await supabaseForUser(ctx).from("bookings").insert({
-        name: input.name,
-        phone: input.phone,
-        email: input.email ?? null,
-        address: input.address,
-        city: input.city ?? null,
-        state: input.state ?? null,
-        distance: null,
-        pickup_fee: null,
-        status: "pending",
-        pincode: input.pincode ?? null,
-        preferred_date: input.preferred_date,
-        preferred_time: input.preferred_time,
-        notes: input.notes ?? null,
-        scrap_items,
-        total_estimate
-      });
-      if (error) {
-        return { content: [{ type: "text", text: "Enquiry storage could not be confirmed. Please contact KN TRADERS before retrying." }], isError: true };
+  handler: async () => ({
+    content: [
+      {
+        type: "text",
+        text: "Complete your pickup request at https://kntraders.com/enquiry?service=PICKUP. The website issues one reference and a private tracking receipt after saving. No request has been saved by this tool."
       }
-      const summary = {
-        status: "pending",
-        preferred_date: input.preferred_date,
-        preferred_time: input.preferred_time,
-        scrap_items,
-        total_estimate
-      };
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Pickup request received for ${input.preferred_date}, ${input.preferred_time}. Indicative value for priced items: ${scrap_items.some((i) => !i.quote_required) ? `\u20B9${total_estimate}` : "Quote required"}. Unpriced materials require assessment. KN Traders will confirm availability, charges and timing.`
-          }
-        ],
-        structuredContent: { booking: summary }
-      };
-    } catch (e) {
-      return { content: [{ type: "text", text: "Please check the material, quantity and unit, or contact KN TRADERS for a quotation." }], isError: true };
+    ],
+    structuredContent: {
+      stored: false,
+      url: "https://kntraders.com/enquiry?service=PICKUP"
     }
-  }
+  })
 });
 
 // src/lib/mcp/tools/list-pickup-bookings.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
-import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.81.1";
-import { z as z4 } from "npm:zod@^3.25.76";
+import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.81.1";
+import { z as z2 } from "npm:zod@^3.25.76";
 var env2 = (key) => globalThis.Deno?.env?.get?.(key) ?? globalThis.process?.env?.[key] ?? "";
-function supabaseForUser2(ctx) {
-  return createClient3(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY") || env2("SUPABASE_ANON_KEY"), {
+function supabaseForUser(ctx) {
+  return createClient2(env2("SUPABASE_URL"), env2("SUPABASE_PUBLISHABLE_KEY") || env2("SUPABASE_ANON_KEY"), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -267,10 +176,10 @@ function supabaseForUser2(ctx) {
 var list_pickup_bookings_default = defineTool3({
   name: "list_pickup_bookings",
   title: "List scrap pickup bookings",
-  description: "List scrap pickup bookings visible to the signed-in user (admins see all bookings). Optionally filter by status.",
+  description: "List scrap pickup bookings visible to the signed-in user (workspace membership controls access). Optionally filter by status.",
   inputSchema: {
-    status: z4.string().optional().describe("Optional status filter: pending, accepted or declined."),
-    limit: z4.number().optional().describe("Maximum bookings to return (default 20).")
+    status: z2.string().optional().describe("Optional status filter: pending, confirmed, completed or cancelled."),
+    limit: z2.number().optional().describe("Maximum bookings to return (default 20).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ status, limit }, ctx) => {
@@ -278,7 +187,7 @@ var list_pickup_bookings_default = defineTool3({
       return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     }
     try {
-      let query = supabaseForUser2(ctx).from("bookings").select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at").order("created_at", { ascending: false }).limit(Math.min(limit ?? 20, 100));
+      let query = supabaseForUser(ctx).from("bookings").select("id, name, phone, address, status, preferred_date, preferred_time, total_estimate, created_at").order("created_at", { ascending: false }).limit(Math.min(limit ?? 20, 100));
       if (status) query = query.eq("status", status);
       const { data, error } = await query;
       if (error) {
@@ -304,7 +213,7 @@ var mcp_default = defineMcp({
   name: "kn-traders-mcp",
   title: "KN Traders MCP",
   version: "0.1.0",
-  instructions: "Tools for KN Traders, a scrap trading business accepting enquiries across India. Use `get_scrap_rates` to look up listed buying rates, `create_pickup_booking` to request a scrap pickup subject to team confirmation of availability and transport charges, and `list_pickup_bookings` to review bookings visible to the signed-in account.",
+  instructions: "Tools for KN Traders, a scrap trading business accepting enquiries across India. Use `get_scrap_rates` to look up listed buying rates, `create_pickup_booking` to open the verified website pickup form; this tool does not save requests, and `list_pickup_bookings` to review only bookings in workspaces accessible to the signed-in account.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

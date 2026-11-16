@@ -1,5 +1,6 @@
 export type ScrapLanguage = 'en' | 'hi' | 'ml';
 const en = {
+  requestCurrentQuote: 'Request current quote',
   sortRecent: "Recently updated",
   priceAvailability: "Price availability",
   allPrices: "All materials",
@@ -47,6 +48,7 @@ const en = {
 };
 export type CopyKey = keyof typeof en;
 const hi: typeof en = {
+  requestCurrentQuote: 'मौजूदा भाव पूछें',
   sortRecent: "हाल में अपडेट किया गया",
   priceAvailability: "भाव उपलब्धता",
   allPrices: "सभी सामग्री",
@@ -87,6 +89,7 @@ const hi: typeof en = {
   pinTitle: 'पिकअप पूछताछ', pin: 'भारतीय पिन कोड', pinCheck: 'पूछताछ विकल्प देखें', pinError: '1–9 से शुरू होने वाला छह अंकों का भारतीय पिन दर्ज करें।', pinResult: 'भारत भर से पूछताछ स्वीकार है। हमारी पट्टांबी टीम पिकअप की उपलब्धता और माल ढुलाई व्यवस्था की पुष्टि करेगी।', pinEnquiry: 'पिन के साथ पूछें', scope: 'कबाड़ टूल की भाषा', preview: 'चुनी गई फोटो का पूर्वावलोकन', close: 'बंद करें',
 };
 const ml: typeof en = {
+  requestCurrentQuote: 'നിലവിലെ വില ചോദിക്കുക',
   sortRecent: "അടുത്തിടെ പുതുക്കിയത്",
   priceAvailability: "നിരക്കിന്റെ ലഭ്യത",
   allPrices: "എല്ലാ ഇനങ്ങളും",

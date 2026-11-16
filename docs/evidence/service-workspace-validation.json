@@ -1,0 +1,224 @@
+{
+  "scope": "local only; no production activation or real messages",
+  "unitTests": {
+    "passed": 517,
+    "files": 69
+  },
+  "database": {
+    "passed": 74,
+    "services": [
+      "CONTACT",
+      "SCRAP_QUOTE",
+      "PICKUP",
+      "BULK",
+      "LOGISTICS",
+      "PROPERTY",
+      "INTERNATIONAL"
+    ],
+    "database": "PostgreSQL 17",
+    "productionWrites": false
+  },
+  "referenceTrackingDatabase": {
+    "passed": 73,
+    "database": "PostgreSQL 17",
+    "isolated": true,
+    "productionWrites": false,
+    "providerCalls": false
+  },
+  "serviceBrowser": {
+    "browser": "Chromium",
+    "providerMode": "intercepted; no live writes/messages",
+    "cases": [
+      {
+        "service": "CONTACT",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "CONTACT",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "SCRAP_QUOTE",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "SCRAP_QUOTE",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "PICKUP",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "PICKUP",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "BULK",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "BULK",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "LOGISTICS",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "LOGISTICS",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "PROPERTY",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "PROPERTY",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "INTERNATIONAL",
+        "width": 390,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "INTERNATIONAL",
+        "width": 1440,
+        "language": "en",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "CONTACT",
+        "width": 390,
+        "language": "hi",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      },
+      {
+        "service": "CONTACT",
+        "width": 390,
+        "language": "ml",
+        "storedAcknowledgement": true,
+        "receipt": true,
+        "explicitPrivateTracking": true,
+        "overflow": false
+      }
+    ]
+  },
+  "corporateBrowser": {
+    "routeViewportCases": 63,
+    "accessibilityScans": 36,
+    "providerMode": "mocked"
+  },
+  "hosting": {
+    "unitCases": 143,
+    "localHttpChecks": 35,
+    "wranglerDryRun": true,
+    "productionBinding": false
+  },
+  "guards": {
+    "typescript": true,
+    "strictEdgeTypes": true,
+    "denoEntries": true,
+    "build": true,
+    "seoPublicUrls": 18,
+    "clientSecrets": true,
+    "nodeBuildTypes": true,
+    "previewNoindex": true,
+    "legacyBusinessDatabase": true,
+    "ciServiceBrowserWrapper": true
+  },
+  "legacyCalculatorBrowser": {
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "passed": true,
+    "mixedUnitTotal": 12000,
+    "externalWrites": false
+  },
+  "legacyLogisticsBrowser": {
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "passed": true
+  },
+  "festivalBrowser": {
+    "views": 44,
+    "accessibilityScans": 22,
+    "passed": true
+  }
+}

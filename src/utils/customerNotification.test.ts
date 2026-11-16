@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 let handler:(req:Request)=>Promise<Response>;
 const env:Record<string,string>={};
-const provider=vi.fn(),getUser=vi.fn(),rpc=vi.fn(),read=vi.fn();
+const provider=vi.fn(),getUser=vi.fn(),rpc=vi.fn(),read=vi.fn(),createClient=vi.fn();
 const id='11111111-1111-4111-8111-111111111111';
 let booking:Record<string,unknown>;
 const request=(body:unknown={booking:{id},status:'accepted'},token='server-secret')=>new Request('https://example.test/notification',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body)});
@@ -16,16 +16,36 @@ beforeEach(()=>{
  provider.mockImplementation(async()=>new Response('{"id":"synthetic-message"}'));
  getUser.mockResolvedValue({data:{user:{id:'staff'}},error:null});rpc.mockResolvedValue({data:true,error:null});
  const client={auth:{getUser},rpc,from:()=>({select:()=>({eq:()=>({maybeSingle:read})})})};
+ createClient.mockReturnValue(client);
  const source=readFileSync('supabase/functions/send-customer-notification/index.ts','utf8').replace(/^import .*;\n/gm,'');
  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
- new Function('Deno','createClient','fetch','crypto',js)({env:{get:(key:string)=>env[key]},serve:(value:typeof handler)=>{handler=value;}},()=>client,provider,webcrypto);
+ new Function('Deno','createClient','fetch','crypto',js)({env:{get:(key:string)=>env[key]},serve:(value:typeof handler)=>{handler=value;}},createClient,provider,webcrypto);
 });
 describe('authorized customer notification acknowledgement',()=>{
- it('rejects unauthenticated/non-admin requests without sending or reading customer records',async()=>{
+ it('rejects unauthenticated requests before reading customer records',async()=>{
   expect((await handler(new Request('https://example.test/notification',{method:'POST'}))).status).toBe(401);
-  rpc.mockResolvedValue({data:false,error:null});
-  expect((await handler(request(undefined,'ordinary-user'))).status).toBe(403);
+  getUser.mockResolvedValue({data:{user:null},error:{message:'invalid session'}});
+  expect((await handler(request(undefined,'ordinary-user'))).status).toBe(401);
   expect(read).not.toHaveBeenCalled();expect(provider).not.toHaveBeenCalled();
+ });
+ it('uses the authenticated caller JWT for the booking RLS read and rejects an invisible booking',async()=>{
+  read.mockResolvedValue({data:null,error:null});
+  expect((await handler(request(undefined,'workspace-member'))).status).toBe(403);
+  expect(getUser).toHaveBeenCalledOnce();
+  expect(createClient).toHaveBeenCalledOnce();
+  expect(createClient).toHaveBeenCalledWith('https://example.test','publishable',expect.objectContaining({global:{headers:{Authorization:'Bearer workspace-member'}}}));
+  expect(read).toHaveBeenCalledOnce();expect(rpc).not.toHaveBeenCalled();expect(provider).not.toHaveBeenCalled();
+ });
+ it('permits a booking visible through caller RLS without relying on a global admin role',async()=>{
+  rpc.mockResolvedValue({data:false,error:null});
+  expect(await (await handler(request(undefined,'workspace-member'))).json()).toEqual({accepted:true});
+  expect(getUser).toHaveBeenCalledOnce();expect(rpc).not.toHaveBeenCalled();
+  expect(createClient.mock.calls[0][1]).toBe('publishable');
+ });
+ it('reserves privileged booking reads for an exact service-role request',async()=>{
+  expect((await handler(request())).status).toBe(200);
+  expect(getUser).not.toHaveBeenCalled();expect(rpc).not.toHaveBeenCalled();
+  expect(createClient).toHaveBeenCalledWith('https://example.test','server-secret',expect.objectContaining({global:{headers:{Authorization:'Bearer server-secret'}}}));
  });
  it('requires a saved matching decision and configured verified sender',async()=>{
   booking.status='pending';expect((await handler(request())).status).toBe(409);

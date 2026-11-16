@@ -1,11 +1,12 @@
 import type { ScrapRate } from '@/data/scrapRates';
+import { canEstimateRate } from './rateFreshness';
 
 export const MAX_QUANTITY = 1_000_000;
 export const DAY = 86_400_000;
 export const HISTORY_CAP = 10_000;
 export const HISTORY_PAGE = 500;
 export const isPiece = (unit: string) => /^(piece|pieces|pc|pcs)$/i.test(unit.trim());
-export const seriesKey = (material: string, unit: string) => JSON.stringify([material.trim(), unit.trim().toLowerCase()]);
+export const seriesKey = (material: string, unit: string, grade='',rateId='') => JSON.stringify([material.trim(), grade.trim(),unit.trim().toLowerCase(),rateId]);
 export function normalizeCategory(value: string) {
   const key = value.trim().replace(/\s+/g, ' ').toLowerCase();
   const aliases: Record<string, string> = { all: 'All', metal: 'Metal', metals: 'Metal', industrial: 'Industrial', 'industrial scrap': 'Industrial', paper: 'Paper', papers: 'Paper', plastic: 'Plastic', plastics: 'Plastic', electronics: 'Electronics', electronic: 'Electronics', 'e-waste': 'Electronics', 'electronic waste': 'Electronics' };
@@ -34,9 +35,10 @@ export function lineEstimate(rate: number, quantity: number) {
 export function selectionTotal(rates: ScrapRate[], quantities: Record<string, string>) {
   return rates.reduce((sum, r) => {
     const q = parseQuantity(quantities[r.id] ?? '', r.unit);
-    return sum + (q !== null && canEstimate(r.rate) ? Math.round(lineEstimate(r.rate, q) * 100) : 0);
+    return sum + (q !== null && canEstimateRate(r) ? Math.round(lineEstimate(r.rate, q) * 100) : 0);
   }, 0) / 100;
 }
+/** Format validation only. Postal existence requires lookupPostalPin; never infer coverage. */
 export const validPin = (value: string) => /^[1-9]\d{5}$/.test(value);
 export function photoError(file: Pick<File, 'type' | 'size'>): 'photoType' | 'photoSize' | null {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'photoType';
@@ -45,22 +47,27 @@ export function photoError(file: Pick<File, 'type' | 'size'>): 'photoType' | 'ph
 }
 export const whatsappUrl = (text: string) => `https://wa.me/919497871067?text=${encodeURIComponent(text)}`;
 export interface HistoryPoint { recorded_at: string; rate: number }
-export interface HistorySeries { material: string; unit: string; data: HistoryPoint[] }
-export function groupHistory(records: { item_name: string; unit: string; rate: unknown; recorded_at: string }[], now = Date.now(), days = 30): HistorySeries[] {
+export interface HistorySeries { material: string; unit: string; grade?:string;rateId?:string;data: HistoryPoint[] }
+export function groupHistory(records: { item_name: string; unit: string; grade?:string;rate_id?:string;rate: unknown; recorded_at: string }[], now = Date.now(), days = 30): HistorySeries[] {
   const grouped = new Map<string, HistorySeries>();
+  const conflicts = new Map<string,Set<string>>();
   for (const r of records) {
     const time = Date.parse(r.recorded_at), rate = Number(r.rate);
     if (!r.item_name?.trim() || !r.unit?.trim() || !Number.isFinite(time) || time > now || time < now - days * DAY || r.rate === null || r.rate === '' || !canEstimate(rate)) continue;
-    const key = seriesKey(r.item_name, r.unit);
-    const series = grouped.get(key) ?? { material: r.item_name.trim(), unit: r.unit.trim().toLowerCase(), data: [] };
-    if (!series.data.some(p => p.recorded_at === r.recorded_at)) series.data.push({ recorded_at: r.recorded_at, rate });
+    const key = seriesKey(r.item_name, r.unit,r.grade,r.rate_id);
+    const series = grouped.get(key) ?? { material: r.item_name.trim(), unit: r.unit.trim().toLowerCase(),grade:r.grade || '',rateId:r.rate_id || '', data: [] };
+    const existing=series.data.find(p=>p.recorded_at===r.recorded_at);
+    if(existing && existing.rate!==rate){
+      const blocked=conflicts.get(key) || new Set<string>();blocked.add(r.recorded_at);conflicts.set(key,blocked);
+      series.data=series.data.filter(p=>p.recorded_at!==r.recorded_at);
+    }else if(!existing && !conflicts.get(key)?.has(r.recorded_at))series.data.push({recorded_at:r.recorded_at,rate});
     grouped.set(key, series);
   }
   return [...grouped.values()].map(s => ({ ...s, data: s.data.sort((a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at)) }));
 }
-export function weekTrend(series: HistorySeries | undefined, current: Pick<ScrapRate, 'rate' | 'lastUpdated' | 'material' | 'unit'>, now = Date.now()) {
+export function weekTrend(series: HistorySeries | undefined, current: Pick<ScrapRate, 'rate' | 'lastUpdated' | 'material' | 'unit' | 'validUntil' | 'grade'> & {id?:string}, now = Date.now()) {
   const updated = Date.parse(current.lastUpdated ?? '');
-  if (!series || seriesKey(series.material, series.unit) !== seriesKey(current.material, current.unit) || !canEstimate(current.rate) || !Number.isFinite(updated) || updated > now || now - updated > DAY) return null;
+  if (!series || seriesKey(series.material, series.unit,series.grade,series.rateId) !== seriesKey(current.material, current.unit,current.grade,current.id) || !canEstimateRate(current,now) || !Number.isFinite(updated) || updated > now || now - updated > DAY) return null;
   const start = now - 7 * DAY;
   const points = series.data.filter(p => Date.parse(p.recorded_at) >= start - DAY && Date.parse(p.recorded_at) <= now && canEstimate(p.rate));
   if (points.length < 2) return null;

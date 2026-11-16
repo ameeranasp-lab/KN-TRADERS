@@ -16,6 +16,14 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Old emailed action links must not bypass the workspace request workflow.
+  if (Deno.env.get("LEGACY_BOOKING_NOTIFICATIONS_ENABLED") !== "true") {
+    return new Response(generateHtmlResponse("warning", "Action Link Retired", "Use your workspace dashboard to manage this request."), {
+      status: 410,
+      headers: { ...corsHeaders, "Content-Type": "text/html" },
+    });
+  }
+
   try {
     const url = new URL(req.url);
     let token = url.searchParams.get("token");

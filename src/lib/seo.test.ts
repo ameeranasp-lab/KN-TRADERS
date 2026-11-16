@@ -14,7 +14,7 @@ describe('public HTML SEO', () => {
     const html = contentFor(path);
     expect(html).toContain('What to send for a factory scrap quotation');
     expect(html).toContain('Weighing and deductions');
-    expect(html).toContain('href="/contact"');
+    expect(html).toContain('href="/enquiry?service=BULK"');
     expect(html).toContain('href="https://wa.me/919497871067"');
     expect(headFor(path)).toContain(`href="https://kntraders.com${path}"`);
     for (const guide of materialGuides) {

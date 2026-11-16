@@ -1,6 +1,6 @@
 import { PinEnquiry } from "@/components/scrap/ScrapExperience";
 import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
-import { normalizeCategory, seriesKey, weekTrend, canEstimate } from "@/lib/scrapUx";
+import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
 import { QuantityInput, MaterialLabel, LanguageToggle, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import RateHistoryChart from "@/components/RateHistoryChart";
 import RatesGuideContent, { RatesIntroContent } from "@/components/RatesGuideContent";
 import { publicPages } from "@/lib/seo";
 import "@/components/scrap/premium-scrap.css";
+import { canEstimateRate } from '@/lib/rateFreshness';
+import RateFreshnessDetails, { RateFreshnessPolicy } from '@/components/scrap/RateFreshnessDetails';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -46,7 +48,7 @@ export default function RatesPage() {
   const navigate = useNavigate();
   const { openQuote, t, language, rates, ratesLoading: isLoading, ratesUpdatedAt: lastUpdated, ratesError, refreshRates } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
-  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
+  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit,h.grade,h.rateId) === seriesKey(rate.material, rate.unit,rate.grade,rate.id)), rate);
 
 
   const showChart = useFeature("rateHistoryChart");
@@ -121,7 +123,8 @@ export default function RatesPage() {
           >
             <h2 className="text-3xl font-bold text-foreground mb-4">Compare Material Buying Rates</h2>
             <RatesIntroContent />
-            <p className="text-sm text-muted-foreground mt-2">{isLoading ? "Loading rates…" : lastUpdated ? <>Latest price-list update: <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</time></> : "Contact the team to confirm current rates."}</p>
+            <p className="text-sm text-muted-foreground mt-2">{isLoading ? "Loading rates…" : "Each material has its own recorded update date. Check its grade and freshness before estimating."}</p>
+            <RateFreshnessPolicy language={language} />
             <div className="flex items-center justify-center gap-3 mt-3">
               <Badge className="bg-success text-success-foreground">
                 <ShieldCheck className="w-3 h-3 mr-1" />
@@ -154,7 +157,7 @@ export default function RatesPage() {
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between">
                         <div>
-                          <CardTitle className="text-lg text-foreground"><MaterialLabel material={rate.material} /></CardTitle>
+                          <CardTitle className="text-lg text-foreground"><MaterialLabel material={rate.material} grade={rate.grade} /></CardTitle>
                           <Badge variant="secondary" className="mt-1 text-xs bg-accent text-accent-foreground">
                             {normalizeCategory(rate.category)}
                           </Badge>
@@ -173,7 +176,7 @@ export default function RatesPage() {
                               animate={{ scale: 1 }}
                               transition={{ duration: 0.3 }}
                             >
-                              {canEstimate(rate.rate) ? rate.rate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Request Current Quote'}
+                              {canEstimateRate(rate) ? rate.rate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.requestCurrentQuote}
                             </motion.span>
                             <span className="text-sm text-accent-foreground ml-1">per {rate.unit}</span>
                           </div>
@@ -186,7 +189,7 @@ export default function RatesPage() {
                           </span>
                         </div>
                       </div>
-                      {rate.lastUpdated && <p className="text-xs text-muted-foreground mt-3">Updated <time dateTime={rate.lastUpdated}>{new Date(rate.lastUpdated).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</time></p>}
+                      <RateFreshnessDetails rate={rate} language={language} />
                       <QuantityInput rate={rate} />
                       <Button variant="outline" className="mt-3 min-h-11 w-full h-auto py-2 whitespace-normal" onClick={() => openQuote(rate)} lang={language}>{t.sell}</Button>
                     </CardContent>
@@ -216,7 +219,7 @@ export default function RatesPage() {
           {showChart && (
             <div className="max-w-6xl mx-auto mt-8">
               <RateHistoryChart 
-                availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
+                availableMaterials={rates.map(r => ({ id:r.id,grade:r.grade,material: r.material, unit: r.unit }))}
               />
             </div>
           )}

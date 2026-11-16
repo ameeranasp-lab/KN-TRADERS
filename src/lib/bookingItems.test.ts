@@ -5,16 +5,16 @@ import { bookingFormSchema } from './validationSchemas';
 import { validRequestedDate, indiaDateKey, localDateKey } from './businessDetails';
 const item={category:'Metal',material:'Copper',quantity:'50',estimatedValue:999999};
 beforeEach(()=>setLiveRates([
- {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',trend:'stable',description:''},
- {id:'l',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',trend:'stable',description:''},
- {id:'q',category:'Industrial',material:'Machinery',rate:0,unit:'tonne',trend:'stable',description:''},
+ {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',trend:'stable',lastUpdated:new Date().toISOString(),description:''},
+ {id:'l',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',trend:'stable',lastUpdated:new Date().toISOString(),description:''},
+ {id:'q',category:'Industrial',material:'Machinery',rate:0,unit:'tonne',trend:'stable',lastUpdated:new Date().toISOString(),description:''},
 ]));
 afterEach(()=>setLiveRates([]));
 describe('booking data integrity',()=>{
  it('preserves material, quantity and price unit and recalculates from the shared rate snapshot',()=>{
   expect(serializeBookingItems([item,{category:'Electronics',material:'Laptop',quantity:'2'}])).toEqual([
-   {category:'Metal',material:'Copper',unit:'kg',quantity:50,weight:50,rate:200,estimatedValue:10000,quote_required:false},
-   {category:'Electronics',material:'Laptop',unit:'piece',quantity:2,weight:2,rate:1000,estimatedValue:2000,quote_required:false},
+   {rate_id:'c',grade:'',category:'Metal',material:'Copper',unit:'kg',quantity:50,weight:50,rate:200,estimatedValue:10000,quote_required:false},
+   {rate_id:'l',grade:'',category:'Electronics',material:'Laptop',unit:'piece',quantity:2,weight:2,rate:1000,estimatedValue:2000,quote_required:false},
   ]);
  });
  it.each(['-1','0','NaN','Infinity','1e3','1000001','1.0001'])('rejects invalid kg quantity %s',quantity=>{

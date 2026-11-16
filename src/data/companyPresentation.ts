@@ -2,8 +2,9 @@
 export const companyPresentation = {
   eyebrow: 'PATTAMBI, KERALA · INDIA',
   brand: 'KN TRADERS',
-  headline: ['Value.', 'In motion.'],
-  description: 'Scrap trading, logistics and real estate. Distinct services, brought together by KN TRADERS in Pattambi, Kerala.',
+  headline: ['Metal scrap buying,', 'goods transport and', 'property enquiries.'],
+  tagline: 'Value. In motion.',
+  description: 'Based in Pattambi, Kerala. Share your requirement with our team; availability, prices and arrangements are confirmed after review.',
   location: 'BASED IN PATTAMBI, PALAKKAD, KERALA',
   nextStepTitle: 'Find your next step.',
   nextStepDescription: 'Choose what you need. Bring the right details to the conversation.',
@@ -13,19 +14,19 @@ export const companyDivisions = [
   {
     name: 'Scrap Trading', number: '01', heading: 'Value in every material.',
     detail: 'Metal and industrial scrap is our core. Explore buying rates, understand your materials and prepare a lot for assessment.',
-    action: 'Explore scrap rates', path: '/rates', secondary: 'Explore Scrap Trading',
+    action: 'Explore scrap rates', path: '/rates', enquiryHref: '/enquiry?service=SCRAP_QUOTE', secondary: 'Explore Scrap Trading',
     secondaryPath: '/scrap-trading', caption: 'METAL · MACHINERY · INDUSTRIAL LOTS',
   },
   {
     name: 'Logistics', number: '02', heading: 'A considered way forward.',
     detail: 'All-India transport coordination, shaped around your cargo, route and handling requirements. Discuss arrangements before dispatch.',
-    action: 'Build your transport brief', path: '/logistics#contact', secondary: 'Explore Logistics',
+    action: 'Request a transport quote', path: '/enquiry?service=LOGISTICS', enquiryHref: '/enquiry?service=LOGISTICS', secondary: 'Explore Logistics',
     secondaryPath: '/logistics', caption: 'ALL INDIA · ROUTE · CARGO · HANDLING',
   },
   {
     name: 'Real Estate', number: '03', heading: 'Space for what comes next.',
     detail: 'Buying, selling, renting or letting. Bring your location, purpose and priorities together for a clearer property conversation.',
-    action: 'Build your property brief', path: '/real-estate#contact', secondary: 'Explore Real Estate',
+    action: 'Send a property enquiry', path: '/enquiry?service=PROPERTY', enquiryHref: '/enquiry?service=PROPERTY', secondary: 'Explore Real Estate',
     secondaryPath: '/real-estate', caption: 'PURPOSE · LOCATION · POSSIBILITIES',
   },
 ] as const;

@@ -1,25 +1,17 @@
 {
-  "name": "KN TRADERS Admin",
-  "short_name": "KN Admin",
-  "description": "Manage KN TRADERS pickup requests and customer updates.",
+  "name": "KN TRADERS Workspace",
+  "short_name": "KN Workspace",
+  "description": "Review enquiries, manage your business workspace and receive approved alerts.",
   "id": "/admin",
-  "start_url": "/admin",
+  "start_url": "/admin?source=pwa",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#2f8ce5",
+  "theme_color": "#1c4477",
+  "lang": "en-IN",
+  "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "/admin-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/admin-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "/admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

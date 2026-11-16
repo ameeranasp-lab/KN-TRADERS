@@ -1,34 +1,16 @@
-import { lazy, Suspense, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { businessDetails } from '@/lib/businessDetails';
 import './home-contact.css';
 
-const CorporateEnquiry = lazy(() => import('./CorporateEnquiry'));
-const InternationalEnquiry = lazy(() => import('./InternationalEnquiry'));
-
-type EnquiryKind = 'general' | 'international';
-
 const enquiries = [
-  {
-    kind: 'general' as const,
-    label: 'General enquiry',
-    detail: 'Tell us what you have in mind.',
-    description: 'Prepare a business enquiry for KN TRADERS. Review your message before sharing it with our team.',
-  },
-  {
-    kind: 'international' as const,
-    label: 'International enquiry',
-    detail: 'Discuss countries, scope and feasibility.',
-    description: 'Share an international business requirement. Our team will review the service scope and feasibility separately.',
-  },
+  { service: 'CONTACT', label: 'General enquiry', detail: 'Send a requirement directly through this website.' },
+  { service: 'INTERNATIONAL', label: 'International enquiry', detail: 'Discuss countries, scope and feasibility.' },
 ];
 
-/** Keep the homepage concise; load the existing full enquiry journey on request. */
+/** Direct website intake is available without opening a separate messaging app. */
 export default function HomeContact() {
-  const [active, setActive] = useState<EnquiryKind | null>(null);
-
   return <section id="contact" className="home-contact" aria-labelledby="home-contact-title">
     <div className="container mx-auto px-5 md:px-8 home-contact-layout">
       <div className="home-contact-copy">
@@ -41,26 +23,12 @@ export default function HomeContact() {
         </div>
       </div>
       <div className="home-contact-actions">
-        {enquiries.map(enquiry => <Dialog key={enquiry.kind} open={active === enquiry.kind} onOpenChange={open => setActive(open ? enquiry.kind : null)}>
-          <DialogTrigger asChild>
-            <Button type="button" variant="outline" className="home-contact-action" aria-label={enquiry.label} aria-describedby={`home-${enquiry.kind}-detail`}>
-              <span><span className="home-contact-action-title">{enquiry.label}</span><span className="home-contact-action-detail" id={`home-${enquiry.kind}-detail`}>{enquiry.detail}</span></span>
-              <ArrowUpRight size={21} aria-hidden />
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="home-contact-dialog kn-public-dialog business-preview">
-            <div className="home-contact-dialog-scroll">
-              <header className="home-contact-dialog-header">
-                <DialogTitle>{enquiry.label}</DialogTitle>
-                <DialogDescription>{enquiry.description}</DialogDescription>
-              </header>
-              {active === enquiry.kind && <Suspense fallback={<p className="home-contact-loading" role="status">Loading the enquiry form…</p>}>
-                {enquiry.kind === 'general' ? <CorporateEnquiry sectionId="home-general-enquiry" /> : <InternationalEnquiry sectionId="home-international-enquiry" />}
-              </Suspense>}
-            </div>
-          </DialogContent>
-        </Dialog>)}
-        <p className="home-contact-note">Choose a detailed enquiry, or contact the team directly. Availability and terms are confirmed separately.</p>
+        {enquiries.map(enquiry => <Button key={enquiry.service} asChild variant="outline" className="home-contact-action">
+          <Link to={`/enquiry?service=${enquiry.service}`} aria-label={enquiry.label} aria-describedby={`home-${enquiry.service}-detail`}>
+            <span><span className="home-contact-action-title">{enquiry.label}</span><span className="home-contact-action-detail" id={`home-${enquiry.service}-detail`}>{enquiry.detail}</span></span><ArrowUpRight size={21} aria-hidden />
+          </Link>
+        </Button>)}
+        <p className="home-contact-note">No customer account is required. Availability and terms are confirmed separately. <Link to="/privacy" className="underline underline-offset-4">Privacy information</Link></p>
       </div>
     </div>
   </section>;

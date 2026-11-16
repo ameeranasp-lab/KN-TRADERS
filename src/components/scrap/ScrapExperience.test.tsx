@@ -2,10 +2,11 @@ import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import {render,screen,fireEvent,within,cleanup} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 vi.mock('@/hooks/useScrapRates',()=>({useScrapRates:()=>({rates:[
- {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',description:'Wire',trend:'stable'},
- {id:'p',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',description:'Computer',trend:'stable'},
- {id:'q',category:'Industrial',material:'Machinery',rate:0,unit:'tonne',description:'Assessment required',trend:'stable'}
+ {id:'c',category:'Metal',material:'Copper',rate:200,unit:'kg',description:'Wire',trend:'stable',lastUpdated:new Date().toISOString()},
+ {id:'p',category:'Electronics',material:'Laptop',rate:1000,unit:'piece',description:'Computer',trend:'stable',lastUpdated:new Date().toISOString()},
+ {id:'q',category:'Industrial',material:'Machinery',rate:0,unit:'tonne',description:'Assessment required',trend:'stable',lastUpdated:new Date().toISOString()}
 ]})}));
+vi.mock('@/lib/postalPin',()=>({validPinFormat:(pin:string)=>/^[1-9]\d{5}$/.test(pin),lookupPostalPin:vi.fn(async(pin:string)=>({status:'unavailable',pin}))}));
 import {ScrapExperienceProvider,useScrapExperience,QuantityInput,PinEnquiry} from './ScrapExperience';
 function Harness(){
  const {rates,openQuote}=useScrapExperience();
@@ -54,7 +55,7 @@ describe('quote cart journey',()=>{
   expect(url.searchParams.get('text')).toContain('Machinery: 1.25 tonne · Quote required');
   expect(url.searchParams.get('text')).not.toContain('₹0');
  });
- it('validates PIN without promising serviceability',()=>{
+ it('validates PIN without promising serviceability',async()=>{
    setup();
    const input=screen.getByLabelText('Indian PIN code');
    fireEvent.change(input,{target:{value:'012345'}});
@@ -62,7 +63,8 @@ describe('quote cart journey',()=>{
    expect(screen.getByRole('alert')).toHaveTextContent('six-digit');
    fireEvent.change(input,{target:{value:'110001'}});
    fireEvent.click(screen.getByRole('button',{name:'Check enquiry options'}));
-   expect(screen.getByText(/Nationwide enquiries accepted/)).toHaveTextContent('team confirms pickup availability');
+   expect(await screen.findByText(/could not verify this PIN/)).toBeInTheDocument();
+   expect(screen.getByRole('link',{name:'Request location review'})).toHaveAttribute('href','/booking?pin=110001&locationReview=manual');
  });
 });
 

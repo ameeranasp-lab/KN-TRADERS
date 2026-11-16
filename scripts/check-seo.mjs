@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 
 const base = 'https://kntraders.com';
 const preview = process.argv.includes('--preview');
+const utilityPaths = ['/enquiry', '/track-request'];
 const required = ['/', '/scrap-trading', '/logistics', '/real-estate', '/bulk-industrial-scrap', '/rates', '/booking', '/about', '/contact', '/blog',
  '/blog/iron-steel-scrap-price-per-kg-india', '/blog/brass-scrap-price-per-kg-india'];
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
@@ -49,7 +50,7 @@ for (const path of [...baseline, '/services']) {
  for(const script of doc.querySelectorAll('script[src]')) await access('dist'+script.getAttribute('src'));
  for(const link of doc.querySelectorAll('a[href^="/"]')) {
   const target=new URL(link.getAttribute('href'),base);
-  assert.ok(baseline.includes(target.pathname)||target.pathname==='/services',path+': broken internal destination '+target.pathname);
+  assert.ok(baseline.includes(target.pathname)||target.pathname==='/services'||utilityPaths.includes(target.pathname),path+': broken internal destination '+target.pathname);
  }
  if(path!=='/services') { titles.add(doc.title); descriptions.add(description); }
  if(path==='/logistics') assert.match(doc.querySelector('#root').textContent,/Cargo description, weight and dimensions/);
@@ -57,7 +58,7 @@ for (const path of [...baseline, '/services']) {
 }
 assert.equal(titles.size,baseline.length,'Duplicate public titles');
 assert.equal(descriptions.size,baseline.length,'Duplicate public descriptions');
-for(const path of ['/auth','/admin','/order-history','/booking/confirmation','/.lovable/oauth/consent']) {
+for(const path of ['/auth','/admin','/order-history','/booking/confirmation','/.lovable/oauth/consent', ...utilityPaths]) {
  assert.ok(!urls.includes(base+path));
  const doc=new JSDOM(await readFile('dist'+path+'/index.html','utf8')).window.document;
  assert.equal(doc.querySelector('meta[name="robots"]').content,'noindex, follow',path);

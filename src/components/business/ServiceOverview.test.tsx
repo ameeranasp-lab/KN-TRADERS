@@ -13,8 +13,10 @@ describe('service-specific customer and search content', () => {
    render(<MemoryRouter><ServiceOverview path={path} /></MemoryRouter>);
    const guide = serviceGuides[path];
    expect(screen.getByRole('heading',{name:guide.heading})).toBeInTheDocument();
-   expect(screen.getByRole('link',{name:serviceProfiles[path].action})).toHaveAttribute('href',path+'#contact');
+   expect(screen.getByRole('link',{name:serviceProfiles[path].action})).toHaveAttribute('href',serviceProfiles[path].actionHref);
    const html = contentFor(path);
+   expect(html).toContain(`href="${serviceProfiles[path].actionHref}"`);
+   expect(html).not.toContain(`href="${path}#contact"`);
    for(const step of guide.steps) expect(html).toContain(step.title);
    expect(html).toContain(guide.limitation.replace(/&/g,'&amp;'));
    expect(publicPaths).toContain(path);

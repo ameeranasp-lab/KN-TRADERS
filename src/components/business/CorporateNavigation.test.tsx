@@ -13,10 +13,21 @@ afterEach(cleanup);
 it('opens with a named toggle, closes on Escape and returns focus',()=>{
  render(<MemoryRouter><CorporateNavigation/></MemoryRouter>);
  fireEvent.click(screen.getByRole('button',{name:'Open company menu'}));
+ expect(screen.getByRole('link',{name:'Scrap trading'})).toHaveFocus();
  const close=screen.getByRole('button',{name:'Close company menu'});
  expect(close).toHaveAttribute('aria-expanded','true');
  close.focus();fireEvent.keyDown(close,{key:'Escape'});
  expect(screen.getByRole('button',{name:'Open company menu'})).toHaveFocus();
+ expect(screen.getByRole('button',{name:'Open company menu'})).toHaveAttribute('aria-expanded','false');
+});
+it('provides direct service and tracking routes and dismisses the mobile disclosure on an outside click',()=>{
+ render(<MemoryRouter><CorporateNavigation/></MemoryRouter>);
+ expect(screen.getByRole('link',{name:'Scrap trading'})).toHaveAttribute('href','/scrap-trading');
+ expect(screen.getByRole('link',{name:'Logistics'})).toHaveAttribute('href','/logistics');
+ expect(screen.getByRole('link',{name:'Property'})).toHaveAttribute('href','/real-estate');
+ expect(screen.getByRole('link',{name:'Track a request'})).toHaveAttribute('href','/track-request');
+ fireEvent.click(screen.getByRole('button',{name:'Open company menu'}));
+ fireEvent.pointerDown(document.body);
  expect(screen.getByRole('button',{name:'Open company menu'})).toHaveAttribute('aria-expanded','false');
 });
 it('searches public guides and divisions without exposing customer/admin records',async()=>{

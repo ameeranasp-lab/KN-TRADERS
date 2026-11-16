@@ -7,10 +7,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useScrapRates, type ScrapRate } from '@/hooks/useScrapRates';
 import { scrapCopy, materialTranslation, type ScrapLanguage } from '@/lib/scrapLanguages';
-import { canEstimate, lineEstimate, isPiece, parseQuantity, photoError, selectionTotal, validPin, whatsappUrl } from '@/lib/scrapUx';
+import { lineEstimate, isPiece, parseQuantity, photoError, selectionTotal, whatsappUrl } from '@/lib/scrapUx';
 import { useFeature } from '@/hooks/useSiteSettings';
 import { cartLines } from '@/lib/scrapCatalog';
 import { loadEstimateCart, saveEstimateCart } from '@/lib/estimatePersistence';
+import { rateLabel } from '@/lib/rateIdentity';
+import { canEstimateRate } from '@/lib/rateFreshness';
+import PostalPinEnquiry from './PostalPinEnquiry';
 import { ClipboardList, Scale, Handshake, RotateCcw, MessageCircle, X } from 'lucide-react';
 
 type Experience = {
@@ -55,10 +58,10 @@ export function LanguageToggle() {
     {(['en', 'hi', 'ml'] as const).map((value, i) => <Button key={value} lang={value} variant={language === value ? 'secondary' : 'ghost'} className="min-h-11 px-3" aria-pressed={language === value} onClick={() => setLanguage(value)}>{['English', 'हिंदी', 'മലയാളം'][i]}</Button>)}
   </div>;
 }
-export function MaterialLabel({ material }: { material: string }) {
+export function MaterialLabel({ material,grade }: { material: string;grade?:string }) {
   const { language } = useScrapExperience();
   const translated = materialTranslation(material, language);
-  return <><span lang="en">{material}</span>{translated && <span lang={language} className="block text-xs font-normal leading-relaxed mt-1">{translated}</span>}</>;
+  return <><span lang="en">{material}{grade?' · '+grade:''}</span>{translated && <span lang={language} className="block text-xs font-normal leading-relaxed mt-1">{translated}</span>}</>;
 }
 export function QuantityInput({ rate }: { rate: ScrapRate }) {
   const { quantities, setQuantity, language, t } = useScrapExperience();
@@ -66,10 +69,10 @@ export function QuantityInput({ rate }: { rate: ScrapRate }) {
   const invalid = parseQuantity(raw, rate.unit) === null;
   return <div lang={language} className="space-y-1 mt-3">
     <label htmlFor={id} className="text-xs text-muted-foreground">{t.quantity} (<span lang="en">{rate.unit}</span>)</label>
-    <Input id={id} aria-label={`${t.quantity} ${rate.material} (${rate.unit})`} className="h-11 min-w-0" inputMode={isPiece(rate.unit) ? 'numeric' : 'decimal'} value={raw} onChange={e => setQuantity(rate.id, e.target.value)} data-material-id={rate.id} placeholder="0" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} />
-    <p className="text-xs text-muted-foreground">{t.lineEstimate}: <output data-line-estimate={rate.id}>{!invalid && canEstimate(rate.rate) && Number(raw) > 0 ? lineEstimate(rate.rate, Number(raw)).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : '—'}</output></p>
+    <Input id={id} aria-label={`${t.quantity} ${rate.material}${rate.grade?' · '+rate.grade:''} (${rate.unit})`} className="h-11 min-w-0" inputMode={isPiece(rate.unit) ? 'numeric' : 'decimal'} value={raw} onChange={e => setQuantity(rate.id, e.target.value)} data-material-id={rate.id} placeholder="0" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} />
+    <p className="text-xs text-muted-foreground">{t.lineEstimate}: <output data-line-estimate={rate.id}>{!invalid && canEstimateRate(rate) && Number(raw) > 0 ? lineEstimate(rate.rate, Number(raw)).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : '—'}</output></p>
     {invalid && <p id={`${id}-error`} role="alert" className="text-xs text-destructive leading-relaxed">{t.quantityError}</p>}
-    {!canEstimate(rate.rate) && <p className="text-xs text-muted-foreground">{t.unavailable}</p>}
+    {!canEstimateRate(rate) && <p className="text-xs text-muted-foreground">{t.unavailable}</p>}
   </div>;
 }
 export function EstimateSummary({ rates, hidden = false }: { rates: ScrapRate[]; hidden?: boolean }) {
@@ -92,13 +95,13 @@ export function EstimateSummary({ rates, hidden = false }: { rates: ScrapRate[];
   if (!visible) return null;
   return <div ref={ref} lang={language} role="region" aria-label={t.cart} className="kn-quote-dock border border-border rounded-lg bg-background/95 backdrop-blur-sm p-3 md:p-4 shadow-lg">
     <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0"><p className="text-xs text-muted-foreground">{t.cart} · {selected.length}</p><p className="text-[10px] text-muted-foreground">{t.estimate}</p><output data-cart-total aria-live="polite" aria-atomic="true" className="text-xl md:text-2xl font-bold text-foreground">{invalid ? '—' : selected.some(r => canEstimate(r.rate)) ? selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : t.quoteRequired}</output></div>
+      <div className="min-w-0"><p className="text-xs text-muted-foreground">{t.cart} · {selected.length}</p><p className="text-[10px] text-muted-foreground">{t.estimate}</p><output data-cart-total aria-live="polite" aria-atomic="true" className="text-xl md:text-2xl font-bold text-foreground">{invalid ? '—' : selected.some(r => canEstimateRate(r)) ? selectionTotal(rates, quantities).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) : t.quoteRequired}</output></div>
       <div className="flex shrink-0 gap-2">
         <Button variant="outline" size="icon" className="h-11 w-11" onClick={reset} aria-label={t.reset}><RotateCcw className="h-4 w-4" /></Button>
         <Button className="min-h-11 h-auto py-2 whitespace-normal max-w-36" disabled={invalid || !selected.length} onClick={() => openQuote()}>{t.review}</Button>
       </div>
     </div>
-    <p className="mt-2 text-[10px] md:text-xs text-muted-foreground">{selected.some(r => !canEstimate(r.rate)) ? t.pricedOnly : t.disclaimer}</p>
+    <p className="mt-2 text-[10px] md:text-xs text-muted-foreground">{selected.some(r => !canEstimateRate(r)) ? t.pricedOnly : t.disclaimer}</p>
   </div>;
 }
 export function ProcessStrip() {
@@ -111,18 +114,8 @@ export function ProcessStrip() {
   </div></section>;
 }
 export function PinEnquiry() {
-  const { t, language } = useScrapExperience();
-  const [pin, setPin] = useState(''), [checked, setChecked] = useState(false), [error, setError] = useState(false);
-  const id = useId();
-  return <section id="pickup-enquiry" lang={language} className="py-8 md:py-12 scroll-mt-4"><div className="container mx-auto px-4 max-w-3xl space-y-4"><h2 className="text-xl md:text-2xl font-bold">{t.pinTitle}</h2>
-    <p className="text-sm text-muted-foreground">{t.heroCoverage}</p>
-    <p className="text-xs text-muted-foreground">{t.pinScope}</p>
-    <form onSubmit={e => { e.preventDefault(); setError(!validPin(pin)); setChecked(validPin(pin)); }} className="flex flex-col sm:flex-row gap-3 items-end" noValidate>
-      <div className="w-full"><label htmlFor={id} className="text-sm">{t.pin}</label><Input id={id} inputMode="numeric" autoComplete="postal-code" maxLength={6} className="h-11 mt-2" value={pin} onChange={e => { setPin(e.target.value); setChecked(false); setError(false); }} aria-invalid={error} aria-describedby={error ? `${id}-error` : undefined} /></div><Button type="submit" className="min-h-11 w-full sm:w-auto whitespace-normal">{t.pinCheck}</Button>
-    </form>
-    {error && <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{t.pinError}</p>}
-    {checked && <div role="status" className="space-y-3"><p className="text-sm leading-relaxed">{t.pinResult}</p><Button asChild variant="outline" className="min-h-11 whitespace-normal"><a href={whatsappUrl(`${t.pinResult}\nPIN: ${pin}\n${t.pinEnquiry}`)} target="_blank" rel="noopener noreferrer"><MessageCircle />{t.pinEnquiry}</a></Button></div>}
-  </div></section>;
+  const { language } = useScrapExperience();
+  return <PostalPinEnquiry language={language} />;
 }
 export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onClose: () => void }) {
   const { t, language, quantities, rates, setQuantity } = useScrapExperience();
@@ -145,11 +138,11 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
   const lines = cartLines(rates, quantities);
   const invalid = selected.some(r => parseQuantity(quantities[r.id] ?? '', r.unit) === null || (parseQuantity(quantities[r.id] ?? '', r.unit) ?? 0) <= 0);
   const money = (value: number) => value.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
-  const estimateText = !invalid && lines.some(r => canEstimate(r.rate)) ? money(selectionTotal(rates, quantities)) : t.quoteRequired;
+  const estimateText = !invalid && lines.some(r => canEstimateRate(r)) ? money(selectionTotal(rates, quantities)) : t.quoteRequired;
   const message = [t.quote + ' — KN TRADERS',
-    ...lines.map(r => r.material + ': ' + r.quantity + ' ' + r.unit + (canEstimate(r.rate) ? ' × ' + money(r.rate) + '/' + r.unit + ' = ' + money(r.estimatedValue) : ' · ' + t.quoteRequired)),
+    ...lines.map(r => r.material + (r.grade?' ['+r.grade+']':'') + ': ' + r.quantity + ' ' + r.unit + (canEstimateRate(r) ? ' × ' + money(r.rate) + '/' + r.unit + ' = ' + money(r.estimatedValue) : ' · ' + t.quoteRequired)),
     t.location + ': ' + location.trim(), t.details + ': ' + details.trim(),
-    t.estimate + ': ' + estimateText, ...(lines.some(r => !canEstimate(r.rate)) ? [t.pricedOnly] : []), t.disclaimer, t.noCheckoutCharge,
+    t.estimate + ': ' + estimateText, ...(lines.some(r => !canEstimateRate(r)) ? [t.pricedOnly] : []), t.disclaimer, t.noCheckoutCharge,
     ...(file ? [t.photoHelp] : []),
     'Preferred language: ' + (language === 'ml' ? 'Malayalam' : language === 'hi' ? 'Hindi' : 'English'),
     t.notBooking].join('\n');
@@ -165,7 +158,7 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
     if (!Object.keys(next).length) setReview(true);
   };
   const remove = (rate: ScrapRate) => { setQuantity(rate.id, '0'); if (chosen === rate.id) setChosen(''); };
-  const bookingState = { quoteItems: lines.map(r => ({ material: r.material, category: r.category, quantity: r.quantity, unit: r.unit })), quoteLocation: location.trim(), quoteNotes: details.trim() };
+  const bookingState = { quoteItems: lines.map(r => ({ rateId:r.id,grade:r.grade || '',material: r.material, category: r.category, quantity: r.quantity, unit: r.unit })), quoteLocation: location.trim(), quoteNotes: details.trim() };
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent lang={language} className="w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto p-5 sm:p-6">
     <DialogHeader><DialogTitle>{review ? t.reviewDetails : t.cart}</DialogTitle><DialogDescription>{t.disclaimer}</DialogDescription></DialogHeader>
     <ol className="flex gap-4 text-xs text-muted-foreground" aria-label={t.quote}><li aria-current={!review ? 'step' : undefined}>1. {t.editCart}</li><li aria-current={review ? 'step' : undefined}>2. {t.review}</li></ol>
@@ -180,9 +173,9 @@ export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onCl
       {!invalid && lines.length > 0 && <Button asChild variant="outline" className="w-full min-h-11 h-auto py-3 whitespace-normal"><Link to="/booking" state={bookingState} onClick={onClose}>{t.fullBooking}</Link></Button>}
       <Button type="button" variant="ghost" className="w-full min-h-11 h-auto whitespace-normal" onClick={() => setReview(false)}>{t.back}</Button>
     </div> : <form onSubmit={submit} noValidate className="space-y-4">
-      <div className="space-y-2"><label className="text-sm" htmlFor={id + '-material'}>{t.material}</label><Select value={chosen} onValueChange={setChosen}><SelectTrigger id={id + '-material'} className="h-11"><SelectValue placeholder={t.material} /></SelectTrigger><SelectContent>{rates.map(r => <SelectItem key={r.id} value={r.id}>{r.material} · {r.unit}</SelectItem>)}</SelectContent></Select>
+      <div className="space-y-2"><label className="text-sm" htmlFor={id + '-material'}>{t.material}</label><Select value={chosen} onValueChange={setChosen}><SelectTrigger id={id + '-material'} className="h-11"><SelectValue placeholder={t.material} /></SelectTrigger><SelectContent>{rates.map(r => <SelectItem key={r.id} value={r.id}>{rateLabel(r)}</SelectItem>)}</SelectContent></Select>
       {!selected.length && <p className="text-xs text-muted-foreground">{t.cartEmpty}</p>}
-      {selected.map(r => <div key={r.id} className="border-b border-border pb-3"><div className="flex justify-between items-start gap-2"><div><MaterialLabel material={r.material} /></div><Button type="button" variant="ghost" size="icon" className="shrink-0 h-11 w-11" aria-label={t.remove + ' ' + r.material} onClick={() => remove(r)}><X className="h-4 w-4" /></Button></div><QuantityInput rate={r} /></div>)}</div>
+      {selected.map(r => <div key={r.id} className="border-b border-border pb-3"><div className="flex justify-between items-start gap-2"><div><MaterialLabel material={r.material} grade={r.grade} /></div><Button type="button" variant="ghost" size="icon" className="shrink-0 h-11 w-11" aria-label={t.remove + ' ' + r.material} onClick={() => remove(r)}><X className="h-4 w-4" /></Button></div><QuantityInput rate={r} /></div>)}</div>
       {errors.quantity && <p role="alert" className="text-sm text-destructive">{errors.quantity}</p>}
       <div><label htmlFor={id + '-location'} className="text-sm">{t.location}</label><Input id={id + '-location'} className="h-11 mt-1" value={location} onChange={e => setLocation(e.target.value)} maxLength={300} aria-invalid={!!errors.location} aria-describedby={errors.location ? id + '-location-error' : undefined} />{errors.location && <p id={id + '-location-error'} role="alert" className="text-sm text-destructive">{errors.location}</p>}</div>
       <div><label htmlFor={id + '-details'} className="text-sm">{t.details}</label><Textarea id={id + '-details'} value={details} onChange={e => setDetails(e.target.value)} maxLength={2000} aria-invalid={!!errors.details} /></div>
@@ -206,9 +199,9 @@ export function QuoteLineReview() {
   const { t, rates, quantities } = useScrapExperience();
   const lines = cartLines(rates, quantities);
   return <div className="space-y-3">
-    <ul className="divide-y divide-border">{lines.map(r => <li key={r.id} className="py-3 text-sm flex justify-between gap-3"><div className="min-w-0"><MaterialLabel material={r.material} /><p className="text-xs text-muted-foreground">{r.quantity} {r.unit}{canEstimate(r.rate) ? ` × ₹${r.rate}/${r.unit}` : ` · ${t.quoteRequired}`}</p></div><span className="shrink-0 font-semibold">{canEstimate(r.rate) ? r.estimatedValue.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.quoteRequired}</span></li>)}</ul>
-    {lines.some(r => !canEstimate(r.rate)) && <p className="text-xs text-muted-foreground">{t.pricedOnly}</p>}
-    <p className="flex justify-between gap-2 text-sm font-semibold"><span>{t.estimate}</span><output data-review-total>{lines.some(r => canEstimate(r.rate)) ? selectionTotal(rates, quantities).toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.quoteRequired}</output></p>
+    <ul className="divide-y divide-border">{lines.map(r => <li key={r.id} className="py-3 text-sm flex justify-between gap-3"><div className="min-w-0"><MaterialLabel material={r.material} grade={r.grade} /><p className="text-xs text-muted-foreground">{r.quantity} {r.unit}{canEstimateRate(r) ? ` × ₹${r.rate}/${r.unit}` : ` · ${t.quoteRequired}`}</p></div><span className="shrink-0 font-semibold">{canEstimateRate(r) ? r.estimatedValue.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.quoteRequired}</span></li>)}</ul>
+    {lines.some(r => !canEstimateRate(r)) && <p className="text-xs text-muted-foreground">{t.pricedOnly}</p>}
+    <p className="flex justify-between gap-2 text-sm font-semibold"><span>{t.estimate}</span><output data-review-total>{lines.some(r => canEstimateRate(r)) ? selectionTotal(rates, quantities).toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.quoteRequired}</output></p>
   </div>;
 }
 

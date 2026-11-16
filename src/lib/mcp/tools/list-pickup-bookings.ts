@@ -18,9 +18,9 @@ export default defineTool({
   name: "list_pickup_bookings",
   title: "List scrap pickup bookings",
   description:
-    "List scrap pickup bookings visible to the signed-in user (admins see all bookings). Optionally filter by status.",
+    "List scrap pickup bookings visible to the signed-in user (workspace membership controls access). Optionally filter by status.",
   inputSchema: {
-    status: z.string().optional().describe("Optional status filter: pending, accepted or declined."),
+    status: z.string().optional().describe("Optional status filter: pending, confirmed, completed or cancelled."),
     limit: z.number().optional().describe("Maximum bookings to return (default 20)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },

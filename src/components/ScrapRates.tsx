@@ -1,5 +1,5 @@
 import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
-import { normalizeCategory, seriesKey, weekTrend, canEstimate } from "@/lib/scrapUx";
+import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
 import { useRateHistory } from "@/hooks/useRateHistory";
 import { QuantityInput, MaterialLabel, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,8 @@ import { ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
+import { canEstimateRate } from '@/lib/rateFreshness';
+import RateFreshnessDetails, { RateFreshnessPolicy } from './scrap/RateFreshnessDetails';
 
 // Animation variants
 const fadeInUp = {
@@ -40,7 +42,7 @@ const scaleIn = {
 export default function ScrapRates() {
   const { openQuote, t, language, rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
-  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit) === seriesKey(rate.material, rate.unit)), rate);
+  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit,h.grade,h.rateId) === seriesKey(rate.material, rate.unit,rate.grade,rate.id)), rate);
   
   const showRates = useFeature("showRates");
   const showChart = useFeature("rateHistoryChart");
@@ -78,6 +80,7 @@ export default function ScrapRates() {
           </div>
           
         </motion.div>
+        <RateFreshnessPolicy language={language} />
         <RateControls catalog={catalog} />
         {ratesLoading && <p role="status" className="py-6 text-center text-muted-foreground">Loading current rates…</p>}
         {ratesError && <div role="alert" className="my-4 p-4 rounded-lg border border-border bg-accent/30"><p className="text-sm">{ratesError}</p><Button variant="outline" className="mt-3" onClick={() => void refreshRates()}>Retry rates</Button></div>}
@@ -108,7 +111,7 @@ export default function ScrapRates() {
                       </Badge>
                       {trendFor(item) && <WeeklyTrend trend={trendFor(item)} unit={item.unit} />}
                     </div>
-                    <CardTitle className="text-sm md:text-lg leading-tight"><MaterialLabel material={item.material} /></CardTitle>
+                    <CardTitle className="text-sm md:text-lg leading-tight"><MaterialLabel material={item.material} grade={item.grade} /></CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
                     <div className="flex items-end justify-between mb-1.5 md:mb-2">
@@ -120,7 +123,7 @@ export default function ScrapRates() {
                           animate={{ scale: 1, opacity: 1 }}
                           transition={{ duration: 0.3 }}
                         >
-                          {canEstimate(item.rate) ? item.rate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Request Current Quote'}
+                          {canEstimateRate(item) ? item.rate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.requestCurrentQuote}
                         </motion.div>
                         <div className="text-xs md:text-sm text-muted-foreground">per {item.unit}</div>
                       </div>
@@ -128,7 +131,7 @@ export default function ScrapRates() {
                     <p className="text-[10px] md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2">
                       {item.description}
                     </p>
-                    {item.lastUpdated && <p className="text-xs text-muted-foreground mb-2">Updated <time dateTime={item.lastUpdated}>{new Date(item.lastUpdated).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</time></p>}
+                    <RateFreshnessDetails rate={item} language={language} />
                     <QuantityInput rate={item} />
                     <motion.div whileTap={{ scale: 0.95 }}>
                       <Button 
@@ -163,7 +166,7 @@ export default function ScrapRates() {
         {showChart && (
           <div className="mt-8 md:mt-12">
             <RateHistoryChart 
-              availableMaterials={rates.map(r => ({ material: r.material, unit: r.unit }))} 
+              availableMaterials={rates.map(r => ({ id:r.id,grade:r.grade,material: r.material, unit: r.unit }))}
             />
           </div>
         )}

@@ -11,13 +11,15 @@ const BulkScrapPage = lazy(() => import("@/pages/BulkScrapPage"));
 const RatesPage = lazy(() => import("@/pages/RatesPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
-const AdminPickupConfirmation = lazy(() => import("@/pages/AdminPickupConfirmation"));
 const OrderHistory = lazy(() => import("@/pages/OrderHistory"));
 const ContactUs = lazy(() => import("@/pages/ContactUs"));
 const AboutUs = lazy(() => import("@/pages/AboutUs"));
 const BlogPage = lazy(() => import("@/pages/BlogPage"));
 const BlogArticlePage = lazy(() => import("@/pages/BlogArticlePage"));
 const OAuthConsent = lazy(() => import("@/pages/OAuthConsent"));
+const ServiceRequestPage = lazy(() => import("@/pages/ServiceRequestPage"));
+const RequestTrackingPage = lazy(() => import("@/pages/RequestTrackingPage"));
+const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const wrap = (node: React.ReactNode) => <PageTransition>{node}</PageTransition>;
@@ -36,8 +38,11 @@ const AnimatedRoutes = () => {
           <Route path="/bulk-industrial-scrap" element={wrap(<BulkScrapPage />)} />
           <Route path="/auth" element={wrap(<AuthPage />)} />
           <Route path="/admin" element={wrap(<AdminDashboard />)} />
-          <Route path="/admin/pickup/:id" element={wrap(<AdminPickupConfirmation />)} />
+          <Route path="/admin/pickup/:id" element={<Navigate to="/admin" replace />} />
           <Route path="/order-history" element={wrap(<OrderHistory />)} />
+          <Route path="/enquiry" element={wrap(<ServiceRequestPage />)} />
+          <Route path="/track-request" element={wrap(<RequestTrackingPage />)} />
+          <Route path="/privacy" element={wrap(<PrivacyPage />)} />
           <Route path="/contact" element={wrap(<ContactUs />)} />
           <Route path="/about" element={wrap(<AboutUs />)} />
           <Route path="/blog" element={wrap(<BlogPage />)} />
