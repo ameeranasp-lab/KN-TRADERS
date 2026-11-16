@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { categoriesFor, parseQuantity, selectionTotal, validPin, photoError, groupHistory, weekTrend, DAY } from './scrapUx';
+import { categoriesFor, parseQuantity, selectionTotal, validPin, photoError, groupHistory, weekTrend, historyMatchesRate, DAY } from './scrapUx';
 import type { ScrapRate } from '@/data/scrapRates';
 describe('scrap enquiries and estimates', () => {
+  it('uses legacy observations only for a unique ungraded item and never for a specified grade',()=>{
+    const series={material:'Copper',unit:'kg',grade:'',rateId:'',data:[]};
+    const unknown={id:'current',material:'Copper',unit:'kg',grade:''};
+    expect(historyMatchesRate(series,unknown,false,[unknown])).toBe(true);
+    const graded={...unknown,grade:'Bare bright'};
+    expect(historyMatchesRate(series,graded,false,[graded])).toBe(false);
+    expect(historyMatchesRate(series,unknown,false,[unknown,{...unknown,id:'duplicate'}])).toBe(false);
+    expect(historyMatchesRate(series,unknown,true,[unknown])).toBe(false);
+    expect(historyMatchesRate({...series,rateId:'current',grade:'Bare bright'},graded,true,[graded])).toBe(true);
+    expect(historyMatchesRate({...series,rateId:'other',grade:'Bare bright'},graded,true,[graded])).toBe(false);
+  });
   it('deduplicates aliases while preserving legitimate categories', () => {
     expect(categoriesFor(['plastic',' Plastic ','PLASTICS','metal','industrial scrap','Marine'].map(category => ({category})))).toEqual(['All','Metal','Industrial','Plastic','Marine']);
   });

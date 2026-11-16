@@ -48,6 +48,14 @@ export function photoError(file: Pick<File, 'type' | 'size'>): 'photoType' | 'ph
 export const whatsappUrl = (text: string) => `https://wa.me/919497871067?text=${encodeURIComponent(text)}`;
 export interface HistoryPoint { recorded_at: string; rate: number }
 export interface HistorySeries { material: string; unit: string; grade?:string;rateId?:string;data: HistoryPoint[] }
+type HistoryRateIdentity=Pick<ScrapRate,'material'|'unit'|'grade'> & {id?:string};
+/** Legacy observations have no grade/ID: only a unique, still-ungraded catalog item may use them. */
+export function historyMatchesRate(series:HistorySeries,current:HistoryRateIdentity,canonical:boolean,catalogue:HistoryRateIdentity[]) {
+  if(canonical)return !!series.rateId && !!current.id && seriesKey(series.material,series.unit,series.grade,series.rateId)===seriesKey(current.material,current.unit,current.grade,current.id);
+  if(series.rateId || series.grade?.trim() || current.grade?.trim())return false;
+  const same=(material:string,unit:string)=>material.trim()===current.material.trim() && unit.trim().toLowerCase()===current.unit.trim().toLowerCase();
+  return same(series.material,series.unit) && catalogue.filter(rate=>same(rate.material,rate.unit)).length===1;
+}
 export function groupHistory(records: { item_name: string; unit: string; grade?:string;rate_id?:string;rate: unknown; recorded_at: string }[], now = Date.now(), days = 30): HistorySeries[] {
   const grouped = new Map<string, HistorySeries>();
   const conflicts = new Map<string,Set<string>>();

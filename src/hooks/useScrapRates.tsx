@@ -4,10 +4,12 @@ import type { ScrapRate } from "@/data/scrapRates";
 import { setLiveRates } from "@/utils/pricingCalculator";
 import { normalizePublishedRates } from "@/lib/publicRates";
 import { publicRatesClient } from '@/lib/publicRatesClient';
+import { gradePublicationsEnabled, gradeRateColumns, legacyRateColumns } from '@/lib/rateSchema';
 export type { ScrapRate };
 
 /** Public active database records only; bundled examples are never a price fallback. */
 export function useScrapRates() {
+ const gradePublications=gradePublicationsEnabled(import.meta.env.VITE_GRADE_RATE_PUBLICATIONS_ENABLED);
  const id=useId(), subscription=useRef(0), request=useRef(0), mounted=useRef(false);
  const [rates,setRates]=useState<ScrapRate[]>([]);
  const [isLoading,setIsLoading]=useState(true);
@@ -19,9 +21,9 @@ export function useScrapRates() {
   if(!mounted.current)return;
   setIsLoading(true);
   try {
-   const {data,error:failure}=await publicRatesClient.from("live_scrap_rates")
-    .select("id,category,material,grade,rate,unit,description,trend,updated_at,valid_until")
-    .eq("is_active",true).order("sort_order",{ascending:true});
+   const {data,error:failure}=gradePublications
+    ? await publicRatesClient.from('live_scrap_rates').select(gradeRateColumns).eq('is_active',true).order('sort_order',{ascending:true})
+    : await publicRatesClient.from('live_scrap_rates').select(legacyRateColumns).eq('is_active',true).order('sort_order',{ascending:true});
    if(!mounted.current || version!==request.current)return;
    if(failure || !Array.isArray(data))throw new Error("unavailable");
    const result=normalizePublishedRates(data);
@@ -35,7 +37,7 @@ export function useScrapRates() {
     setError('Current rates could not be loaded. Retry or ask our team for a quote.');
    }
   } finally {if(mounted.current && version===request.current)setIsLoading(false);}
- },[]);
+ },[gradePublications]);
  useEffect(()=>{
   mounted.current=true;setLiveRates([]);
   try{localStorage.removeItem("ai_scrap_rates");localStorage.removeItem("ai_scrap_rates_updated");}catch{}

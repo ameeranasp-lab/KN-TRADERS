@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,6 +7,17 @@ import { Phone, Mail, MapPin, Calendar, Package, IndianRupee } from 'lucide-reac
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+
+interface DisplayScrapItem {
+  material?: string;
+  category?: string;
+  quantity?: number | string;
+  weight?: number | string;
+  unit?: string;
+  rate?: number | string | null;
+  estimatedValue?: number | string;
+  quote_required?: boolean;
+}
 
 interface Booking {
   id: string;
@@ -20,13 +31,13 @@ interface Booking {
   state: string | null;
   preferred_date: string;
   preferred_time: string;
-  scrap_items: any[];
+  scrap_items: unknown[];
   notes: string | null;
   distance: number | null;
   pickup_fee: number | null;
   total_estimate: number | null;
   status: string;
-  photo_urls?: any;
+  photo_urls?: unknown;
 }
 
 interface BookingDetailsModalProps {
@@ -35,6 +46,8 @@ interface BookingDetailsModalProps {
   onClose: () => void;
   onUpdate: () => void;
 }
+
+const bookingStatuses = ['pending', 'confirmed', 'completed', 'cancelled'] as const;
 
 export default function BookingDetailsModal({ booking, open, onClose, onUpdate }: BookingDetailsModalProps) {
   const [status, setStatus] = useState(booking?.status || 'pending');
@@ -90,55 +103,38 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
   if (!booking) return null;
 
   const handleStatusUpdate = async () => {
+    if (isUpdating || !bookingStatuses.includes(status as typeof bookingStatuses[number])) return;
     setIsUpdating(true);
-    const { error } = await supabase
-      .from('bookings')
-      .update({ status })
-      .eq('id', booking.id);
-
-    if (error) {
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .update({ status })
+        .eq('id', booking.id)
+        .select('id')
+        .maybeSingle();
+      if (error || !data || data.id !== booking.id) throw new Error('unconfirmed');
       toast({
-        title: 'Error',
-        description: 'Failed to update booking status',
+        title: 'Saved',
+        description: 'Booking status updated.',
+      });
+      onUpdate();
+      onClose();
+    } catch {
+      toast({
+        title: 'Update not confirmed',
+        description: 'The booking status was not confirmed. Your selection is unchanged; refresh or retry.',
         variant: 'destructive',
       });
+    } finally {
       setIsUpdating(false);
-      return;
     }
-
-    let emailAccepted = false;
-    // Provider acknowledgement is separate from a saved decision.
-    if ((status === 'accepted' || status === 'declined') && booking.email) {
-      try {
-        const { data, error: deliveryError } = await supabase.functions.invoke('send-customer-notification', {
-          body: {
-            booking: {
-              ...booking,
-              status,
-            },
-            status,
-          },
-        });
-        emailAccepted = !deliveryError && data?.accepted === true;
-      } catch (emailError) {
-        console.error('Failed to send customer notification:', emailError);
-      }
-    }
-
-    toast({
-      title: 'Success',
-      description: 'Booking status updated.' + (emailAccepted ? ' Email provider accepted the notification.' : booking.email && (status === 'accepted' || status === 'declined') ? ' Email was not confirmed; retry from the pickup record.' : ''),
-    });
-    onUpdate();
-    onClose();
-    setIsUpdating(false);
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-warning/20 text-warning-foreground';
-      case 'accepted': return 'bg-success/20 text-success';
-      case 'declined': return 'bg-destructive/20 text-destructive';
+      case 'confirmed': return 'bg-success/20 text-success';
+      case 'cancelled': return 'bg-destructive/20 text-destructive';
       case 'completed': return 'bg-primary/20 text-primary';
       default: return 'bg-muted';
     }
@@ -154,6 +150,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
               {booking.status.toUpperCase()}
             </Badge>
           </DialogTitle>
+          <DialogDescription className="sr-only">Review the pickup details and manage its recorded status.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
@@ -222,7 +219,7 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
             </h3>
             <div className="space-y-2">
               {booking.scrap_items && booking.scrap_items.length > 0 ? (
-                booking.scrap_items.map((item: any, index: number) => (
+                (booking.scrap_items as DisplayScrapItem[]).map((item, index) => (
                   <div key={index} className="flex justify-between items-center p-2 bg-muted/50 rounded">
                     <div>
                       <p className="font-medium">{item.material || 'N/A'}</p>
@@ -312,18 +309,18 @@ export default function BookingDetailsModal({ booking, open, onClose, onUpdate }
           <div>
             <h3 className="font-semibold mb-3">Update Status</h3>
             <div className="flex gap-3">
-              <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger className="flex-1">
+              <Select value={status} onValueChange={setStatus} disabled={isUpdating}>
+                <SelectTrigger className="flex-1" aria-label="Booking status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="pending">Pending Review</SelectItem>
-                  <SelectItem value="accepted">Accepted</SelectItem>
-                  <SelectItem value="declined">Declined</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="confirmed">Confirmed</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>
-              <Button onClick={handleStatusUpdate} disabled={isUpdating || status === booking.status}>
+              <Button onClick={handleStatusUpdate} disabled={isUpdating || status === booking.status || !bookingStatuses.includes(status as typeof bookingStatuses[number])}>
                 {isUpdating ? 'Updating...' : 'Update'}
               </Button>
             </div>
