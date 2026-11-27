@@ -20,7 +20,7 @@ type Experience = {
   rates: ScrapRate[]; ratesLoading: boolean; ratesUpdatedAt: Date | null; ratesError: string | null; refreshRates: () => Promise<void>;
   language: ScrapLanguage; setLanguage: (language: ScrapLanguage) => void;
   quantities: Record<string, string>; setQuantity: (id: string, value: string) => void;
-  reset: () => void; openQuote: (material?: ScrapRate) => void;
+  reset: () => void; openQuote: (material?: ScrapRate, initialDetails?: string) => void;
 };
 const Context = createContext<Experience | null>(null);
 export function useScrapExperience() {
@@ -41,16 +41,16 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveEstimateCart(quantities);
   }, [quantities]);
-  const [open, setOpen] = useState(false);
-  const [requested, setRequested] = useState<ScrapRate | undefined>();
+  const [quote, setQuote] = useState<{ material?: ScrapRate; details?: string } | null>(null);
+  const open = quote !== null;
   const setLanguage = (value: ScrapLanguage) => { updateLanguage(value); try { localStorage.setItem('kn-scrap-language', value); } catch {} };
-  const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, ratesError: ratesError ?? null, refreshRates: refreshRates ?? (async () => {}), language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}), openQuote: material => { setRequested(material); setOpen(true); } };
+  const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, ratesError: ratesError ?? null, refreshRates: refreshRates ?? (async () => {}), language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}), openQuote: (material, details) => setQuote({ material, details }) };
   useEffect(() => {
     if (open) document.documentElement.setAttribute('data-kn-quote-open','true');
     else document.documentElement.removeAttribute('data-kn-quote-open');
     return () => document.documentElement.removeAttribute('data-kn-quote-open');
   }, [open]);
-  return <Context.Provider value={value}>{children}{showRates && (['/', '/scrap-trading', '/rates'].includes(route.pathname)) && <EstimateSummary rates={rates} hidden={open} />}{open && <QuickQuote requested={requested} onClose={() => { setOpen(false); setRequested(undefined); }} />}</Context.Provider>;
+  return <Context.Provider value={value}>{children}{showRates && (['/', '/scrap-trading', '/rates'].includes(route.pathname)) && <EstimateSummary rates={rates} hidden={open} />}{quote && <QuickQuote requested={quote.material} initialDetails={quote.details} onClose={() => setQuote(null)} />}</Context.Provider>;
 }
 export function LanguageToggle() {
   const { language, setLanguage, t } = useScrapExperience();
@@ -117,9 +117,9 @@ export function PinEnquiry() {
   const { language } = useScrapExperience();
   return <PostalPinEnquiry language={language} />;
 }
-export function QuickQuote({ requested, onClose }: { requested?: ScrapRate; onClose: () => void }) {
+export function QuickQuote({ requested, initialDetails = '', onClose }: { requested?: ScrapRate; initialDetails?: string; onClose: () => void }) {
   const { t, language, quantities, rates, setQuantity } = useScrapExperience();
-  const [location, setLocation] = useState(''), [details, setDetails] = useState('');
+  const [location, setLocation] = useState(''), [details, setDetails] = useState(initialDetails);
   const [file, setFile] = useState<File | null>(null), [preview, setPreview] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState(requested?.id ?? '');

@@ -1,12 +1,13 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { businessServices } from '@/lib/businessPreview';
 import CorporateNavigation from './CorporateNavigation';
 import CompanyIntroduction from './CompanyIntroduction';
 import ServiceOverview from './ServiceOverview';
 import { serviceProfiles } from '@/data/serviceProfiles';
+import { companyDivisions } from '@/data/companyPresentation';
 import BrandMark from '@/components/BrandMark';
 import CompanyHero from './CompanyHero';
 import NextStepLauncher from './NextStepLauncher';
@@ -17,6 +18,7 @@ import HomeContact from './HomeContact';
 import BrandReveal from '@/components/brand/BrandMotion';
 import type { NextStepDivision } from '@/lib/publicDiscovery';
 import './business.css';
+import './service-directory.css';
 
 const LogisticsExperience = lazy(() => import('./LogisticsExperience'));
 const RealEstateExperience = lazy(() => import('./RealEstateExperience'));
@@ -24,16 +26,38 @@ const artworkDivisions = ['scrap', 'logistics', 'property'] as const;
 const container = 'container mx-auto px-5 md:px-8';
 
 export function ServicesGrid() {
-  return <section id="businesses" className="quiet-services-section" aria-labelledby="our-businesses-title">
-    <div className={container}>
-      <BrandReveal className="quiet-services-heading"><p className="business-eyebrow">OUR BUSINESSES</p><h2 id="our-businesses-title">Three disciplines.<br /><span className="brand-blue-text">One point of contact.</span></h2><p>Different requirements deserve a considered approach. Choose the area that brings you here.</p></BrandReveal>
-      <div className="quiet-service-index">{businessServices.map((service, index) => <BrandReveal as="article" key={service.path} className="quiet-service-row" delay={index * .08}>
-        <span className="quiet-service-number">0{index + 1}</span>
-        <div className="quiet-service-art"><DivisionArtwork division={artworkDivisions[index]} variant="card" motion={false} /></div>
-        <div className="quiet-service-body"><p className="business-eyebrow">{service.primary ? 'OUR CORE BUSINESS' : 'KN TRADERS'}</p><h3>{service.name}</h3><p>{service.description}</p><Link to={service.path} className="quiet-primary-link">Explore {service.name}<ArrowUpRight size={17} aria-hidden /></Link></div>
-      </BrandReveal>)}</div>
-    </div>
-  </section>;
+  return (
+    <section id="businesses" className="company-directory" aria-labelledby="our-businesses-title">
+      <div className={container}>
+        <BrandReveal className="company-directory-heading">
+          <h2 id="our-businesses-title">Our businesses</h2>
+        </BrandReveal>
+        <div className="company-directory-list">
+          {businessServices.map((service, index) => {
+            const division = companyDivisions.find(item => item.secondaryPath === service.path);
+            return (
+              <BrandReveal as="article" key={service.path} className="company-directory-item" delay={index * .06}>
+                <div className="company-directory-illustration">
+                  <DivisionArtwork division={artworkDivisions[index]} variant="card" />
+                </div>
+                <div className="company-directory-description">
+                  <h3>
+                    <Link to={service.path}>{service.name}<ArrowUpRight size={20} aria-hidden /></Link>
+                  </h3>
+                  <p>{service.description}</p>
+                </div>
+                {division && (
+                  <Link to={division.path} className="company-directory-action">
+                    {division.action}<ArrowRight size={17} aria-hidden />
+                  </Link>
+                )}
+              </BrandReveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function BusinessHero({ property }: { property?: boolean }) {

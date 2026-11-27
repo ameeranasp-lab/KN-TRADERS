@@ -1,0 +1,58 @@
+.material-desk {
+  padding-block: clamp(2.75rem, 5vw, 5.25rem);
+  color: #f8faff;
+  background: #102442;
+}
+.material-desk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 7rem);
+}
+.material-desk h2 {
+  max-width: 13em;
+  font-size: clamp(2rem, 3.8vw, 3.6rem);
+  line-height: 1.08;
+  font-weight: 640;
+  letter-spacing: -.055em;
+  color: inherit;
+}
+.material-desk fieldset { margin-top: 1.7rem; min-width: 0; }
+.material-desk legend { color: #c1cddf; font-size: .85rem; font-weight: 500; }
+.material-desk-choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.material-desk-choice { position: relative; cursor: pointer; }
+.material-desk-choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; width: 100%; height: 100%; }
+.material-desk-choice span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .6rem .95rem;
+  border: 1px solid #5b6e87;
+  border-radius: .35rem;
+  font-size: .86rem;
+}
+.material-desk-choice input:checked + span { background: #e7f1ff; color: #102442; border-color: #e7f1ff; font-weight: 650; }
+.material-desk-choice input:focus-visible + span { outline: 3px solid #a8ceff; outline-offset: 3px; }
+.material-desk-brief { color: #152b48; background: #f7f9fc; padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: .7rem; }
+.material-desk-top,.material-desk-photo,.material-desk-actions,.material-desk-actions :is(a,button) { display: flex; align-items: center; gap: .8rem; }
+.material-desk-top h3 { font-size: 1.6rem; letter-spacing: -.035em; font-weight: 650; }
+.material-desk-sample { display: grid; place-items: center; min-width: 3rem; height: 3rem; padding: 0 .4rem; border-radius: .35rem; font-weight: 660; }
+.material-desk-sample.copper { background: #e8cab7; color: #5b3624; }
+.material-desk-sample.aluminium { background: #dee5ee; color: #354968; }
+.material-desk-sample.steel { background: #c6d6e5; color: #273b53; }
+.material-desk-sample.brass { background: #ede1b4; color: #58491f; }
+.material-desk-spec p { color: #41546a; font-size: .92rem; line-height: 1.55; }
+.material-desk-spec > p { margin: 1rem 0; }
+.material-desk-photo { border-top: 1px solid #d4deea; padding-top: 1rem; align-items: flex-start; }
+.material-desk-photo svg { color: #215498; flex: none; margin-top: .16rem; }
+.material-desk-photo strong { display: block; font-size: .85rem; margin-bottom: .2rem; }
+.material-desk-actions { flex-wrap: wrap; margin-top: 1.25rem; gap: .5rem 1rem; }
+.material-desk-actions :is(a,button) { min-height: 44px; font-weight: 600; font-size: .86rem; gap: .5rem; }
+.material-desk-actions button { background: #20559a; padding: .6rem 1rem; color: white; border-radius: .35rem; }
+.material-desk-actions button:hover { background: #173f75; }
+.material-desk-actions a { color: #20559a; }
+.material-desk-actions a:hover { text-decoration: underline; }
+.material-desk:is([lang="ml"],[lang="hi"]) h2 { line-height: 1.4; letter-spacing: 0; font-size: clamp(1.7rem, 3vw, 2.6rem); }
+@media (max-width: 760px) {
+  .material-desk-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+}

@@ -59,3 +59,28 @@ it('resets the intent when changing divisions and replaces the checklist and des
   expect(areaButtons.filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
   expect(screen.getByText('Availability, assessment and commercial terms are confirmed by the team.')).toBeVisible();
 });
+
+it('tracks readiness per intent and exports the current checklist with its correct destination', async () => {
+  const user = setup();
+  const material = screen.getByRole('checkbox', { name: 'Material and grade' });
+  await user.click(material);
+  expect(screen.getByRole('status')).toHaveTextContent('1 of 3 ready');
+  expect(screen.getByRole('progressbar')).toHaveValue(1);
+
+  await user.click(screen.getByRole('button', { name: 'Prepare a sale' }));
+  expect(screen.getByRole('status')).toHaveTextContent('0 of 3 ready');
+  await user.click(screen.getByRole('checkbox', { name: 'Collection address and access' }));
+  const download = screen.getByRole('link', { name: 'Save checklist' });
+  expect(download).toHaveAttribute('download', 'kn-traders-prepare-a-sale-checklist.txt');
+  const exportText = decodeURIComponent(download.getAttribute('href')!);
+  expect(exportText).toContain('[Ready] Collection address and access');
+  expect(exportText).toContain('[To gather] Material, condition and approximate quantity');
+  expect(exportText).toContain('https://kntraders.com/enquiry?service=SCRAP_QUOTE');
+
+  await user.click(screen.getByRole('button', { name: 'Check material prices' }));
+  const restored = screen.getByRole('checkbox', { name: 'Material and grade' });
+  expect(restored).toBeChecked();
+  await user.click(restored);
+  expect(screen.getByRole('status')).toHaveTextContent('0 of 3 ready');
+  expect(screen.getByRole('link', { name: 'Explore current rates' })).toBeVisible();
+});

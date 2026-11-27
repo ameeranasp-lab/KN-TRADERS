@@ -3,7 +3,7 @@ export const businessDetails = {
  name:'KN TRADERS',phone:'+91 9497871067',telephone:'+919497871067',
  whatsapp:'https://wa.me/919497871067',email:'info@kntraders.com',
  location:'Pattambi, Palakkad, Kerala, India',
- hours:{days:'Everyday',time:'10:00 AM – 10:00 PM IST'},
+ hours:{days:'Everyday',time:'10:00 AM – 10:00 PM IST',indiaWindow:['10:00','22:00']},
 } as const;
 export const preferredTimeSlots = [
  '10:00 AM - 12:00 PM','12:00 PM - 02:00 PM','02:00 PM - 04:00 PM',

@@ -6,6 +6,7 @@ import { StaticRouter } from 'react-router-dom/server';
 import CompanyIntroduction from '../src/components/business/CompanyIntroduction';
 import { companyDivisions, companyPresentation } from '../src/data/companyPresentation';
 import { nextSteps } from '../src/lib/publicDiscovery';
+import { businessServices } from '../src/lib/businessPreview';
 import ServiceOverview from '../src/components/business/ServiceOverview';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -92,11 +93,11 @@ function CompanyHomepageContent() {
     <p>{companyPresentation.tagline}</p>
     <p>{companyPresentation.description}</p>
     <p>{companyPresentation.location}</p>
-    <section aria-labelledby="initial-businesses-title">
-      <h2 id="initial-businesses-title">Three disciplines. One point of contact.</h2>
+    <section id="businesses" aria-labelledby="initial-businesses-title">
+      <h2 id="initial-businesses-title">Our businesses</h2>
       {companyDivisions.map(division => <article key={division.name}>
         <h3><a href={division.secondaryPath}>{division.name}</a></h3>
-        <p><strong>{division.heading}</strong> {division.detail}</p>
+        <p>{businessServices.find(service => service.path === division.secondaryPath)?.description}</p>
         <p><a href={division.path}>{division.action}</a></p>
       </article>)}
     </section>

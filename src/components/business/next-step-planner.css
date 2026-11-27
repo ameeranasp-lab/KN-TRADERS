@@ -1,0 +1,95 @@
+.enquiry-planner.next-step-section {
+  background: #101f37;
+  color: #f5f8ff;
+}
+.enquiry-planner .next-step-heading { margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+.enquiry-planner .planner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: start;
+}
+.planner-choices { display: grid; gap: 2rem; }
+.planner-choices fieldset { min-width: 0; }
+.planner-choices legend { margin-bottom: .85rem; font-size: .94rem; font-weight: 600; }
+.enquiry-planner .planner-choices button {
+  min-height: 44px;
+  height: auto;
+  padding: .72rem .98rem;
+  border: 1px solid #52637c;
+  border-radius: .45rem;
+  background: transparent;
+  color: #e4edfa;
+  line-height: 1.35;
+  white-space: normal;
+}
+.enquiry-planner .planner-choices button:hover { background: #223651; }
+.enquiry-planner .planner-choices button[aria-pressed="true"] {
+  background: #dfecff;
+  color: #102949;
+  border-color: #dfecff;
+  box-shadow: none;
+}
+.enquiry-planner .planner-sheet {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: .8rem;
+  color: #14243b;
+  background: #f7f9fc;
+}
+.planner-sheet-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; }
+.planner-caption {
+  margin-bottom: .45rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #295ca1;
+}
+.planner-sheet h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); font-weight: 650; line-height: 1.12; letter-spacing: -.045em; }
+.planner-count { font-size: .76rem; font-weight: 600; color: #3b546f; }
+.planner-sheet progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 1.3rem 0 .65rem;
+  appearance: none;
+  border: 0;
+  background: #dce4ef;
+  color: #1759bf;
+}
+.planner-sheet progress::-webkit-progress-bar { background: #dce4ef; }
+.planner-sheet progress::-webkit-progress-value { background: #1759bf; }
+.planner-sheet progress::-moz-progress-bar { background: #1759bf; }
+.planner-items { list-style: none; margin: 0; padding: 0; }
+.planner-items li { border-bottom: 1px solid #d5deea; }
+.planner-items label {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  min-height: 48px;
+  padding: .95rem 0;
+  font-size: .91rem;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.planner-items input {
+  align-self: flex-start;
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: .12rem;
+  accent-color: #1759bf;
+}
+.planner-actions { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; margin-top: 1.4rem; }
+.planner-actions a { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; font-size: .83rem; font-weight: 650; }
+.planner-actions svg { flex-shrink: 0; }
+.planner-proceed { border-radius: .45rem; padding: .75rem 1rem; background: #1759bf; color: white; }
+.planner-proceed:hover { background: #154795; }
+.planner-download { color: #194c96; }
+.planner-download:hover { text-decoration: underline; }
+.planner-terms { margin-top: 1rem; font-size: .75rem; line-height: 1.5; color: #526278; }
+@media (max-width: 800px) {
+  .enquiry-planner .planner-layout { grid-template-columns: 1fr; gap: 1.75rem; }
+  .planner-choices { gap: 1.4rem; }
+}

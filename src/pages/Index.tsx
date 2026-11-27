@@ -1,5 +1,6 @@
 import { businessDetails } from "@/lib/businessDetails";
 import { Link } from "react-router-dom";
+import MaterialDesk from "@/components/scrap/MaterialDesk";
 import SellerFaq from "@/components/scrap/SellerFaq";
 import PublicSeoContent from "@/components/PublicSeoContent";
 import HeroSection from "@/components/HeroSection";
@@ -23,6 +24,7 @@ const Index = () => (
     </header>
     <main id="scrap-main">
       <HeroSection />
+      <MaterialDesk />
       <PinEnquiry />
       <QuickNavigation />
       <ProcessStrip />
