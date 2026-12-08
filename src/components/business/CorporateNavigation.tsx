@@ -4,9 +4,11 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
 import { Button } from '@/components/ui/button';
+import { useFeature } from '@/hooks/useSiteSettings';
 import './public-content.css';
 
-export default function CorporateNavigation() {
+export default function CorporateNavigation({ home = false }: { home?: boolean }) {
+  const showRates = useFeature('showRates');
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -26,7 +28,8 @@ export default function CorporateNavigation() {
     <div className="corporate-topbar"><Link to="/" aria-label="KN TRADERS home" className="corporate-brand"><BrandMark compact /></Link>
       <div className="flex items-center gap-1 lg:order-last"><PublicSearch /><Button ref={toggle} type="button" variant="ghost" size="icon" className="corporate-menu-button lg:hidden" aria-expanded={open} aria-controls="corporate-menu" aria-label={open ? 'Close company menu' : 'Open company menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button></div>
       <nav aria-label="Company navigation" id="corporate-menu" className={`corporate-menu service-navigation ${open ? 'is-open' : ''}`}>
-        <NavLink ref={firstLink} to="/scrap-trading">Scrap trading</NavLink><NavLink to="/logistics">Logistics</NavLink><NavLink to="/real-estate">Property</NavLink><NavLink to="/track-request">Track a request</NavLink><NavLink to="/contact" className="corporate-contact">Contact us <ArrowUpRight size={16} /></NavLink>
+        {home && showRates && <NavLink ref={firstLink} to="/rates">Scrap rates</NavLink>}
+        <NavLink ref={home && showRates ? undefined : firstLink} to="/scrap-trading">Scrap trading</NavLink><NavLink to="/logistics">Logistics</NavLink><NavLink to="/real-estate">Property</NavLink><NavLink to="/track-request">Track a request</NavLink><NavLink to="/contact" className="corporate-contact">Contact us <ArrowUpRight size={16} aria-hidden /></NavLink>
       </nav></div>
   </div></header>;
 }

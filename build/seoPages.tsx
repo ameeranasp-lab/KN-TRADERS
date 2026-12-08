@@ -4,7 +4,7 @@ import { logisticsCapabilitiesSchema } from '../src/lib/logisticsCapabilities';
 import LogisticsEvidence from '../src/components/business/LogisticsEvidence';
 import { StaticRouter } from 'react-router-dom/server';
 import CompanyIntroduction from '../src/components/business/CompanyIntroduction';
-import { companyDivisions, companyPresentation } from '../src/data/companyPresentation';
+import { companyDivisions, companyPresentation, scrapHomepage } from '../src/data/companyPresentation';
 import { nextSteps } from '../src/lib/publicDiscovery';
 import ServiceOverview from '../src/components/business/ServiceOverview';
 import BulkScrapContent from '../src/components/BulkScrapContent';
@@ -88,9 +88,9 @@ function PublicRouteInfo({ path }: { path: string }) {
 /** The same division copy and approved journey catalog as the interactive homepage. */
 function CompanyHomepageContent() {
   return <StaticRouter location="/">
-    <p>{companyPresentation.eyebrow}</p>
-    <p>{companyPresentation.tagline}</p>
-    <p>{companyPresentation.description}</p>
+    <p>{scrapHomepage.description}</p>
+    <p><a href={scrapHomepage.rates.href}>{scrapHomepage.rates.label}</a> · <a href={scrapHomepage.pickup.href}>{scrapHomepage.pickup.label}</a></p>
+    <ul aria-label="Quick actions">{scrapHomepage.shortcuts.map(action => <li key={action.href}><a href={action.href}>{action.label}</a> · {action.detail}</li>)}</ul>
     <p>{companyPresentation.location}</p>
     <section aria-labelledby="initial-businesses-title">
       <h2 id="initial-businesses-title">Three disciplines. One point of contact.</h2>
@@ -125,7 +125,7 @@ export function contentFor(inputPath: string) {
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   return renderToStaticMarkup(<main className="container mx-auto px-4 py-10 max-w-4xl">
     <a href="/">KN TRADERS</a>
-    <h1 className="text-3xl font-bold my-6">{path === '/' ? <>{companyPresentation.brand} <span>{companyPresentation.headline.join(' ')}</span></> : page?.label ?? utility?.label ?? 'Page not found'}</h1>
+    <h1 className="text-3xl font-bold my-6">{path === '/' ? `${scrapHomepage.heading} ${scrapHomepage.headingAccent}` : page?.label ?? utility?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? utility?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
     {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <CompanyHomepageContent /> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={serviceProfiles[path].actionHref}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
     {utility && <section><h2>Customer request services</h2><p>Interactive request and tracking tools require JavaScript. <a href="/privacy">Read the privacy information</a> or <a href="/contact">contact the team</a> if you need assistance.</p></section>}
