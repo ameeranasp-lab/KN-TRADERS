@@ -101,6 +101,24 @@ function hasNoindexMeta(html: string) {
     /\bname\s*=\s*["'](?:robots|googlebot)["']/i.test(tag) &&
     /\bcontent\s*=\s*["'][^"']*\bnoindex\b/i.test(tag));
 }
+const lovableStyleBlock = /<style[^>]*>[\s\S]*?<\/style>/gi;
+const lovableBadgeAside = /<aside\b[^>]*\bid=["']lovable-badge["'][\s\S]*?<\/aside>/gi;
+const lovableBadgeInlineScript = /<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi;
+const lovableTelemetryScript = /<script\b[^>]*\bsrc=["'][^"']*\/__l5e\/[^"']*["'][^>]*>\s*<\/script>/gi;
+
+/**
+ * Lovable build tooling injects its badge markup, styles, dismiss handler and
+ * telemetry script into every generated document; none of it lives in this repo.
+ * The Worker runs before assets (run_worker_first), so each HTML response is
+ * cleaned here instead of depending on how the build was produced.
+ */
+function stripLovableBranding(html: string): string {
+  return html
+    .replace(lovableStyleBlock, block => (/#lovable-badge/.test(block) ? '' : block))
+    .replace(lovableBadgeAside, '')
+    .replace(lovableTelemetryScript, '')
+    .replace(lovableBadgeInlineScript, block => (/lovable-badge/.test(block) ? '' : block));
+}
 
 /** Bound assets take precedence; only the optional proxy mode makes HTTP origin requests. */
 export async function handleRequest(request: Request, env: WorkerEnv, fetcher: UpstreamFetch = fetch): Promise<Response> {
@@ -133,7 +151,7 @@ export async function handleRequest(request: Request, env: WorkerEnv, fetcher: U
 
   // Never forward cookies, authorization, referrers, request bodies or arbitrary headers.
   const headers = new Headers();
-  for (const name of ['Accept', ...(sensitive ? [] : ['Range', 'If-Range', 'If-None-Match', 'If-Modified-Since'])]) {
+  for (const name of ['Accept', ...(sensitive || !isAsset ? [] : ['Range', 'If-Range', 'If-None-Match', 'If-Modified-Since'])]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
@@ -157,7 +175,7 @@ export async function handleRequest(request: Request, env: WorkerEnv, fetcher: U
       if (![200, 404].includes(response.status) || !/text\/html/i.test(response.headers.get('Content-Type') ?? '')) {
         return errorResponse(502, head);
       }
-      const html = await response.text();
+      const html = stripLovableBranding(await response.text());
       if (!hasNoindexMeta(html)) return errorResponse(502, head);
       const responseHeaders = new Headers(response.headers);
       for (const name of ['Content-Length', 'Content-Encoding', 'Set-Cookie', 'Location']) responseHeaders.delete(name);
@@ -171,6 +189,18 @@ export async function handleRequest(request: Request, env: WorkerEnv, fetcher: U
     if (isAsset && incoming.pathname !== '/googleadea6501c9a2c37b.html' && response.ok &&
       /(?:text\/html|application\/xhtml\+xml)/i.test(response.headers.get('Content-Type') ?? '')) {
       return errorResponse(404, head);
+    }
+    const contentType = response.headers.get('Content-Type') ?? '';
+    if (!head && !response.headers.get('Content-Encoding') && /(?:text\/html|application\/xhtml\+xml)/i.test(contentType)) {
+      const html = stripLovableBranding(await response.text());
+      const htmlHeaders = new Headers(response.headers);
+      htmlHeaders.delete('Set-Cookie');
+      // The body changed, so the build's length and validators no longer apply.
+      for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Content-MD5']) htmlHeaders.delete(name);
+      const htmlNoindex = isPrivate || response.status >= 400 || /noindex/i.test(htmlHeaders.get('X-Robots-Tag') ?? '');
+      if (htmlNoindex) htmlHeaders.set('X-Robots-Tag', noIndex);
+      if (sensitive || htmlNoindex) noStore(htmlHeaders);
+      return new Response(html, { status: response.status, statusText: response.statusText, headers: htmlHeaders });
     }
     const responseHeaders = new Headers(response.headers);
     responseHeaders.delete('Set-Cookie');
