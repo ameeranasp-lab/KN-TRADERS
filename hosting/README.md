@@ -1,6 +1,8 @@
 # HTTP status adapter with Worker Static Assets
 
-This is a deployable Cloudflare Worker artifact, **not an activated production route**. It serves this revision's Vite `dist` output through a Worker Static Assets binding and returns genuine HTTP 404 responses for unknown pages. It does not request a Lovable origin, alter application authorization or write customer data.
+The repository's root Wrangler configuration targets the `kntraders` Worker connected through Cloudflare Workers Builds. It builds and serves Vite `dist` through the Worker Static Assets binding and returns HTTP 404 for unknown pages. The Worker serves its own assets and keeps the application's authorization and customer requests with Supabase.
+
+Configure the approved production Vite variables in Workers Builds, including the existing request feature flags and Turnstile site key. The custom domain is managed in Cloudflare. Verify the intended domain binding and the build status after publication.
 
 Live checks found unknown URLs returning HTTP 200 with indexable SPA HTML, while `/404.html` returned HTTP 200 with noindex HTML. React cannot change the document's HTTP status. The Lovable project origin currently redirects to `https://kntraders.com/`, so proxying it would hit the adapter's loop guard. The default Static Assets configuration avoids that dependency entirely.
 
