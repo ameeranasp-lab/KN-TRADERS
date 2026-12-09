@@ -12,7 +12,7 @@ describe('public HTML SEO', () => {
       expect(contentFor(source)).toContain(`href="${path}"`);
     }
     const html = contentFor(path);
-    expect(html).toContain('What to send for a factory scrap quotation');
+    expect(html).toContain('What to send for a factory scrap assessment');
     expect(html).toContain('Weighing and deductions');
     expect(html).toContain('href="/enquiry?service=BULK"');
     expect(html).toContain('href="https://wa.me/919497871067"');
@@ -64,6 +64,7 @@ describe('public HTML SEO', () => {
       expect(html).not.toContain('Do you work with scrap sellers across India?');
     }
     expect(contentFor('/rates')).toContain('Understanding metal scrap buying rates');
+    expect(contentFor('/rates')).toContain('href="/booking"');
     expect(contentFor('/contact')).toContain('Speak with KN TRADERS');
   });
   it('excludes private, transactional and missing routes from indexing', () => {

@@ -16,7 +16,7 @@
 - [Real Estate](https://kntraders.com/real-estate): Buying, selling, renting and letting requirements. No verified property inventory is advertised by this page; availability, assistance, visits and fees need confirmation.
 
 ## Scrap resources
-- [Rates](https://kntraders.com/rates): Published indicative prices or quote-required items. Do not substitute historical article examples or bundled reference fixtures for current quotations.
+- [Rates](https://kntraders.com/rates): Published indicative buying prices with their units and update times. Materials without a current rate are marked unavailable.
 - [Quotation enquiry](https://kntraders.com/booking)
 - [Industrial scrap](https://kntraders.com/bulk-industrial-scrap)
 - [About](https://kntraders.com/about)

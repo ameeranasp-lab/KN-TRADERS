@@ -3,9 +3,9 @@ import { ArrowRight, Layers3, MessageSquare, Scale, Phone } from 'lucide-react';
 import { materialGuides } from '../data/materialGuides';
 
 const steps = [
-  { icon: Layers3, title: 'Share your materials', text: 'Tell us the metal type, approximate weight and location. Clear photos help us assess your lot.', href: '/contact', link: 'Discuss your scrap' },
-  { icon: Scale, title: 'Understand your quote', text: 'Explore buying rates for copper, aluminium, brass, iron and steel. Confirm the grade and quantity with our team.', href: '/rates', link: 'Explore scrap rates' },
-  { icon: MessageSquare, title: 'Agree on the details', text: 'Confirm the buying price, weighing arrangements, loading access and transport before agreeing to a sale.', href: '/booking', link: 'Send an enquiry' },
+  { icon: Scale, title: 'Check the buying rates', text: 'Explore buying rates for copper, aluminium, brass, iron and steel. Check the material grade and unit.', href: '/rates', link: 'Explore scrap rates' },
+  { icon: Layers3, title: 'Share your materials', text: 'Tell us the metal type, approximate weight and pickup location. Clear photos help us assess your lot.', href: '/booking', link: 'Request a pickup' },
+  { icon: MessageSquare, title: 'Agree on the details', text: 'Confirm the buying price, weighing arrangements, loading access and transport before agreeing to a sale.', href: '/contact', link: 'Discuss your scrap' },
 ];
 
 /** Shared by the crawlable HTML and interactive homepage. */
@@ -49,7 +49,7 @@ export default function PublicSeoContent() {
             <h3 className="text-base md:text-lg font-bold text-foreground mb-2">What shapes your scrap price?</h3>
             <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
               Metal grade, recoverable content, weight and buyer demand all matter. Contamination,
-              attachments and loading requirements can also affect your quote. Our listed buying rates
+              attachments and loading requirements can also affect the final price. Our listed buying rates
               are references; confirm the final price with our team.
             </p>
           </div>

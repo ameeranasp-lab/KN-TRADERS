@@ -1,0 +1,55 @@
+.pickup-page {
+  --pickup-ink: #101d2f;
+  --pickup-paper: #f8f8f3;
+  --pickup-green: #185747;
+  --pickup-muted: #46566a;
+  --pickup-rule: #dce3df;
+  background: var(--pickup-paper);
+}
+
+.pickup-page > header { background: var(--pickup-paper); }
+.pickup-page > header a:last-child { color: var(--pickup-green); font-weight: 650; }
+.pickup-page > main { gap: clamp(1.25rem, 3.5vw, 2.5rem); padding-block: clamp(1.25rem, 4vw, 3.5rem); }
+
+.pickup-page [data-pickup-form] {
+  overflow-wrap: anywhere;
+  padding: clamp(1rem, 3.5vw, 2rem);
+  border: 1px solid var(--pickup-rule);
+  border-radius: 1.15rem;
+  background: #fff;
+}
+
+.pickup-page .request-form-heading { padding-bottom: 1.1rem; border-bottom: 1px solid var(--pickup-rule); }
+.pickup-page .request-form-heading h1 {
+  color: var(--pickup-ink);
+  font-size: clamp(1.75rem, 4.2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  font-weight: 660;
+}
+
+.pickup-page .request-form-heading p { max-width: 46ch; color: var(--pickup-muted); font-size: 0.9rem; line-height: 1.6; }
+.pickup-page .request-form-heading select { background: #f2f6f2; }
+.pickup-page legend { color: var(--pickup-ink); font-weight: 650; }
+.pickup-page label { display: inline-block; line-height: 1.35; }
+.pickup-page :is(input:not([type="checkbox"]), textarea, select) { min-height: 44px; max-width: 100%; border-color: #b4c1bd; }
+.pickup-page form label:has(> input[type="checkbox"]) { display: flex; }
+.pickup-page .request-form-submit { background: var(--pickup-green); color: white; }
+.pickup-page .request-form-submit:hover:not(:disabled) { background: #104838; }
+.pickup-page :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--pickup-green); outline-offset: 3px; }
+
+.pickup-page .request-page-contact {
+  border-color: #253e4e;
+  border-radius: 1.15rem;
+  background: radial-gradient(ellipse at top right, #254953, transparent 70%), var(--pickup-ink);
+  color: #f4f7fb;
+}
+.pickup-page .request-page-contact h2 { font-size: 1.25rem; letter-spacing: -0.025em; }
+.pickup-page .request-page-contact .text-muted-foreground { color: #c6d3e0; }
+.pickup-page .request-page-contact .text-primary { color: #a1f0ce; }
+.pickup-page .request-page-contact a { min-height: 44px; }
+.pickup-page .request-page-contact a:focus-visible { outline-color: #a1f0ce; }
+
+@media (max-width: 639px) {
+  .pickup-page .request-form-submit { width: 100%; }
+}

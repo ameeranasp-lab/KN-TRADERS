@@ -47,7 +47,7 @@ try {
   await page.locator('[data-freight-estimate]').waitFor();
   assert.match(await page.locator('[data-freight-estimate]').innerText(),/3,000.*3,600/);
   assert.equal(await page.getByLabel('Vehicle preference',{exact:true}).inputValue(),'Synthetic LCV (test only)');
-  const quote=new URL(await page.getByRole('link',{name:'Discuss this freight quote on WhatsApp',exact:true}).getAttribute('href'));
+  const quote=new URL(await page.getByRole('link',{name:'Discuss transport on WhatsApp',exact:true}).getAttribute('href'));
   assert.match(quote.searchParams.get('text'),/Origin PIN: 679303/);
   assert.match(quote.searchParams.get('text'),/Cargo weight: 500 kg/);
   await page.getByLabel('Approximate total weight',{exact:true}).fill('2000');

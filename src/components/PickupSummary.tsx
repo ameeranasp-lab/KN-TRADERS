@@ -34,7 +34,7 @@ export default function PickupSummary({ scrapItems }: PickupSummaryProps) {
         <div className="flex justify-between items-center">
           <span className="text-muted-foreground">Estimated Item Value:</span>
           <Badge variant="secondary" className="text-base">
-            {totalItemValue > 0 ? `₹${totalItemValue}` : 'Quote required'}
+            {totalItemValue > 0 ? `₹${totalItemValue}` : 'Estimate unavailable'}
           </Badge>
         </div>
         
@@ -57,11 +57,11 @@ export default function PickupSummary({ scrapItems }: PickupSummaryProps) {
           <div className="flex justify-between items-center text-lg font-semibold">
             <span>Before transport:</span>
             <Badge variant={finalAmount > 0 ? "default" : "secondary"} className="text-lg px-4 py-2">
-              {finalAmount > 0 ? `₹${finalAmount}` : 'Quote required'}
+              {finalAmount > 0 ? `₹${finalAmount}` : 'Estimate unavailable'}
             </Badge>
           </div>
         </div>
-      <p className="text-xs text-muted-foreground">The estimate includes priced materials only. Any unpriced items need a separate quotation after assessment.</p>
+      <p className="text-xs text-muted-foreground">The estimate includes only materials with current rates.</p>
       </CardContent>
     </Card>
   );

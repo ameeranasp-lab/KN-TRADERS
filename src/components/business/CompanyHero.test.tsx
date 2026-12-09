@@ -70,14 +70,15 @@ describe('company division showcase', () => {
     const user = setup();
     expect(screen.getByRole('link', { name: 'Explore scrap rates' })).toHaveAttribute('href', '/rates');
     expect(screen.getByRole('link', { name: 'Explore Scrap Trading' })).toHaveAttribute('href', '/scrap-trading');
+    expect(screen.getByRole('link', { name: 'Start an enquiry' })).toHaveAttribute('href', '/booking');
     await user.click(screen.getByRole('tab', { name: /Logistics/ }));
-    expect(screen.getByRole('link', { name: 'Request a transport quote' })).toHaveAttribute('href', '/enquiry?service=LOGISTICS');
+    expect(screen.getByRole('link', { name: 'Send a transport enquiry' })).toHaveAttribute('href', '/enquiry?service=LOGISTICS');
     expect(screen.getByRole('link', { name: 'Explore Logistics' })).toHaveAttribute('href', '/logistics');
     expect(screen.queryByRole('link', { name: 'Explore scrap rates' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: /Real Estate/ }));
     expect(screen.getByRole('link', { name: 'Send a property enquiry' })).toHaveAttribute('href', '/enquiry?service=PROPERTY');
     expect(screen.getByRole('link', { name: 'Explore Real Estate' })).toHaveAttribute('href', '/real-estate');
-    expect(screen.queryByRole('link', { name: 'Request a transport quote' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Send a transport enquiry' })).not.toBeInTheDocument();
   });
 
   it.each([

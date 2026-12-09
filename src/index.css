@@ -365,7 +365,6 @@ All colors MUST be HSL.
 .kn-floating-whatsapp { bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 1.5rem); min-width: 3rem; min-height: 3rem; justify-content: center; }
 .kn-price-launcher { bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 5.25rem); min-height: 3rem; }
 .kn-price-panel { bottom: calc(var(--kn-nav-height) + var(--kn-cart-height, 0px) + 9rem); max-height: calc(100dvh - var(--kn-nav-height) - var(--kn-cart-height, 0px) - 10rem); }
-html[data-kn-quote-open] .kn-floating-contact { display: none; }
 @media (min-width: 768px) {
   .kn-route-shell { padding-bottom: calc(var(--kn-cart-height, 0px) + 2rem); }
   .kn-quote-dock { left: 1.5rem; right: auto; width: min(42rem, calc(100% - 15rem)); bottom: 1.5rem; }

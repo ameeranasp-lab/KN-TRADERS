@@ -20,7 +20,7 @@ const formatRate = new Intl.NumberFormat('en-IN', {
 });
 
 export default function HomeScrapRates() {
-  const { rates, ratesLoading, ratesError, refreshRates, openQuote } = useScrapExperience();
+  const { rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
   const showRates = useFeature('showRates');
   if (!showRates) return null;
 
@@ -30,10 +30,10 @@ export default function HomeScrapRates() {
     const currentRates = matches.filter(rate => canEstimateRate(rate, now));
     const price = currentRates.find(rate => rate.material.toLowerCase() === material.name.toLowerCase())
       ?? currentRates[0];
-    return { ...material, price, quoteMaterial: price ?? matches[0] };
+    return { ...material, price, materialDetails: price ?? matches[0] };
   });
   const hasPrices = entries.some(entry => entry.price);
-  const status = hasPrices ? 'Rates available' : ratesLoading ? 'Loading rates' : ratesError ? 'Rates unavailable' : 'By quote';
+  const status = ratesLoading ? 'Checking rates' : hasPrices ? 'Current rates' : ratesError ? 'Feed unavailable' : 'Awaiting updates';
 
   return (
     <section id="home-scrap-rates" className="home-scrap-rates" aria-labelledby="home-scrap-rates-title">
@@ -48,36 +48,21 @@ export default function HomeScrapRates() {
       </div>
 
       <ul className="home-scrap-rates__list" aria-label="Featured materials" aria-busy={ratesLoading}>
-        {entries.map(({ name, symbol, price, quoteMaterial }) => (
+        {entries.map(({ name, symbol, price, materialDetails }) => (
           <li className="home-scrap-rates__row" key={name}>
             <span className="home-scrap-rates__symbol" data-metal={symbol} aria-hidden="true">{symbol}</span>
             <div className="home-scrap-rates__material">
-              {quoteMaterial?.material ?? name}
-              {quoteMaterial?.grade && <small>{quoteMaterial.grade}</small>}
+              {materialDetails?.material ?? name}
+              {materialDetails?.grade && <small>{materialDetails.grade}</small>}
             </div>
             {price ? (
               <span className="home-scrap-rates__amount">
                 {formatRate.format(price.rate)} <small aria-label={`per ${price.unit}`}>/ {price.unit}</small>
               </span>
-            ) : ratesLoading ? (
-              <span className="home-scrap-rates__pending" aria-hidden="true">—</span>
-            ) : quoteMaterial ? (
-              <button
-                type="button"
-                className="home-scrap-rates__quote"
-                aria-label={`Ask for a quote for ${quoteMaterial.material}${quoteMaterial.grade ? ` · ${quoteMaterial.grade}` : ''}`}
-                onClick={() => openQuote(quoteMaterial)}
-              >
-                Ask for quote
-              </button>
             ) : (
-              <Link
-                className="home-scrap-rates__quote"
-                to="/enquiry?service=SCRAP_QUOTE"
-                aria-label={`Ask for a quote for ${name}`}
-              >
-                Ask for quote
-              </Link>
+              <span className="home-scrap-rates__pending">
+                {ratesLoading ? 'Checking' : 'No current rate'}
+              </span>
             )}
           </li>
         ))}

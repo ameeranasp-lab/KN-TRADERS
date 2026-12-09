@@ -309,7 +309,7 @@ export default function OrderHistory() {
                               >
                                 <span>{item.material || item.category}</span>
                                 <span className="text-sm">
-                                  {item.weight} {item.unit || 'kg'} · {Number.isFinite(Number(item.rate)) ? (Number(item.weight) * Number(item.rate)).toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Quote required'}
+                                  {item.weight} {item.unit || 'kg'} · {item.rate != null && Number(item.rate) > 0 ? (Number(item.weight) * Number(item.rate)).toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Estimate unavailable'}
                                 </span>
                               </motion.div>
                             ))}

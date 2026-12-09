@@ -1,0 +1,7 @@
+{
+  "nodeModulesDir": "auto",
+  "unstable": ["sloppy-imports"],
+  "imports": {
+    "@/": "../../../src/"
+  }
+}

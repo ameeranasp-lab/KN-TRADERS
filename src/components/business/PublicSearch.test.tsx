@@ -61,7 +61,7 @@ it('supports arrow-key selection and Enter navigation to an approved next step',
   await user.click(screen.getByRole('button', { name: 'Search services and guides' }));
   await waitFor(() => expect(screen.getByRole('option', { name: 'Current scrap rates' })).toHaveAttribute('aria-selected', 'true'));
   await user.keyboard('{ArrowDown}{Enter}');
-  expect(screen.getByLabelText('Current route')).toHaveTextContent('/enquiry?service=PICKUP');
+  expect(screen.getByLabelText('Current route')).toHaveTextContent('/booking');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 

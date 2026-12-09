@@ -3,12 +3,12 @@ export const materialGuides = [
   {
     name: 'Copper scrap',
     href: '/blog/how-to-get-best-price-for-scrap-copper-kerala',
-    description: 'Compare bare wire, pipe and insulated cable. Quotes depend on the copper content and attachments.',
+    description: 'Compare bare wire, pipe and insulated cable. Copper content and attachments affect the buying price.',
   },
   {
     name: 'Aluminium scrap',
     href: '/blog/aluminium-scrap-selling-guide-best-rates',
-    description: 'Separate sections, sheets and cast parts. Rubber, steel fittings and mixed grades can change the quote.',
+    description: 'Separate sections, sheets and cast parts. Rubber, steel fittings and mixed grades can change the buying price.',
   },
   {
     name: 'Iron & steel scrap',

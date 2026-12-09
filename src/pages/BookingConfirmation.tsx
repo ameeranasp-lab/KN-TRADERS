@@ -137,7 +137,7 @@ export default function BookingConfirmation() {
                           <span>{item.material || item.category}</span>
                         </div>
                         <span className="text-sm text-muted-foreground">
-                          {item.weight} {item.unit || 'kg'} · {item.rate === null ? 'Quote required' : `₹${item.rate}/${item.unit || 'kg'}`}
+                          {item.weight} {item.unit || 'kg'} · {item.rate === null ? 'Estimate unavailable' : `₹${item.rate}/${item.unit || 'kg'}`}
                         </span>
                       </div>
                     ))}
@@ -148,7 +148,7 @@ export default function BookingConfirmation() {
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between text-lg font-semibold">
                     <span>Estimated Total</span>
-                    <span className="text-primary">{booking.scrap_items.some(item => Number(item.rate) > 0) ? booking.total_estimate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Quote required'}</span>
+                    <span className="text-primary">{booking.scrap_items.some(item => Number(item.rate) > 0) ? booking.total_estimate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : 'Estimate unavailable'}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     *The estimate covers priced items only and is not a binding purchase offer. Other materials require a quote. Final terms depend on inspection and separately agreed transport.

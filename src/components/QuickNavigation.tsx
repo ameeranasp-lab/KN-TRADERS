@@ -5,11 +5,11 @@ import { useFeature } from "@/hooks/useSiteSettings";
 import { useScrapExperience } from "@/components/scrap/ScrapExperience";
 
 export default function QuickNavigation() {
-  const { openQuote, t } = useScrapExperience();
+  const { t } = useScrapExperience();
   const reduced = useReducedMotion();
   const cinematic = useFeature("cinematicAnimations") && !reduced;
   const actions = [
-    { icon: Calendar, title: t.sellScrap, description: "Prepare material and location details", path: null },
+    { icon: Calendar, title: t.heroSell, description: "Share your materials and pickup location", path: "/booking" },
     { icon: TrendingUp, title: "Check Rates", description: "Compare current indicative prices", path: "/rates" },
     { icon: Phone, title: "Contact Us", description: "Discuss your requirement with the team", path: "/contact" },
     { icon: Clock, title: "Order History", description: "Review your pickup requests", path: "/order-history" },
@@ -21,7 +21,7 @@ export default function QuickNavigation() {
     <ul className="scrap-action-list">{actions.map(item => {
       const Icon = item.icon;
       const content = <><Icon className="scrap-action-icon" aria-hidden /><span><span className="scrap-action-title">{item.title}</span><span className="scrap-action-description">{item.description}</span></span><ArrowUpRight className="scrap-action-arrow" aria-hidden /></>;
-      return <motion.li key={item.title} initial={false} whileHover={cinematic ? { y: -2 } : undefined} transition={{ duration: .2 }}>{item.path ? <Link to={item.path}>{content}</Link> : <button type="button" onClick={() => openQuote()}>{content}</button>}</motion.li>;
+      return <motion.li key={item.path} initial={false} whileHover={cinematic ? { y: -2 } : undefined} transition={{ duration: .2 }}><Link to={item.path}>{content}</Link></motion.li>;
     })}</ul>
   </div></section>;
 }

@@ -68,7 +68,7 @@ it('accepts calculator text only through known pickup fields and never trusts an
   mock.invoke.mockImplementation(accept);
   const catalogItems = [{ rateId: '00000000-0000-4000-8000-000000000002', quantity: '12' }];
   mount({ service: 'PICKUP', allowServiceChange: false, catalogItems, initialDetails: { material: 'Copper wire — 12 kg', quantity: '12 kg', location: 'Pattambi, Kerala', requirement: 'Please assess these materials and confirm collection.', total: '999999', rate: '99999' } });
-  expect(screen.getByLabelText('Service')).toBeDisabled();
+  expect(screen.queryByLabelText('Service')).not.toBeInTheDocument();
   expect(screen.getByLabelText('Material / inventory *')).toHaveValue('Copper wire — 12 kg');
   expect(screen.queryByLabelText('Material photos')).not.toBeInTheDocument();
   fillContact(); verify(); fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
@@ -188,7 +188,7 @@ it('keeps retries stable in memory when session storage is blocked', async () =>
 it.each([
   { bookingsOpen: false, isLoading: false, message: requestCopy.ml.pickupPaused },
   { bookingsOpen: true, isLoading: true, message: requestCopy.ml.pickupLoading },
-])('blocks pickup while settings are paused/loading, without pausing quotations', ({ bookingsOpen, isLoading, message }) => {
+])('blocks pickup while settings are paused/loading, without pausing other services', ({ bookingsOpen, isLoading, message }) => {
   vi.mocked(useSiteSettings).mockReturnValue({ features: { ...DEFAULT_FEATURES, bookingsOpen }, isLoading, refresh: async () => {}, setFeature: async () => false });
   mount({ service: 'PICKUP', initialLanguage: 'ml' });
   expect(screen.getByRole('status')).toHaveTextContent(message);
@@ -196,7 +196,7 @@ it.each([
   expect(window.turnstile?.render).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: requestCopy.ml.submit }));
   expect(mock.invoke).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText(requestCopy.ml.service), { target: { value: 'SCRAP_QUOTE' } });
+  fireEvent.change(screen.getByLabelText(requestCopy.ml.service), { target: { value: 'LOGISTICS' } });
   verify();
   expect(screen.getByRole('button', { name: requestCopy.ml.submit })).not.toBeDisabled();
   expect(screen.queryByText(message)).not.toBeInTheDocument();

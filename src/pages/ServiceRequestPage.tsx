@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
 import ServiceRequestForm from '@/components/business/ServiceRequestForm';
 import { businessDetails } from '@/lib/businessDetails';
 import { requestCopy } from '@/lib/requestCopy';
 import { isRequestService, requestLanguagePreference, type RequestLanguage, type RequestService } from '@/lib/serviceRequests';
+
+import './pickup-page.css';
 
 export default function ServiceRequestPage({ initialService, initialDetails, catalogItems }: { initialService?: RequestService; initialDetails?: Record<string, string>; catalogItems?: { rateId: string; quantity: string }[] }) {
   const { search } = useLocation();
@@ -18,11 +20,15 @@ export default function ServiceRequestPage({ initialService, initialDetails, cat
   const [language, setLanguage] = useState<RequestLanguage>(initialLanguage);
   useEffect(() => setLanguage(initialLanguage), [initialLanguage]);
   const copy = requestCopy[language];
-  return <div className="min-h-screen bg-background" lang={language}>
-    <header className="quiet-public-header border-b"><div className="container max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4"><Link to="/" aria-label={`KN TRADERS — ${copy.home}`}><BrandMark className="kn-brand-header" /></Link><Link to="/" className="inline-flex items-center gap-2 text-sm min-h-11"><ArrowLeft aria-hidden size={17} />{copy.home}</Link></div></header>
+  const pickup = initialService === 'PICKUP';
+  if (service === 'SCRAP_QUOTE') {
+    return <Navigate to="/rates" replace />;
+  }
+  return <div className={`min-h-screen bg-background${pickup ? ' pickup-page' : ''}`} lang={language}>
+    <header className="quiet-public-header border-b"><div className="container max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4"><Link to="/" aria-label={`KN TRADERS — ${copy.home}`}><BrandMark className="kn-brand-header" /></Link><Link to={pickup ? '/rates' : '/'} className="inline-flex items-center gap-2 text-sm min-h-11"><ArrowLeft aria-hidden size={17} />{pickup ? copy.backToRates : copy.home}</Link></div></header>
     <main className="container max-w-6xl mx-auto px-5 py-10 md:py-16 grid lg:grid-cols-[minmax(0,1fr)_18rem] gap-10 lg:gap-14 items-start">
       <ServiceRequestForm key={`${service}-${initialLanguage}`} service={service} initialDetails={initialDetails} catalogItems={catalogItems} allowServiceChange={!initialService} initialLanguage={initialLanguage} onLanguageChange={setLanguage} headingAs="h1" />
-      <aside className="rounded-xl border bg-accent/20 p-6 space-y-6 min-w-0"><div><h2 className="font-semibold mb-3">KN TRADERS</h2><p className="text-sm text-muted-foreground">{copy.intro}</p></div><div className="space-y-4"><a href={`tel:${businessDetails.telephone}`} className="flex gap-3 items-start"><Phone aria-hidden className="h-5 w-5 shrink-0 text-primary" /><span><span className="block text-sm font-medium">{copy.call}</span><span className="text-sm">{businessDetails.phone}</span></span></a><a href={`mailto:${businessDetails.email}`} className="flex gap-3 items-start break-all"><Mail aria-hidden className="h-5 w-5 shrink-0 text-primary" /><span><span className="block text-sm font-medium">{copy.emailTeam}</span><span className="text-sm">{businessDetails.email}</span></span></a></div><div className="text-sm"><h3 className="font-medium mb-2">{copy.locationTitle}</h3><p className="text-muted-foreground">{businessDetails.location}</p></div><div className="text-sm"><h3 className="font-medium mb-2">{copy.businessHours}</h3><p className="text-muted-foreground">{businessDetails.hours.days === 'Everyday' ? copy.everyday : businessDetails.hours.days}<br />{businessDetails.hours.time}</p></div><Link to="/privacy" className="block text-sm underline underline-offset-4">{copy.privacy}</Link></aside>
+      <aside className="request-page-contact rounded-xl border bg-accent/20 p-6 space-y-6 min-w-0"><div><h2 className="font-semibold">KN TRADERS</h2>{!pickup && <p className="mt-3 text-sm text-muted-foreground">{copy.intro}</p>}</div><div className="space-y-4"><a href={`tel:${businessDetails.telephone}`} className="flex gap-3 items-start"><Phone aria-hidden className="h-5 w-5 shrink-0 text-primary" /><span><span className="block text-sm font-medium">{copy.call}</span><span className="text-sm">{businessDetails.phone}</span></span></a><a href={`mailto:${businessDetails.email}`} className="flex gap-3 items-start break-all"><Mail aria-hidden className="h-5 w-5 shrink-0 text-primary" /><span><span className="block text-sm font-medium">{copy.emailTeam}</span><span className="text-sm">{businessDetails.email}</span></span></a></div><div className="text-sm"><h3 className="font-medium mb-2">{copy.locationTitle}</h3><p className="text-muted-foreground">{businessDetails.location}</p></div><div className="text-sm"><h3 className="font-medium mb-2">{copy.businessHours}</h3><p className="text-muted-foreground">{businessDetails.hours.days === 'Everyday' ? copy.everyday : businessDetails.hours.days}<br />{businessDetails.hours.time}</p></div><Link to="/privacy" className="block text-sm underline underline-offset-4">{copy.privacy}</Link></aside>
     </main>
     <div className="container max-w-6xl mx-auto px-5 pb-10"><Link className="text-sm underline underline-offset-4" to={`/track-request?method=code&language=${language}`}>{copy.trackingOtp.title}</Link></div>
   </div>;

@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {requestCopy} from '../src/lib/requestCopy.ts';
 const base=process.env.SERVICE_SMOKE_BASE_URL||'http://127.0.0.1:5175';
 assert.ok(['127.0.0.1','localhost'].includes(new URL(base).hostname),'Smoke tests require a local Vite server');
-const services=['CONTACT','SCRAP_QUOTE','PICKUP','BULK','LOGISTICS','PROPERTY','INTERNATIONAL'];
+const services=['CONTACT','PICKUP','BULK','LOGISTICS','PROPERTY','INTERNATIONAL'];
 const cases=[...services.flatMap(service=>[390,1440].map(width=>({service,width,language:'en'}))),...['hi','ml'].map(language=>({service:'CONTACT',width:390,language}))];
 const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const evidence=[];

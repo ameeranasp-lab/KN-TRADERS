@@ -9,7 +9,7 @@ export default function LogisticsScope() {
     <div className="grid md:grid-cols-3 gap-6">{[
       ['The right load arrangement','Discuss full-load or part-load preferences. Suitability depends on weight, dimensions, cargo compatibility, route and availability—not weight alone.'],
       ['The right vehicle preference','Open-body, covered goods vehicles or flatbed preferences help explain your needs. Vehicle inventory, payload and equipment must be confirmed for each request.'],
-      ['A quote with a clear scope','Distance, vehicle choice, cargo size and weight, packing, loading, unloading, waiting time and site access shape the quotation. Confirm inclusions and additional charges before accepting.'],
+      ['Clear transport charges','Distance, vehicle choice, cargo size and weight, packing, loading, unloading, waiting time and site access affect the price. Confirm what is included and agree any extra charges before proceeding.'],
     ].map(([title,text])=><article key={title}><h3 className="font-semibold text-xl mb-3">{title}</h3><p className="text-sm text-muted-foreground leading-relaxed">{text}</p></article>)}</div>
     <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10 border-t border-border pt-8">{[
       ['Request','Send the complete collection and delivery addresses, PINs, cargo and timing.'],

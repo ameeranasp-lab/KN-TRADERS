@@ -137,7 +137,6 @@
   white-space: nowrap;
 }
 
-.home-scrap-rates__quote,
 .home-scrap-rates__retry,
 .home-scrap-rates__catalog {
   display: inline-flex;
@@ -154,6 +153,8 @@
 
 .home-scrap-rates__pending {
   color: #b8c8d9;
+  font-size: 0.75rem;
+  text-align: right;
 }
 
 .home-scrap-rates__foot {

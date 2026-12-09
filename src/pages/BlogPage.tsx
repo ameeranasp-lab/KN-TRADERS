@@ -176,11 +176,11 @@ export default function BlogPage() {
         >
           <h2 className="text-2xl font-bold mb-4">Ready to Sell Your Scrap?</h2>
           <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-            Send a scrap enquiry from anywhere in India. Our team will confirm your quote and pickup arrangements.
+            Share your material and location so our team can assess pickup availability and discuss the buying price.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button size="lg" onClick={() => navigate('/booking')}>
-              Sell Scrap
+              Request a pickup
             </Button>
             <Button size="lg" variant="outline" onClick={() => navigate('/rates')}>
               View Current Rates

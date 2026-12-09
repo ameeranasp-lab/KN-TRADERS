@@ -21,7 +21,7 @@ const date: DetailField = { key: 'date', label: 'date', max: 10, kind: 'date' };
 const serviceFields: Record<RequestService, DetailField[]> = {
   CONTACT: [],
   SCRAP_QUOTE: [location, { key: 'material', label: 'material', required: true, min: 2, max: 1000, kind: 'textarea' }, quantity],
-  PICKUP: [location, { key: 'material', label: 'material', required: true, min: 2, max: 1000, kind: 'textarea' }, quantity, date],
+  PICKUP: [{ key: 'material', label: 'material', required: true, min: 2, max: 1000, kind: 'textarea' }, quantity, date, location],
   BULK: [location, { key: 'inventory', label: 'inventory', required: true, min: 10, max: 3000, kind: 'textarea' }, { key: 'grades', label: 'grades', required: true, min: 2, max: 1000 }, { key: 'siteAccess', label: 'siteAccess', required: true, min: 2, max: 1000 }, { ...quantity, required: true, min: 2 }, date],
   LOGISTICS: [{ key: 'origin', label: 'origin', required: true, min: 2, max: 300 }, { key: 'destination', label: 'destination', required: true, min: 2, max: 300 }, quantity, date],
   PROPERTY: [{ key: 'purpose', label: 'purpose', required: true, max: 4, kind: 'purpose' }, location, { key: 'budget', label: 'budget', max: 120 }, date],
@@ -99,6 +99,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
   const alert = useRef<HTMLDivElement>(null);
   const copy = requestCopy[language];
   const fields = fieldsFor(service, details.purpose);
+  const fixedPickup = !allowServiceChange && service === 'PICKUP';
   const enabled = serviceRequestsEnabled();
   const { features, isLoading: settingsLoading } = useSiteSettings();
   const pickupOpen = !settingsLoading && features.bookingsOpen;
@@ -176,8 +177,8 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
     catch { setReceiptMessage('copyFailed'); }
   }
   function startAnother() { setReceipt(null); setReceiptMessage(''); setContact({ name: '', phone: '', email: '' }); setDetails({}); setConsent(false); setMessage(''); setErrors({}); attempt.current = null; }
-  return <section lang={language} className="space-y-6 min-w-0" aria-labelledby={`${id}-title`}>
-    <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><Heading id={`${id}-title`} className="text-2xl md:text-3xl font-semibold">{receipt ? copy.received : copy.formTitle}</Heading><p className="text-muted-foreground mt-2">{receipt ? copy.saveReceipt : copy.intro}</p></div>
+  return <section lang={language} className="space-y-6 min-w-0" data-pickup-form={fixedPickup || undefined} aria-labelledby={`${id}-title`}>
+    <div className="request-form-heading flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><Heading id={`${id}-title`} className="text-2xl md:text-3xl font-semibold">{receipt ? copy.received : fixedPickup ? copy.pickupTitle : copy.formTitle}</Heading><p className="text-muted-foreground mt-2">{receipt ? copy.saveReceipt : fixedPickup ? copy.pickupIntro : copy.intro}</p></div>
       <div className="space-y-1"><Label htmlFor={`${id}-language`}>{copy.language}</Label><select id={`${id}-language`} value={language} disabled={busy} onChange={event => selectLanguage(event.target.value as RequestLanguage)} className="block rounded-md border bg-background p-2 min-h-11">{Object.entries(requestLanguageNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></div></div>
     {receipt ? <div className="rounded-xl border border-primary/30 bg-accent/20 p-5 md:p-7 space-y-5">
       <h2 ref={receiptHeading} tabIndex={-1} className="text-xl font-semibold flex items-center gap-2 focus:outline-none"><CheckCircle2 aria-hidden className="text-primary shrink-0" />{copy.receiptTitle}</h2>
@@ -192,9 +193,9 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
       {enabled && pickupBlocked && <p role="status" className="rounded-lg border p-4 text-sm">{settingsLoading ? copy.pickupLoading : copy.pickupPaused}</p>}
       <p className="text-xs text-muted-foreground">{copy.requiredHint}</p>
       <fieldset disabled={busy} className="space-y-6 min-w-0">
-        <div className="space-y-2"><Label htmlFor={`${id}-service`}>{copy.service}</Label><select id={`${id}-service`} value={service} disabled={!allowServiceChange} onChange={event => selectService(event.target.value as RequestService)} className="w-full border rounded-md bg-background p-3 min-h-11">{requestServices.map(value => <option key={value} value={value}>{copy.services[value]}</option>)}</select></div>
+        {!fixedPickup && <div className="space-y-2"><Label htmlFor={`${id}-service`}>{copy.service}</Label><select id={`${id}-service`} value={service} disabled={!allowServiceChange} onChange={event => selectService(event.target.value as RequestService)} className="w-full border rounded-md bg-background p-3 min-h-11">{requestServices.filter(value => value !== 'SCRAP_QUOTE' || value === service).map(value => <option key={value} value={value}>{copy.services[value]}</option>)}</select></div>}
         <fieldset className="grid sm:grid-cols-2 gap-5 min-w-0"><legend className="text-lg font-semibold mb-4">{copy.detailsTitle}</legend>
-          {fields.map(field => <div key={field.key} className={`space-y-2 min-w-0 ${field.kind === 'textarea' ? 'sm:col-span-2' : ''}`}><Label htmlFor={`${id}-${field.key}`}>{copy[field.label]}{field.required ? ' *' : !['company', 'date', 'budget', 'timezone'].includes(field.key) ? ` (${copy.optional})` : ''}</Label>
+          {fields.map(field => <div key={field.key} className={`space-y-2 min-w-0 ${field.kind === 'textarea' || (fixedPickup && field.key === 'location') ? 'sm:col-span-2' : ''}`}><Label htmlFor={`${id}-${field.key}`}>{copy[field.label]}{field.required ? ' *' : !['company', 'date', 'budget', 'timezone'].includes(field.key) ? ` (${copy.optional})` : ''}</Label>
             {field.kind === 'purpose' || field.kind === 'requestedService' ? <select id={`${id}-${field.key}`} required value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} className="w-full border rounded-md bg-background p-3 min-h-11" {...ariaError(field.key)}><option value="">{copy.choose}</option>{Object.entries(field.kind === 'purpose' ? copy.purposes : copy.internationalServices).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
               : field.kind === 'textarea' ? <Textarea id={`${id}-${field.key}`} required={field.required} minLength={field.min} maxLength={field.max} rows={field.key === 'requirement' ? 4 : 3} value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} {...ariaError(field.key)} />
                 : <Input id={`${id}-${field.key}`} type={field.kind === 'date' ? 'date' : 'text'} min={field.kind === 'date' ? indiaDateKey() : undefined} required={field.required} minLength={field.min} maxLength={field.max} value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} {...ariaError(field.key)} />}
@@ -206,7 +207,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
         <p className="text-xs text-muted-foreground">{['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(service) ? copy.attachmentsAfter : copy.files} {service !== 'CONTACT' && copy.estimate}</p>
         <div className="space-y-2"><label className="flex items-start gap-3 text-sm leading-relaxed"><input id={`${id}-consent`} type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={consent} required onChange={event => setConsent(event.target.checked)} {...ariaError('consent')} /><span>{copy.consent} <Link className="underline underline-offset-4" to="/privacy">{copy.privacy}</Link></span></label>{errorFor('consent')}</div>
         {enabled && !pickupBlocked && <fieldset className="space-y-3"><legend className="text-sm font-medium mb-2">{copy.verification}</legend><ServiceRequestVerification key={`${verificationKey}-${language}`} language={language} onToken={setToken} /><Button type="button" size="sm" variant="outline" onClick={() => { setToken(''); setVerificationKey(value => value + 1); }}>{copy.reloadVerification}</Button></fieldset>}
-        <Button type="submit" disabled={!enabled || pickupBlocked || !token || busy} className="h-auto min-h-12 whitespace-normal"><Send aria-hidden className="h-4 w-4" />{busy ? copy.submitting : copy.submit}</Button>
+        <Button type="submit" disabled={!enabled || pickupBlocked || !token || busy} className="request-form-submit h-auto min-h-12 whitespace-normal"><Send aria-hidden className="h-4 w-4" />{busy ? copy.submitting : copy.submit}</Button>
       </fieldset>
       {message && <div ref={alert} role="alert" tabIndex={-1} className="rounded-lg border border-destructive/30 p-4 space-y-2 text-sm focus:outline-none"><p>{copy[message]}</p>{message === 'unconfirmed' && <p>{copy.retry}</p>}</div>}
     </form>}

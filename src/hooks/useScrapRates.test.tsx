@@ -86,4 +86,21 @@ describe('database rate lifecycle',()=>{
   expect(result.current.rates[0]).toMatchObject({rate:200,lastUpdated:row.updated_at});
   expect(scrapRates.Metal.Copper).toBe(0);
  });
+ it('refreshes a visible page when realtime does not deliver an update', async () => {
+  vi.useFakeTimers();
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  try {
+   const { result } = renderHook(() => useScrapRates());
+   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+   mocks.fetch.mockResolvedValue({ data: [{ ...row, rate: 275 }], error: null });
+   visibility.mockReturnValue('hidden');
+   await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+   expect(result.current.rates[0].rate).toBe(200);
+   visibility.mockReturnValue('visible');
+   await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+   expect(result.current.rates[0].rate).toBe(275);
+  } finally {
+   vi.useRealTimers();
+  }
+ });
 });

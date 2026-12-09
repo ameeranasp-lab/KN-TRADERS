@@ -8,7 +8,7 @@ import { useScrapExperience } from "@/components/scrap/ScrapExperience";
 import "@/components/scrap/premium-scrap.css";
 
 export default function HeroSection() {
-  const { openQuote, t, language } = useScrapExperience();
+  const { t, language } = useScrapExperience();
   const reduced = useReducedMotion();
   const cinematic = useFeature("cinematicAnimations") && !reduced;
 
@@ -21,8 +21,8 @@ export default function HeroSection() {
             <h1 id="scrap-hero-title" lang={language}>{t.heroTitle}</h1>
             <p className="scrap-hero-description" lang={language}>{t.heroCoverage}</p>
             <div className="scrap-hero-actions">
-              <Button size="lg" className="min-h-12 h-auto py-3 whitespace-normal" onClick={() => openQuote()} lang={language}>
-                <Calendar aria-hidden className="h-5 w-5" />{t.heroSell}<ArrowUpRight aria-hidden />
+              <Button size="lg" className="min-h-12 h-auto py-3 whitespace-normal" asChild>
+                <Link to="/booking" lang={language}><Calendar aria-hidden className="h-5 w-5" />{t.heroSell}<ArrowUpRight aria-hidden /></Link>
               </Button>
               <Button variant="outline" size="lg" className="min-h-12 h-auto py-3 whitespace-normal" asChild>
                 <Link to="/rates"><TrendingUp aria-hidden className="h-5 w-5" /><span lang={language}>{t.checkRates}</span></Link>

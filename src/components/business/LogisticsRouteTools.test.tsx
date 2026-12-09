@@ -22,7 +22,7 @@ describe('route planning customer journey',()=>{
   fireEvent.change(screen.getByLabelText('Cargo weight'),{target:{value:'500'}});
   fireEvent.change(screen.getByLabelText('Published vehicle option for estimate'),{target:{value:'Synthetic LCV (test only)'}});
   expect(document.querySelector('[data-freight-estimate]')).toHaveTextContent('₹3,000 – ₹3,600');
-  const link=screen.getByRole('link',{name:'Discuss this freight quote on WhatsApp'});
+  const link=screen.getByRole('link',{name:'Discuss transport on WhatsApp'});
   const url=new URL(link.getAttribute('href')!);
   expect(url.origin+url.pathname).toBe('https://wa.me/919497871067');
   expect(url.searchParams.get('text')).toContain('Origin PIN: 679303');

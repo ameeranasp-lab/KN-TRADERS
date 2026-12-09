@@ -36,7 +36,7 @@ export default function BulkScrapContent() {
     </section>
 
     <section aria-labelledby="bulk-checklist" className="rounded-xl bg-accent/30 border border-primary/10 p-5 md:p-8">
-      <h2 id="bulk-checklist" className="text-xl md:text-2xl font-bold mb-4">What to send for a factory scrap quotation</h2>
+      <h2 id="bulk-checklist" className="text-xl md:text-2xl font-bold mb-4">What to send for a factory scrap assessment</h2>
       <ul className="list-disc pl-5 space-y-3 text-muted-foreground leading-relaxed">
         <li><strong className="text-foreground">Materials:</strong> separate quantities for steel, copper, aluminium, brass and mixed machinery; note known grades and attachments.</li>
         <li><strong className="text-foreground">Quantity:</strong> state kg or metric tonnes and whether each weight is measured or estimated. One metric tonne equals 1,000 kg.</li>
@@ -50,7 +50,7 @@ export default function BulkScrapContent() {
 
     <section aria-labelledby="bulk-terms" className="card-gradient rounded-xl border border-border/50 p-5 md:p-8 shadow-soft">
       <h2 id="bulk-terms" className="text-xl md:text-2xl font-bold mb-4">Compare the full offer, not just the headline rate</h2>
-      <p className="text-muted-foreground leading-relaxed mb-4">Start with the <a href="/rates" className="text-accent-foreground underline underline-offset-4">listed scrap buying rates</a>, then request a quote for your actual lot. References are not fixed nationwide offers. For mixed material, confirm whether each grade is weighed separately or one price covers the whole lot.</p>
+      <p className="text-muted-foreground leading-relaxed mb-4">Check the <a href="/rates" className="text-accent-foreground underline underline-offset-4">listed scrap buying rates</a>, then send your lot details for assessment. For mixed material, confirm whether the team will weigh each grade separately or agree one price for the whole lot.</p>
       <dl className="space-y-5">
         <div><dt className="font-semibold mb-1">Weighing and deductions</dt><dd className="text-muted-foreground leading-relaxed">Agree on the weighing location, gross and tare records, packaging, attachments and accepted net material weight. Ask how disputed weights or grades will be resolved before handover.</dd></div>
         <div><dt className="font-semibold mb-1">Loading and transport</dt><dd className="text-muted-foreground leading-relaxed">Confirm who provides labour, lifting equipment and transport, who pays, and the site-access conditions. Do not assume free transport, nationwide collection at every address or dismantling included in the purchase price.</dd></div>
