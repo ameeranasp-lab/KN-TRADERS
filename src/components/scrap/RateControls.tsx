@@ -2,21 +2,20 @@ import { useId, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import type { ScrapRate } from '@/data/scrapRates';
 import { categoriesFor } from '@/lib/scrapUx';
-import { filterCatalog, type CatalogFilter, type SortOrder } from '@/lib/scrapCatalog';
+import { filterCatalog, type CatalogFilter, type CatalogMaterial, type SortOrder } from '@/lib/scrapCatalog';
 import { materialTranslation } from '@/lib/scrapLanguages';
 import { useScrapExperience } from './ScrapExperience';
 
-export function useRateCatalog(rates: ScrapRate[]) {
+export function useRateCatalog<T extends CatalogMaterial>(rates: T[], showAll = false) {
   const { language } = useScrapExperience();
   const [filter,setFilter] = useState<CatalogFilter>({search:'',category:'All',unit:'all',sort:'category',priceAvailability:'all'});
   const [limit,setLimit] = useState(8);
   const matches = filterCatalog(rates,filter,name => materialTranslation(name,language));
   const update = (next: Partial<CatalogFilter>) => {setFilter(old => ({...old,...next}));setLimit(8);};
-  return { filter, update, matches, visible:matches.slice(0,limit), categories:categoriesFor(rates),
+  return { filter, update, matches, visible:showAll ? matches : matches.slice(0,limit), categories:categoriesFor(rates),
     units:[...new Set(rates.map(r=>r.unit.trim().toLowerCase()))].sort(),
-    more:()=>setLimit(old=>old+8), less:()=>setLimit(8), expanded:limit>8, hasMore:limit<matches.length };
+    more:()=>setLimit(old=>old+8), less:()=>setLimit(8), expanded:!showAll && limit>8, hasMore:!showAll && limit<matches.length };
 }
 type Catalog = ReturnType<typeof useRateCatalog>;
 export function RateControls({ catalog, compact = false }: { catalog: Catalog; compact?: boolean }) {

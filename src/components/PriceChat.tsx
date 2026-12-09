@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 const ReactMarkdown = lazy(() => import("react-markdown"));
 import { Bot, Loader2, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -18,8 +19,16 @@ const SUGGESTIONS = [
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-price-chat`;
 
-export default function PriceChat() {
+export default function PriceChat({ inline = false }: { inline?: boolean }) {
+  const { features, isLoading } = useSiteSettings();
+  // Wait for saved settings so disabled widgets never flash on load.
+  if (isLoading || !features.priceChat) return null;
+  return <PriceChatPanel inline={inline} />;
+}
+
+function PriceChatPanel({ inline }: { inline: boolean }) {
   const navigate = useNavigate();
+  const panelId = useId();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -33,6 +42,12 @@ export default function PriceChat() {
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    setOpen(false);
+    launcherRef.current?.focus();
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -124,25 +139,32 @@ export default function PriceChat() {
   return (
     <>
       <motion.button
+        ref={launcherRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="kn-floating-contact kn-price-launcher fixed right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-3 py-2.5 text-primary-foreground shadow-lg sm:px-4 sm:py-3 md:right-8"
+        className={inline
+          ? "inline-flex min-h-11 items-center gap-2 rounded-lg border border-input bg-background px-3 text-sm font-medium text-foreground"
+          : "kn-floating-contact kn-price-launcher fixed right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-3 py-2.5 text-primary-foreground shadow-lg sm:px-4 sm:py-3 md:right-8"}
         aria-label="Ask the AI price assistant"
-        initial={reduceMotion ? undefined : { scale: 0, opacity: 0 }}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        initial={reduceMotion || inline ? undefined : { scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.7, type: "spring", stiffness: 300 }}
         whileHover={reduceMotion ? undefined : { scale: 1.05 }}
         whileTap={reduceMotion ? undefined : { scale: 0.95 }}
       >
-        {open ? <X className="h-6 w-6 sm:h-7 sm:w-7" /> : <Sparkles className="h-6 w-6 sm:h-7 sm:w-7" />}
+        {open ? <X size={inline ? 17 : 24} aria-hidden="true" /> : <Sparkles size={inline ? 17 : 24} aria-hidden="true" />}
         <span className="text-xs font-medium sm:text-sm">{open ? "Close" : "AI Price Check"}</span>
       </motion.button>
 
       <AnimatePresence>
         {open && (
           <motion.div
+            id={panelId}
             role="dialog"
             aria-label="AI price assistant"
+            onKeyDown={event => { if (event.key === 'Escape') close(); }}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
@@ -157,6 +179,7 @@ export default function PriceChat() {
                 <p className="text-sm font-semibold leading-tight">KN Traders Price Assistant</p>
                 <p className="text-[11px] opacity-80">Indicative estimates • confirm with our team</p>
               </div>
+              {inline && <Button type="button" variant="ghost" size="icon" className="ml-auto shrink-0" aria-label="Close AI price assistant" onClick={close}><X size={19} aria-hidden="true" /></Button>}
             </div>
 
             <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
