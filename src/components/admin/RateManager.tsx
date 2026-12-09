@@ -13,12 +13,14 @@ interface Suggestion {
   id: string;
   category: string;
   material: string;
+  grade?: string | null;
   unit: string;
   current_rate: number | null;
   market_rate: number;
   suggested_rate: number;
   margin_percent: number;
   reasoning: string | null;
+  source_observed_at?: string | null;
   created_at: string;
 }
 
@@ -46,7 +48,7 @@ export default function RateManager() {
       setAutoApply(settings.auto_apply);
       setLastRun(settings.last_run_at);
     }
-    setSuggestions((pending ?? []) as Suggestion[]);
+    setSuggestions(((pending ?? []) as Suggestion[]).filter(row => row.source_observed_at));
     setLoading(false);
   }, []);
 
@@ -75,8 +77,8 @@ export default function RateManager() {
       const result = await callFunction({ margin });
       toast.success(
         result.auto_apply
-          ? `AI updated ${result.applied} rates at a ${result.margin}% margin.`
-          : `AI prepared ${result.suggested} rate suggestions for review.`,
+          ? `Published ${result.applied} sourced rates at a ${result.margin}% target margin.`
+          : `Prepared ${result.suggested} sourced rate suggestions for review.`,
       );
       await load();
     } catch (error) {
@@ -128,13 +130,13 @@ export default function RateManager() {
             AI Price Manager
           </CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            AI researches today's market value and sets buying rates that keep your target profit margin.
+            Buying rates use recent observations from your market feed and your target margin. AI can summarize the evidence for review.
             {lastRun && ` Last run: ${new Date(lastRun).toLocaleString("en-IN")}`}
           </p>
         </div>
         <Button onClick={runAI} disabled={running} className="min-h-[44px]">
           <RefreshCw className={`mr-2 h-4 w-4 ${running ? "animate-spin" : ""}`} />
-          {running ? "Analysing market…" : "Run AI pricing"}
+          {running ? "Checking market feed…" : "Check market feed"}
         </Button>
       </CardHeader>
 
@@ -162,7 +164,7 @@ export default function RateManager() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="auto">Let AI apply rates automatically</Label>
+            <Label htmlFor="auto">Publish sourced rates automatically</Label>
             <div className="flex items-center gap-3">
               <Switch
                 id="auto"
@@ -175,7 +177,7 @@ export default function RateManager() {
               <span className="text-sm text-muted-foreground">{autoApply ? "On — rates go live instantly" : "Off — you approve each change"}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Changes are capped at ±20% per run so prices never swing wildly.
+              Changes over 20% need manual review in the rates editor.
             </p>
           </div>
         </div>
@@ -184,7 +186,7 @@ export default function RateManager() {
           <p className="py-6 text-center text-sm text-muted-foreground">Loading suggestions…</p>
         ) : suggestions.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            No pending suggestions. Run AI pricing to check today's market.
+            No sourced suggestions pending. Check the market feed to refresh.
           </p>
         ) : (
           <>
@@ -221,6 +223,7 @@ export default function RateManager() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">{s.material}</span>
+                        {s.grade && <Badge variant="outline">{s.grade}</Badge>}
                         <Badge variant="outline">{s.category}</Badge>
                         {changed && (
                           <span className={`flex items-center gap-1 text-xs ${up ? "text-emerald-600" : "text-red-600"}`}>
@@ -239,6 +242,9 @@ export default function RateManager() {
                           market ₹{s.market_rate} • {s.margin_percent}% margin
                         </span>
                       </p>
+                      {s.source_observed_at && <p className="mt-1 text-xs text-muted-foreground">
+                        Observed {new Date(s.source_observed_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", timeZoneName: "short" })}
+                      </p>}
                       {s.reasoning && <p className="mt-1 text-xs text-muted-foreground">{s.reasoning}</p>}
                     </div>
                     <div className="flex gap-2">

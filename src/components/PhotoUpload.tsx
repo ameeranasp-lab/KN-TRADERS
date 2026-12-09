@@ -308,7 +308,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                                 }));
                                 toast({
                                   title: 'Items Added',
-                                  description: 'Suggested materials added for review. Enter a measured or customer-estimated quantity before requesting a quote.',
+                                  description: 'Suggested materials added for review. Enter a measured or customer-estimated quantity before requesting pickup.',
                                 });
                               }}
                             >

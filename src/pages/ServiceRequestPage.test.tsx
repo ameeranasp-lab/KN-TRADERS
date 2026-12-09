@@ -10,7 +10,7 @@ afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllEnvs(); vi.restor
 it('carries Malayalam from the calculator preference into pickup and preserves the draft when language changes', () => {
   localStorage.setItem('kn-scrap-language', 'ml');
   render(<MemoryRouter initialEntries={['/booking']}><ServiceRequestPage initialService="PICKUP" initialDetails={{ material: 'Copper — clean wire: 12 kg', location: 'Pattambi' }} /></MemoryRouter>);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(requestCopy.ml.formTitle);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(requestCopy.ml.pickupTitle);
   expect(screen.getByLabelText(`${requestCopy.ml.material} *`)).toHaveValue('Copper — clean wire: 12 kg');
   fireEvent.change(screen.getByLabelText(`${requestCopy.ml.name} *`), { target: { value: 'അനീഷ് കുമാർ' } });
   fireEvent.change(screen.getByLabelText(requestCopy.ml.language), { target: { value: 'hi' } });

@@ -56,7 +56,7 @@ A cable includes insulation and may contain other components. A quote for a kilo
 
 Ask whether the buyer is quoting for the cable as supplied or assessing its recoverable copper content. Do not multiply the full cable weight by a bare-copper rate unless the buyer has explicitly agreed to that basis.
 
-### Prepare a clearer quotation request
+### What to share for pickup assessment
 
 - Keep bare wire, pipe and insulated cable in separate groups where practical.
 - Share close-up photos and one photo showing the size of the whole lot.
@@ -95,9 +95,9 @@ No. The buyer, grade, quantity and logistics can change the offered rate. Compar
 
 Not necessarily. Consider the buyer's grading requirements, recovered weight, labour and handling costs before deciding.
 
-**How do I request a copper scrap quote?**
+**How do I request copper scrap pickup?**
 
-[Contact KN TRADERS](/contact) with your photos, material description, estimated weight and location, or [send a scrap sale enquiry](/booking). Acceptance, collection and payment terms are confirmed with the team.
+[Request a pickup](/booking) with your material description, estimated weight and location. [Contact KN TRADERS](/contact) if you need help preparing the details. Our team confirms acceptance, collection and payment terms.
     `
   },
   {
@@ -118,13 +118,13 @@ Electronic waste (e-waste) includes old phones, computers, TVs, and appliances. 
 
 ### Common E-Waste Items and Their Value
 
-| Item | Average Rate |
+| Item | Rate guidance |
 |------|--------------|
-| Mobile Phones | Request current quote |
-| Laptops | Request current quote |
-| Computer Scrap | Request current quote |
-| PCB Boards | Request current quote |
-| Old TVs | Request current quote |
+| Mobile Phones | Confirm after assessment |
+| Laptops | Confirm after assessment |
+| Computer Scrap | Confirm after assessment |
+| PCB Boards | Confirm after assessment |
+| Old TVs | Confirm after assessment |
 
 ### Why E-Waste Recycling Matters
 
@@ -176,15 +176,15 @@ Contact the team to confirm accepted equipment and downstream handling arrangeme
 
 Paper recycling is essential for environmental sustainability. While individual rates may seem small, regular collection can generate significant income.
 
-### Current Paper Scrap Rates in India
+### Common paper scrap categories
 
 | Paper Type | Rate per kg |
 |------------|-------------|
-| Newspaper | Request current quote |
-| Cardboard | Request current quote |
-| Books | Request current quote |
-| Office Paper | Request current quote |
-| Magazines | Request current quote |
+| Newspaper | Confirm after assessment |
+| Cardboard | Confirm after assessment |
+| Books | Confirm after assessment |
+| Office Paper | Confirm after assessment |
+| Magazines | Confirm after assessment |
 
 ### Tips to Maximize Paper Scrap Earnings
 
@@ -215,11 +215,11 @@ Office paper and white paper fetch higher rates than mixed paper.
 
 ### Monthly Collection Strategy
 
-Track your actual paper weight over time and request a current quote before arranging collection.
+Track your actual paper weight over time and confirm the buying price before arranging collection.
 
-**Businesses and Offices**: Have a bulk paper lot? [Contact us](/contact) to confirm acceptance, available collection options and a current quote.
+**Businesses and offices** can [contact us](/contact) to confirm acceptance, available collection options and price for a bulk paper lot.
 
-**Ready to clear your paper pile?** [Send a paper scrap enquiry](/booking) and agree on weighing, transport and payment terms with the team.
+**Ready to clear your paper pile?** [Request a pickup](/booking) and agree on weighing, transport and payment terms with the team.
     `
   },
   {
@@ -296,7 +296,7 @@ For business quantities, [request a bulk industrial scrap assessment](/bulk-indu
 
 **What is today's aluminium scrap rate in Kerala?**
 
-Start with the listed aluminium buying reference and its update time, then request a current quote for your grade and quantity. A Kerala reference may differ from a quote elsewhere in India.
+Start with the listed aluminium rate and its update time, then share your grade, quantity and location for assessment. The buying price can vary by location.
 
 **Are window frames and cast parts priced the same?**
 
@@ -306,7 +306,7 @@ Not necessarily. Their composition, fittings and processing requirements can dif
 
 Yes. Share the location and lot details so the team can confirm acceptance and transport availability.
 
-[Discuss your aluminium scrap](/contact) or [send a sale enquiry](/booking). Final arrangements are agreed after the team reviews the material.
+[Request a pickup](/booking) or [discuss your aluminium scrap](/contact). Our team reviews the material with you before agreeing the final arrangements.
     `
   },
   {
@@ -544,7 +544,7 @@ Do not assume the base metal from the surface colour. Tell the buyer what is kno
 
 Yes. Share the material details and location so the team can confirm acceptance and transport arrangements.
 
-[Discuss a brass scrap quote](/contact) or [submit your scrap sale enquiry](/booking). Final buying and payment terms are agreed for the individual lot.
+[Request a pickup](/booking) or [discuss your brass scrap](/contact). Our team confirms the buying and payment terms for your lot.
     `
   }
 ];

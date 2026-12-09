@@ -18,12 +18,12 @@ it('turns different scrap intents into relevant preparation details and real act
   expect(screen.getByRole('link', { name: 'Explore current rates' })).toHaveAttribute('href', '/rates');
   expect(screen.getByRole('list')).toHaveTextContent('Approximate quantity and unit');
 
-  await user.click(screen.getByRole('button', { name: 'Prepare a sale' }));
-  expect(screen.getByRole('button', { name: 'Prepare a sale' })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(screen.getByRole('button', { name: 'Request a pickup' }));
+  expect(screen.getByRole('button', { name: 'Request a pickup' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'Check material prices' })).toHaveAttribute('aria-pressed', 'false');
-  expect(screen.getByRole('link', { name: 'Request a scrap quote' })).toHaveAttribute('href', '/enquiry?service=SCRAP_QUOTE');
-  expect(screen.getByRole('list')).toHaveTextContent('Collection address and access');
-  expect(screen.getByRole('list')).toHaveTextContent('final terms need confirmation');
+  expect(screen.getByRole('link', { name: 'Send a pickup request' })).toHaveAttribute('href', '/booking');
+  expect(screen.getByRole('list')).toHaveTextContent('Collection address and loading access');
+  expect(screen.getByRole('list')).toHaveTextContent('Preferred date and contact details');
 
   await user.click(screen.getByRole('button', { name: 'Discuss a bulk lot' }));
   expect(screen.getByRole('link', { name: 'Send a bulk scrap enquiry' })).toHaveAttribute('href', '/enquiry?service=BULK');
@@ -36,7 +36,7 @@ it('resets the intent when changing divisions and replaces the checklist and des
   await user.click(screen.getByRole('button', { name: 'Discuss a bulk lot' }));
   await user.click(screen.getByRole('button', { name: 'Logistics' }));
   expect(screen.getByRole('button', { name: 'Move goods' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('link', { name: 'Request a transport quote' })).toHaveAttribute('href', '/enquiry?service=LOGISTICS');
+  expect(screen.getByRole('link', { name: 'Send a transport enquiry' })).toHaveAttribute('href', '/enquiry?service=LOGISTICS');
   const logisticsList = screen.getByRole('list');
   expect(logisticsList).toHaveTextContent('Origin and destination, including access restrictions.');
   expect(logisticsList).toHaveTextContent('Cargo description, weight and dimensions');

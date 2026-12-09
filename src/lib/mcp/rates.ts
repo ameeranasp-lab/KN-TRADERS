@@ -22,7 +22,7 @@ export async function getLiveRates(): Promise<LiveRate[]> {
  const {data,error}=gradePublicationsEnabled(env('GRADE_RATE_PUBLICATIONS_ENABLED'))
   ? await client.from('live_scrap_rates').select(gradeRateColumns).eq('is_active',true).order('sort_order')
   : await client.from('live_scrap_rates').select(legacyRateColumns).eq('is_active',true).order('sort_order');
- if(error || !Array.isArray(data))throw new Error("Published rates are unavailable. Please contact KN TRADERS for a current quote.");
+ if(error || !Array.isArray(data))throw new Error("Published rates are temporarily unavailable.");
  const result=normalizePublishedRates(data);
  if(result.conflicts.length)throw new Error("Conflicting material rates require administrator review.");
  return result.rates;

@@ -98,37 +98,23 @@ try {
 
     const nav=width<768 ? await page.getByRole('navigation',{name:'Mobile navigation'}).boundingBox() : null;
     const whatsapp=await page.getByRole('link',{name:'Contact us on WhatsApp'}).boundingBox();
-    const dock=await page.getByRole('region',{name:'Your quote cart'}).boundingBox();
+    const dock=await page.getByRole('region',{name:'Your scrap estimate'}).boundingBox();
     if(width<768){
       assert(nav && whatsapp && dock,'mobile controls must be visible');
-      assert(whatsapp.y+whatsapp.height<=dock.y-8,'WhatsApp overlaps quote cart');
+      assert(whatsapp.y+whatsapp.height<=dock.y-8,'WhatsApp overlaps estimate dock');
       assert(dock.y+dock.height<=nav.y-8,'cart overlaps navigation');
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
     await page.screenshot({path:'test-results/scrap-cart-'+width+'.png',fullPage:false});
 
-    // Sell Now opens one review flow containing the complete active cart.
-    const copperInput=page.locator(`[data-material-id="${copperId}"]`);
-    await copperInput.locator('..').locator('..').getByRole('button',{name:'Sell Now',exact:true}).click();
-    const dialog=page.getByRole('dialog');
-    await dialog.getByLabel('Pickup location',{exact:true}).fill('Pattambi yard');
-    await dialog.getByLabel('Optional details',{exact:true}).fill('Please confirm grade and pickup options.');
-    await dialog.getByRole('button',{name:'Review quote',exact:true}).click();
-    assert.match(await dialog.locator('[data-review-total]').innerText(),/12,000/);
-    const href=await dialog.getByRole('link',{name:'Continue in WhatsApp',exact:true}).getAttribute('href');
-    assert.match(decodeURIComponent(href),/Copper \[Bare bright\]: 50 kg/);
-    assert.match(decodeURIComponent(href),/Laptops: 2 piece/);
-    assert.match(decodeURIComponent(href),/Pattambi yard/);
-    assert.equal(await page.getByRole('link',{name:'Contact us on WhatsApp'}).isVisible(),false);
-    await page.screenshot({path:'test-results/scrap-review-'+width+'.png',fullPage:false});
-    await dialog.getByRole('link',{name:'Use the full Sell Scrap form',exact:true}).click();
+    await page.getByRole('region',{name:'Your scrap estimate'})
+      .getByRole('link',{name:'Request pickup',exact:true}).click();
     await page.waitForURL('**/booking');
     const location=page.getByLabel('Location / address *',{exact:true});
     await location.waitFor();
-    assert.equal(await location.inputValue(),'Pattambi yard');
+    assert.equal(await location.inputValue(),'');
     assert.equal(await page.getByLabel('Material / inventory *',{exact:true}).inputValue(),'Copper · Bare bright: 50 kg\nLaptops: 2 piece');
-    assert.equal(await page.getByLabel('Your requirement *',{exact:true}).inputValue(),'Please confirm grade and pickup options.');
-    assert.equal(await page.getByLabel('Service',{exact:true}).inputValue(),'PICKUP');
+    await page.getByRole('heading',{name:'Request a scrap pickup',exact:true}).waitFor();
     const handoff=await page.evaluate(()=>history.state?.usr);
     assert.deepEqual(handoff.quoteItems.map(({rateId,grade,quantity,unit})=>({rateId,grade,quantity,unit})),[
       {rateId:copperId,grade:'Bare bright',quantity:'50',unit:'kg'},
@@ -145,14 +131,17 @@ try {
     await page.getByRole('searchbox',{name:'Search materials',exact:true}).fill('Copper');
     assert.equal(await page.locator(`[data-material-id="${copperId}"]`).inputValue(),'50');
     await page.getByRole('searchbox',{name:'Search materials',exact:true}).fill('');
+    await page.getByRole('button',{name:'Filters',exact:true}).click();
     await page.getByLabel('Rate unit',{exact:true}).selectOption('piece');
     assert.equal(await page.locator(`[data-material-id="${laptopId}"]`).inputValue(),'2');
-    await page.getByRole('region',{name:'Your quote cart'}).getByRole('button',{name:'Clear / reset',exact:true}).click();
+    await page.getByRole('region',{name:'Your scrap estimate'}).getByRole('button',{name:'Clear / reset',exact:true}).click();
     assert.equal(await page.locator('[data-cart-total]').count(),0);
     await page.waitForFunction(()=>localStorage.getItem('kn-estimate-v1')===null);
     await page.reload({waitUntil:'networkidle'});
     await page.locator('[data-catalog-controls]').waitFor();
     assert.equal(await page.locator('[data-cart-total]').count(),0,'Clearing the cart persists after reload');
+    await page.goto('http://127.0.0.1:4185/enquiry?service=SCRAP_QUOTE');
+    await page.waitForURL('**/rates');
     assert.equal(writes.length,0,'browser test unexpectedly wrote remote data: '+writes.join(', '));
     assert.deepEqual(errors,[],'runtime errors');
     await context.close();

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 const navItems = [
   { icon: Home, label: "Home", path: "/" },
   { icon: TrendingUp, label: "Rates", path: "/rates" },
-  { icon: Calendar, label: "Sell", path: "/booking" },
+  { icon: Calendar, label: "Pickup", path: "/booking" },
   { icon: Clock, label: "Orders", path: "/order-history" },
   { icon: Phone, label: "Contact", path: "/contact" },
 ];
@@ -28,7 +28,7 @@ export default function MobileNavBar() {
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
-          const isSell = item.label === "Sell";
+          const isPickup = item.path === "/booking";
           
           return (
             <motion.button
@@ -37,7 +37,7 @@ export default function MobileNavBar() {
               aria-current={isActive ? "page" : undefined}
               onClick={() => navigate(item.path)}
               className={`flex flex-col items-center justify-center gap-0.5 min-w-0 flex-1 min-h-11 py-2 px-1 mx-0.5 rounded-xl transition-colors relative ${
-                isSell 
+                isPickup
                   ? "bg-primary text-primary-foreground" 
                   : isActive 
                     ? "text-primary" 

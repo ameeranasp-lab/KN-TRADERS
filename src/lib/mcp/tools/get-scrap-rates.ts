@@ -19,7 +19,7 @@ export default defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ category, material }) => {
     let live: Awaited<ReturnType<typeof getLiveRates>>;
-    try { live = await getLiveRates(); } catch { return { content: [{ type:'text', text:'Published rates are unavailable. Contact KN TRADERS for a current quote.' }], isError:true }; }
+    try { live = await getLiveRates(); } catch { return { content: [{ type:'text', text:'Published rates are temporarily unavailable.' }], isError:true }; }
     const selected = live.filter(
       (r) =>
         (!category || r.category.toLowerCase() === category.toLowerCase()) &&
@@ -28,7 +28,7 @@ export default defineTool({
 
     const rates=selected.map(rate=>({...rate,rate:canEstimateRate(rate)?rate.rate:null,quote_required:!canEstimateRate(rate)}));
     const text = selected.length
-      ? selected.map((r) => `${rateLabel(r)} (${r.category}): ${canEstimateRate(r) ? `₹${r.rate}/${r.unit}` : 'Request Current Quote'} — ${r.description}`).join("\n")
+      ? selected.map((r) => `${rateLabel(r)} (${r.category}): ${canEstimateRate(r) ? `₹${r.rate}/${r.unit}` : 'No current rate'} — ${r.description}`).join("\n")
       : "No matching scrap rates found.";
 
     return { content: [{ type: "text", text }], structuredContent: { rates } };

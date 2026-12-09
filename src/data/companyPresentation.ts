@@ -18,7 +18,7 @@ export const scrapHomepage = {
   pickup: { label: 'Request a pickup', href: '/booking' },
   shortcuts: [
     { label: 'Bulk scrap', detail: 'Factory and industrial lots', href: '/bulk-industrial-scrap' },
-    { label: 'Transport quote', detail: 'Share your route and cargo', href: '/enquiry?service=LOGISTICS' },
+    { label: 'Transport enquiry', detail: 'Share your route and cargo', href: '/enquiry?service=LOGISTICS' },
     { label: 'Property enquiry', detail: 'Buy, sell, rent or let', href: '/enquiry?service=PROPERTY' },
     { label: 'Track a request', detail: 'Check your enquiry status', href: '/track-request' },
   ],
@@ -28,13 +28,13 @@ export const companyDivisions = [
   {
     name: 'Scrap Trading', number: '01', heading: 'Value in every material.',
     detail: 'Metal and industrial scrap is our core. Explore buying rates, understand your materials and prepare a lot for assessment.',
-    action: 'Explore scrap rates', path: '/rates', enquiryHref: '/enquiry?service=SCRAP_QUOTE', secondary: 'Explore Scrap Trading',
+    action: 'Explore scrap rates', path: '/rates', enquiryHref: '/booking', secondary: 'Explore Scrap Trading',
     secondaryPath: '/scrap-trading', caption: 'METAL · MACHINERY · INDUSTRIAL LOTS',
   },
   {
     name: 'Logistics', number: '02', heading: 'A considered way forward.',
     detail: 'All-India transport coordination, shaped around your cargo, route and handling requirements. Discuss arrangements before dispatch.',
-    action: 'Request a transport quote', path: '/enquiry?service=LOGISTICS', enquiryHref: '/enquiry?service=LOGISTICS', secondary: 'Explore Logistics',
+    action: 'Send a transport enquiry', path: '/enquiry?service=LOGISTICS', enquiryHref: '/enquiry?service=LOGISTICS', secondary: 'Explore Logistics',
     secondaryPath: '/logistics', caption: 'ALL INDIA · ROUTE · CARGO · HANDLING',
   },
   {

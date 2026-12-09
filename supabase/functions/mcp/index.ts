@@ -109,7 +109,7 @@ function supabaseAnon() {
 async function getLiveRates() {
   const client = supabaseAnon();
   const { data, error } = gradePublicationsEnabled(env("GRADE_RATE_PUBLICATIONS_ENABLED")) ? await client.from("live_scrap_rates").select(gradeRateColumns).eq("is_active", true).order("sort_order") : await client.from("live_scrap_rates").select(legacyRateColumns).eq("is_active", true).order("sort_order");
-  if (error || !Array.isArray(data)) throw new Error("Published rates are unavailable. Please contact KN TRADERS for a current quote.");
+  if (error || !Array.isArray(data)) throw new Error("Published rates are temporarily unavailable.");
   const result = normalizePublishedRates(data);
   if (result.conflicts.length) throw new Error("Conflicting material rates require administrator review.");
   return result.rates;
@@ -130,13 +130,13 @@ var get_scrap_rates_default = defineTool({
     try {
       live = await getLiveRates();
     } catch {
-      return { content: [{ type: "text", text: "Published rates are unavailable. Contact KN TRADERS for a current quote." }], isError: true };
+      return { content: [{ type: "text", text: "Published rates are temporarily unavailable." }], isError: true };
     }
     const selected = live.filter(
       (r) => (!category || r.category.toLowerCase() === category.toLowerCase()) && (!material || r.material.toLowerCase().includes(material.toLowerCase()))
     );
     const rates = selected.map((rate) => ({ ...rate, rate: canEstimateRate(rate) ? rate.rate : null, quote_required: !canEstimateRate(rate) }));
-    const text = selected.length ? selected.map((r) => `${rateLabel(r)} (${r.category}): ${canEstimateRate(r) ? `\u20B9${r.rate}/${r.unit}` : "Request Current Quote"} \u2014 ${r.description}`).join("\n") : "No matching scrap rates found.";
+    const text = selected.length ? selected.map((r) => `${rateLabel(r)} (${r.category}): ${canEstimateRate(r) ? `\u20B9${r.rate}/${r.unit}` : "No current rate"} \u2014 ${r.description}`).join("\n") : "No matching scrap rates found.";
     return { content: [{ type: "text", text }], structuredContent: { rates } };
   }
 });

@@ -80,7 +80,7 @@ const AboutUs = () => {
       step: 3,
       icon: ClipboardCheck,
       title: "Select Scrap Items",
-      description: "Choose your material and approximate quantity. Where a public rate is available, the calculator provides an indicative estimate; the team confirms the actual quotation."
+      description: "Choose your material and approximate quantity. Where a public rate is available, the calculator provides an indicative estimate. The team confirms the buying price after assessment."
     },
     {
       step: 4,
@@ -324,7 +324,7 @@ const AboutUs = () => {
                       Pickup Assessment
                     </h4>
                     <p className="text-muted-foreground leading-relaxed">
-                      When you submit your address, our team <strong className="text-foreground">reviews the collection requirements</strong> for your location. Transport charges remain pending until a quote is agreed with you.
+                      When you submit your address, our team <strong className="text-foreground">reviews the collection requirements</strong> for your location and discusses any transport charges.
                     </p>
                   </div>
                   
@@ -337,17 +337,17 @@ const AboutUs = () => {
                       For each request, our team provides a <strong className="text-foreground">collection assessment</strong> based on location, material quantity and access. Before a pickup is confirmed:
                     </p>
                     <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                      <li>Any transport charges are <strong className="text-foreground">quoted for your request</strong> and agreed with you</li>
+                      <li>Our team discusses any transport charges for your request</li>
                       <li>Material grades, estimated weight and loading arrangements are reviewed</li>
                       <li>The team confirms applicable charges before collection is scheduled</li>
-                      <li>You can review the quote before accepting the collection arrangements</li>
+                      <li>Review the price and charges before accepting the collection arrangements</li>
                     </ul>
                   </div>
                   
                   <div className="bg-accent/50 rounded-xl p-5 mt-6">
                     <h4 className="font-bold text-foreground mb-2">Transparent Pricing Promise</h4>
                     <p className="text-muted-foreground text-sm">
-                      Website values are material estimates before transport. Our team will confirm the applicable quote and collection terms <strong className="text-foreground">before scheduling your pickup</strong>. Submitting a request does not guarantee collection.
+                      Website values are material estimates before transport. Our team confirms the buying price and collection terms <strong className="text-foreground">before scheduling your pickup</strong>.
                     </p>
                   </div>
                 </div>
@@ -468,7 +468,7 @@ const AboutUs = () => {
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-2xl md:text-4xl font-bold mb-4">Ready to Sell Your Scrap?</h2>
           <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
-            Experience the easiest way to sell scrap across India. Send your material details and location for a quote and pickup assessment.
+            Share your material details and location so our team can assess your pickup request.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 

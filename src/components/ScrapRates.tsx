@@ -5,7 +5,6 @@ import { QuantityInput, MaterialLabel, WeeklyTrend, useScrapExperience } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useFeature } from "@/hooks/useSiteSettings";
 import RateHistoryChart from "@/components/RateHistoryChart";
@@ -40,7 +39,7 @@ const scaleIn = {
 };
 
 export default function ScrapRates() {
-  const { openQuote, t, language, rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
+  const { t, language, rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit,h.grade,h.rateId) === seriesKey(rate.material, rate.unit,rate.grade,rate.id)), rate);
   
@@ -67,18 +66,11 @@ export default function ScrapRates() {
           variants={fadeInUp}
         >
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 md:mb-4">
-            <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Scrap Rate Guide</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Current scrap rates</h2>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground mb-2 px-4">
-            Indicative buying rates — confirm your final quote with our team
+            Compare indicative buying rates and enter a quantity to estimate your scrap value.
           </p>
-          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 mb-4 md:mb-6">
-            <Badge variant="secondary" className="text-xs bg-success/10 text-success border border-success/20">
-              <ShieldCheck className="w-3 h-3 mr-1" />
-              Confirm Current Quote
-            </Badge>
-          </div>
-          
         </motion.div>
         <RateFreshnessPolicy language={language} />
         <RateControls catalog={catalog} />
@@ -103,7 +95,7 @@ export default function ScrapRates() {
                 whileTap={{ scale: 0.97 }}
                 transition={{ delay: index * 0.02 }}
               >
-                <Card className="shadow-soft hover:shadow-medium transition-shadow group cursor-pointer h-full">
+                <Card className="shadow-soft hover:shadow-medium transition-shadow group h-full">
                   <CardHeader className="pb-2 p-3 md:p-6 md:pb-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge variant="secondary" className="text-[10px] md:text-xs px-1.5 md:px-2">
@@ -133,16 +125,6 @@ export default function ScrapRates() {
                     </p>
                     <RateFreshnessDetails rate={item} language={language} />
                     <QuantityInput rate={item} />
-                    <motion.div whileTap={{ scale: 0.95 }}>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="w-full min-h-11 h-auto py-2 mt-3 whitespace-normal text-xs md:text-sm group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                        onClick={() => openQuote(item)}
-                      >
-                        <span lang={language}>{t.sell}</span>
-                      </Button>
-                    </motion.div>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -158,7 +140,7 @@ export default function ScrapRates() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            <p className="text-muted-foreground text-sm md:text-base">No materials found matching your search.</p>
+            <p className="text-muted-foreground text-sm md:text-base">{rates.length ? "No materials match your filters." : "No rates have been published yet."}</p>
           </motion.div>
         )}
 

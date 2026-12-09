@@ -6,7 +6,7 @@ const FloatingWhatsApp = () => {
   const phoneNumber = "919497871067";
   const {pathname}=useLocation();
   const reduced=useReducedMotion();
-  const division=pathname==='/logistics'?'logistics':pathname==='/real-estate'?'real-estate':pathname==='/'||pathname==='/services'?'business':'scrap quotation';
+  const division=pathname==='/logistics'?'logistics':pathname==='/real-estate'?'real-estate':pathname==='/'||pathname==='/services'?'business':'scrap';
   const business=['/','/services','/logistics','/real-estate'].includes(pathname);
   const message = `Hello KN TRADERS, I need help with a ${division} enquiry. Please assist me.`;
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
