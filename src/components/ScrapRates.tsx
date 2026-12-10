@@ -1,159 +1,57 @@
-import { useRateCatalog, RateControls, CatalogPagination } from "@/components/scrap/RateControls";
-import { normalizeCategory, seriesKey, weekTrend } from "@/lib/scrapUx";
-import { useRateHistory } from "@/hooks/useRateHistory";
-import { QuantityInput, MaterialLabel, WeeklyTrend, useScrapExperience } from "@/components/scrap/ScrapExperience";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
-import { useFeature } from "@/hooks/useSiteSettings";
-import RateHistoryChart from "@/components/RateHistoryChart";
-import { canEstimateRate } from '@/lib/rateFreshness';
-import RateFreshnessDetails, { RateFreshnessPolicy } from './scrap/RateFreshnessDetails';
+import { useRateCatalog, RateControls, CatalogPagination } from '@/components/scrap/RateControls';
+import MaterialRateGrid from '@/components/scrap/MaterialRateGrid';
+import { RateFreshnessPolicy } from '@/components/scrap/RateFreshnessDetails';
+import { useScrapExperience } from '@/components/scrap/ScrapExperience';
+import { Button } from '@/components/ui/button';
+import PriceChat from '@/components/PriceChat';
+import { useFeature } from '@/hooks/useSiteSettings';
+import { useRateHistory } from '@/hooks/useRateHistory';
+import RateHistoryChart from '@/components/RateHistoryChart';
+import { buildPublicScrapCatalog } from '@/lib/publicScrapCatalog';
 
-// Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] as const }
-  }
-};
-
-const staggerChildren = {
-  hidden: { opacity: 1 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.05 }
-  }
-};
-
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.9 },
-  visible: { 
-    opacity: 1, 
-    scale: 1,
-    transition: { duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] as const }
-  }
-};
-
-export default function ScrapRates() {
-  const { t, language, rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
+function ScrapRateCatalogue() {
+  const { language, rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
-  const trendFor = (rate: typeof rates[0]) => historyLoading || isTruncated ? null : weekTrend(history.find(h => seriesKey(h.material, h.unit,h.grade,h.rateId) === seriesKey(rate.material, rate.unit,rate.grade,rate.id)), rate);
-  
-  const showRates = useFeature("showRates");
-  const showChart = useFeature("rateHistoryChart");
-  const cinematic = useFeature("cinematicAnimations");
-
-
-  const catalog = useRateCatalog(rates);
-  const filteredRates = catalog.matches;
-
-
-  if (!showRates) return null;
+  const showChart = useFeature('rateHistoryChart');
+  const catalog = useRateCatalog(buildPublicScrapCatalog(rates));
 
   return (
-    <section id="scrap-rates" className="relative py-10 md:py-16 overflow-hidden bg-background">
-      {/* Cinematic background aurora */}
-      {cinematic && <div className="aurora-bg" aria-hidden />}
-      <div className="container mx-auto px-4 relative">
-        <motion.div 
-          className="text-center mb-8 md:mb-12"
-          initial="hidden"
-          animate="visible"
-          variants={fadeInUp}
-        >
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 md:mb-4">
-            <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Current scrap rates</h2>
-          </div>
-          <p className="text-sm sm:text-base text-muted-foreground mb-2 px-4">
-            Compare indicative buying rates and enter a quantity to estimate your scrap value.
+    <section id="scrap-rates" className="relative py-10 md:py-16 bg-background" aria-labelledby="scrap-rates-heading">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-8 md:mb-12">
+          <h2 id="scrap-rates-heading" className="text-2xl sm:text-3xl font-bold">Scrap materials and rates</h2>
+          <p className="text-sm sm:text-base text-muted-foreground mt-3">
+            Compare buying rates by material and enter a quantity to estimate your scrap value.
           </p>
-        </motion.div>
-        <RateFreshnessPolicy language={language} />
+          <div className="mt-4 empty:hidden"><PriceChat inline /></div>
+        </div>
         <RateControls catalog={catalog} />
-        {ratesLoading && <p role="status" className="py-6 text-center text-muted-foreground">Loading current rates…</p>}
-        {ratesError && <div role="alert" className="my-4 p-4 rounded-lg border border-border bg-accent/30"><p className="text-sm">{ratesError}</p><Button variant="outline" className="mt-3" onClick={() => void refreshRates()}>Retry rates</Button></div>}
-        {/* Rates Grid - Mobile optimized */}
-        <motion.div 
-          className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"
-          variants={staggerChildren}
-          initial="hidden"
-          animate="visible"
-        >
-          <AnimatePresence mode="popLayout">
-            {catalog.visible.map((item, index) => (
-              <motion.div
-                key={item.id}
-                layout
-                variants={scaleIn}
-                initial="hidden"
-                animate="visible"
-                exit={{ opacity: 0, scale: 0.8 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ delay: index * 0.02 }}
-              >
-                <Card className="shadow-soft hover:shadow-medium transition-shadow group h-full">
-                  <CardHeader className="pb-2 p-3 md:p-6 md:pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge variant="secondary" className="text-[10px] md:text-xs px-1.5 md:px-2">
-                        {normalizeCategory(item.category)}
-                      </Badge>
-                      {trendFor(item) && <WeeklyTrend trend={trendFor(item)} unit={item.unit} />}
-                    </div>
-                    <CardTitle className="text-sm md:text-lg leading-tight"><MaterialLabel material={item.material} grade={item.grade} /></CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-                    <div className="flex items-end justify-between mb-1.5 md:mb-2">
-                      <div>
-                        <motion.div 
-                          className="text-lg md:text-2xl font-bold text-foreground"
-                          key={item.rate}
-                          initial={{ scale: 1.1, opacity: 0.7 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          {canEstimateRate(item) ? item.rate.toLocaleString('en-IN', {style:'currency',currency:'INR'}) : t.requestCurrentQuote}
-                        </motion.div>
-                        <div className="text-xs md:text-sm text-muted-foreground">per {item.unit}</div>
-                      </div>
-                    </div>
-                    <p className="text-[10px] md:text-sm text-muted-foreground mb-2 md:mb-4 line-clamp-2">
-                      {item.description}
-                    </p>
-                    <RateFreshnessDetails rate={item} language={language} />
-                    <QuantityInput rate={item} />
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        <CatalogPagination catalog={catalog} />
-
-        {!ratesLoading && !ratesError && filteredRates.length === 0 && (
-          <motion.div 
-            className="text-center py-8 md:py-12"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
-            <p className="text-muted-foreground text-sm md:text-base">{rates.length ? "No materials match your filters." : "No rates have been published yet."}</p>
-          </motion.div>
-        )}
-
-        {/* Rate History Chart */}
-        {showChart && (
-          <div className="mt-8 md:mt-12">
-            <RateHistoryChart 
-              availableMaterials={rates.map(r => ({ id:r.id,grade:r.grade,material: r.material, unit: r.unit }))}
-            />
+        {ratesError && (
+          <div role="alert" className="my-4 p-4 rounded-lg border border-border bg-accent/30">
+            <p className="text-sm">{ratesError}</p>
+            <Button variant="outline" className="mt-3" onClick={() => void refreshRates()}>Retry rates</Button>
           </div>
+        )}
+        {catalog.matches.length === 0 ? (
+          <p className="py-8 text-center text-muted-foreground" role="status">No materials match your filters.</p>
+        ) : (
+          <MaterialRateGrid
+            materials={catalog.visible}
+            history={historyLoading || isTruncated ? [] : history}
+            loading={ratesLoading}
+            allowUnpricedPickup
+          />
+        )}
+        <CatalogPagination catalog={catalog} />
+        {rates.length > 0 && <RateFreshnessPolicy language={language} />}
+        {showChart && rates.length > 0 && (
+          <div className="mt-8 md:mt-12"><RateHistoryChart availableMaterials={rates} /></div>
         )}
       </div>
     </section>
   );
 }
 
+export default function ScrapRates() {
+  return useFeature('showRates') ? <ScrapRateCatalogue /> : null;
+}

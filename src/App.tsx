@@ -24,13 +24,12 @@ import './components/brand/brand-system.css';
 
 const queryClient = new QueryClient();
 
-/** Customer-facing widgets that admins can switch off from /admin */
-const GatedWidgets = () => {
-  const { isLoading } = useSiteSettings();
-  const enabled = useFeature("priceChat");
-  // Wait for saved settings before rendering, so disabled widgets never flash on load.
-  if (isLoading || !enabled) return null;
-  return <PriceChat />;
+const FloatingPriceChat = () => {
+  const { pathname } = useLocation();
+  const ratesEnabled = useFeature("showRates");
+  const path = pathname.replace(/\/+$/, '');
+  const hasInlineChat = path === '/rates' || (path === '/scrap-trading' && ratesEnabled);
+  return hasInlineChat ? null : <PriceChat />;
 };
 
 const GatedWhatsApp = () => {
@@ -71,7 +70,7 @@ const App = () => (
               <div className="kn-route-shell">
                 <AnimatedRoutes />
               </div>
-              <GatedWidgets />
+              <FloatingPriceChat />
               <MobileNavBar />
               </ScrapExperienceProvider>
               </BusinessBoundary>

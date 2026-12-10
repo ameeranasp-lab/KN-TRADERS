@@ -65,7 +65,7 @@ try {
     await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});
     await page.locator('[data-catalog-controls]').waitFor();
     await page.screenshot({path:'test-results/scrap-hero-'+width+'.png',fullPage:false});
-    assert.match(await page.locator('[data-catalog-count]').innerText(),/8 \/ 11/);
+    assert.match(await page.locator('[data-catalog-count]').innerText(),/8 \/ 23/);
     assert.equal(await page.getByRole('group',{name:'Material categories'}).getByRole('button',{name:'Plastic',exact:true}).count(),1);
     const pin=page.getByLabel('Indian PIN code');
     await pin.fill('999999');
@@ -126,6 +126,12 @@ try {
     // A reload onto the rates page restores the draft and its current-price total.
     await page.goto('http://127.0.0.1:4185/rates',{waitUntil:'networkidle'});
     await page.reload({waitUntil:'networkidle'});
+    const cards=page.getByRole('list',{name:'Scrap buying rates'}).getByRole('listitem');
+    await cards.first().waitFor();
+    assert.equal(await cards.count(),23,'The rates page shows the complete material catalogue');
+    const unpricedCard=cards.filter({has:page.getByRole('heading',{name:'Lead Batteries',exact:true})});
+    assert.match(await unpricedCard.innerText(),/No current rate/);
+    assert.equal(await unpricedCard.locator('[data-material-id]').count(),0,'Unpublished material cannot enter a priced estimate');
     await page.locator('[data-cart-total]').waitFor();
     assert.match(await page.locator('[data-cart-total]').innerText(),/12,000/);
     await page.getByRole('searchbox',{name:'Search materials',exact:true}).fill('Copper');

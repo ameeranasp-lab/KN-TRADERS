@@ -3,29 +3,22 @@ import { Link } from 'react-router-dom';
 import CorporateNavigation from '@/components/business/CorporateNavigation';
 import RatesGuideContent, { RatesIntroContent } from '@/components/RatesGuideContent';
 import RateHistoryChart from '@/components/RateHistoryChart';
-import { CatalogPagination, RateControls, useRateCatalog } from '@/components/scrap/RateControls';
-import RateFreshnessDetails, { RateFreshnessPolicy } from '@/components/scrap/RateFreshnessDetails';
+import PriceChat from '@/components/PriceChat';
+import { RateControls, useRateCatalog } from '@/components/scrap/RateControls';
+import { RateFreshnessPolicy } from '@/components/scrap/RateFreshnessDetails';
 import {
   LanguageToggle,
-  MaterialLabel,
   PinEnquiry,
-  QuantityInput,
-  WeeklyTrend,
   useScrapExperience,
 } from '@/components/scrap/ScrapExperience';
 import { useRateHistory } from '@/hooks/useRateHistory';
 import { useFeature } from '@/hooks/useSiteSettings';
 import { canEstimateRate } from '@/lib/rateFreshness';
-import { normalizeCategory, seriesKey, weekTrend } from '@/lib/scrapUx';
+import { buildPublicScrapCatalog } from '@/lib/publicScrapCatalog';
+import MaterialRateGrid from '@/components/scrap/MaterialRateGrid';
 import '@/components/business/business.css';
 import './rates-page.css';
 
-const money = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
 const publicationDate = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
   dateStyle: 'medium',
@@ -33,74 +26,32 @@ const publicationDate = new Intl.DateTimeFormat('en-IN', {
 });
 
 function PublishedRates() {
-  const { language, t, rates, ratesLoading, ratesError } = useScrapExperience();
+  const { language, rates, ratesLoading, ratesError } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const showChart = useFeature('rateHistoryChart');
-  const catalog = useRateCatalog(rates);
-  const now = Date.now();
+  const catalog = useRateCatalog(buildPublicScrapCatalog(rates), true);
 
   return (
     <>
       <section className="rates-desk__catalog" aria-labelledby="listed-rates">
         <div className="rates-desk__catalog-heading">
-          <h2 id="listed-rates">Published rates</h2>
+          <h2 id="listed-rates">Scrap materials</h2>
           <LanguageToggle />
         </div>
-        {rates.length > 0 && <RateControls catalog={catalog} compact />}
+        <RateControls catalog={catalog} compact />
         {ratesError && (
-          <p className="rates-desk__notice" role="alert">
-            {rates.length > 0 ? 'Some material rates could not be verified.' : 'Scrap rates could not be loaded.'}
-          </p>
+          <p className="rates-desk__notice" role="alert">{ratesError}</p>
         )}
-        {ratesLoading && rates.length === 0 && <p className="rates-desk__notice" role="status">Loading published rates…</p>}
-        {!ratesLoading && !ratesError && rates.length === 0 && (
-          <p className="rates-desk__notice" role="status">No scrap rates are currently published.</p>
-        )}
-        {rates.length > 0 && catalog.matches.length === 0 && (
+        {catalog.matches.length === 0 ? (
           <p className="rates-desk__notice" role="status">No materials match your filters.</p>
-        )}
-        {catalog.visible.length > 0 && (
-          <div className="rates-desk__list-shell">
-            <div className="rates-desk__list-header" aria-hidden="true">
-              <span>Material &amp; grade</span>
-              <span>Buying rate</span>
-              <span>Estimate</span>
-            </div>
-            <ul className="rates-desk__list" aria-label="Scrap buying rates">
-              {catalog.visible.map(rate => {
-                const current = canEstimateRate(rate, now);
-                const key = seriesKey(rate.material, rate.unit, rate.grade, rate.id);
-                const source = historyLoading || isTruncated
-                  ? undefined
-                  : history.find(series => seriesKey(series.material, series.unit, series.grade, series.rateId) === key);
-                const trend = weekTrend(source, rate, now);
-                return (
-                  <li className="rates-desk__rate" key={rate.id}>
-                    <div className="rates-desk__identity">
-                      <p className="rates-desk__category">{normalizeCategory(rate.category)}</p>
-                      <h3><MaterialLabel material={rate.material} grade={rate.grade} /></h3>
-                      {rate.description && <p className="rates-desk__description">{rate.description}</p>}
-                      <RateFreshnessDetails rate={rate} language={language} compact />
-                    </div>
-                    <div className="rates-desk__price">
-                      {current ? (
-                        <p className="rates-desk__amount">
-                          {money.format(rate.rate)} <small><span aria-hidden="true">/ </span><span className="sr-only">per </span>{rate.unit}</small>
-                        </p>
-                      ) : (
-                        <p className="rates-desk__unavailable" lang={language}>{t.requestCurrentQuote}</p>
-                      )}
-                      {trend && <WeeklyTrend trend={trend} unit={rate.unit} />}
-                    </div>
-                    {current && <div className="rates-desk__quantity"><QuantityInput rate={rate} /></div>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+        ) : (
+          <MaterialRateGrid
+            materials={catalog.visible}
+            history={historyLoading || isTruncated ? [] : history}
+            loading={ratesLoading}
+          />
         )}
         {rates.length > 0 && <RateFreshnessPolicy language={language} />}
-        <CatalogPagination catalog={catalog} />
       </section>
       {showChart && rates.length > 0 && (
         <div className="rates-desk__history"><RateHistoryChart availableMaterials={rates} /></div>
@@ -128,12 +79,15 @@ export default function RatesPage() {
           <div className="rates-desk__frame rates-desk__hero">
             <div>
               <h1 id="rates-title">Scrap rates</h1>
-              <p>Compare published buying rates in India. Enter a quantity to estimate your scrap value.</p>
-              <Link className="rates-desk__pickup" to="/booking">
-                <Truck size={18} aria-hidden="true" />
-                Request pickup
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
+              <p>Browse scrap by material and grade. Enter a quantity to estimate its value at the current buying rate.</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link className="rates-desk__pickup" to="/booking">
+                  <Truck size={18} aria-hidden="true" />
+                  Request pickup
+                  <ArrowRight className="hidden min-[380px]:block" size={17} aria-hidden="true" />
+                </Link>
+                <PriceChat inline />
+              </div>
             </div>
             {showRates && (
               <div className="rates-desk__publication">
