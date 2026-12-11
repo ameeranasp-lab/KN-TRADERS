@@ -10,7 +10,8 @@ export const publicPages: Record<string, PageSeo> = {
   '/': { title: 'KN TRADERS | Scrap Trading, Logistics & Real Estate', label: 'Metal scrap buying, goods transport and property enquiries.', description: 'KN TRADERS brings together metal scrap buying, goods transport and property enquiries from Pattambi, Kerala. Send a service request directly to our team.' },
   '/scrap-trading': { title: 'KN TRADERS | Scrap Dealer & Metal Buyers in India', label: 'Scrap Buyers Across India', description: 'KN TRADERS buys metal and industrial scrap, with enquiries welcome across India. Explore scrap rates and discuss copper, aluminium, brass, iron or steel lots.' },
   '/bulk-industrial-scrap': { title: 'Bulk Industrial Scrap Buyers in India | KN TRADERS', label: 'Bulk industrial scrap buyers in India', description: 'Discuss factory metal scrap, fabrication offcuts and machinery lots with KN TRADERS. Share your inventory and location to confirm buying and transport terms.' },
-  '/rates': { title: 'Scrap Rates per Kg in India | KN TRADERS, Kerala', label: 'Scrap Rates per Kg in India', description: 'Compare indicative iron, steel, copper, aluminium and brass scrap rates per kg. Request pickup assessment from KN TRADERS in Pattambi, Kerala.' },
+  '/materials': { title: 'Scrap Materials & Grades | Metal, Equipment & E-waste | KN TRADERS', label: 'Scrap materials and grades', description: 'Explore copper, aluminium, iron, brass, cable, appliance, PCB and battery grades. Share your material and location with KN TRADERS for a buying assessment.' },
+  '/rates': { title: 'Scrap Rates per Kg & Material Grades | KN TRADERS', label: 'Scrap Rates per Kg in India', description: 'Compare indicative iron, steel, copper, aluminium and brass scrap rates per kg. Request pickup assessment from KN TRADERS in Pattambi, Kerala.' },
   '/booking': { title: 'Request Scrap Pickup Across India | KN TRADERS', label: 'Request Scrap Pickup', description: 'Request a scrap pickup from KN TRADERS. Share your materials, estimated quantity and location so our team can assess your enquiry anywhere in India.' },
   '/about': { title: 'About KN TRADERS | Indian Metal Scrap Dealer', label: 'About KN TRADERS', description: 'Learn about KN TRADERS, a scrap trading business in Pattambi, Palakkad, accepting metal and industrial scrap enquiries across India.' },
   '/contact': { title: 'Contact KN TRADERS | Service Enquiries', label: 'Contact KN TRADERS', description: 'Send KN TRADERS a scrap, logistics, property or general business enquiry directly through the website, or contact our Pattambi team by telephone and email.' },
@@ -72,8 +73,9 @@ export function schemaFor(pathname: string) {
       url,
       availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${SITE_URL}${service.actionHref}` },
     }] : []),
-    { '@type': article ? 'Article' : 'WebPage', '@id': `${url}#page`, url, name: page.label, description: page.description, isPartOf: { '@id': `${SITE_URL}/#website` }, ...(article ? { headline: article.title, datePublished: article.publishedDate, ...(article.modifiedDate ? { dateModified: article.modifiedDate } : {}), image: DEFAULT_IMAGE, author: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: article.author, url: canonicalFor('/about') }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: url } : {}) },
+    { '@type': article ? 'Article' : path === '/materials' ? 'CollectionPage' : 'WebPage', '@id': `${url}#page`, url, name: page.label, description: page.description, isPartOf: { '@id': `${SITE_URL}/#website` }, ...(article ? { headline: article.title, datePublished: article.publishedDate, ...(article.modifiedDate ? { dateModified: article.modifiedDate } : {}), image: DEFAULT_IMAGE, author: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: article.author, url: canonicalFor('/about') }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: url } : {}) },
     ...(path !== '/' ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs }] : []),
   ] };
 }
 export function safeJson(value: unknown) { return JSON.stringify(value).replace(/</g, '\\u003c'); }
+

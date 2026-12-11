@@ -77,6 +77,7 @@ export default function HomeScrapRates() {
         <Link className="home-scrap-rates__catalog" to="/rates">
           View all scrap rates <ArrowRight size={16} aria-hidden="true" />
         </Link>
+        <Link className="home-scrap-rates__catalog" to="/materials">Materials &amp; grades</Link>
         {ratesError && !hasPrices && !ratesLoading && (
           <button type="button" className="home-scrap-rates__retry" onClick={() => void refreshRates()}>
             <RefreshCw size={14} aria-hidden="true" /> Retry rates

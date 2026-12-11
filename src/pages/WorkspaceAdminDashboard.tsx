@@ -9,6 +9,7 @@ import BrandMark from "@/components/BrandMark";
 import ServiceRequestDashboard from "@/components/admin/ServiceRequestDashboard";
 import NotificationSettings from "@/components/admin/NotificationSettings";
 import RateManager from "@/components/admin/RateManager";
+import ApprovedCatalogueImport from "@/components/admin/ApprovedCatalogueImport";
 import LiveRatesEditor from "@/components/admin/LiveRatesEditor";
 import FeatureManager from "@/components/admin/FeatureManager";
 import FestivalManager from "@/components/admin/FestivalManager";
@@ -105,6 +106,7 @@ export default function WorkspaceAdminDashboard() {
               {legacyControls && (
                 <>
                   <TabsContent value="rates" className="space-y-5">
+                    <ApprovedCatalogueImport />
                     <LiveRatesEditor />
                     <RateManager />
                   </TabsContent>
@@ -121,3 +123,4 @@ export default function WorkspaceAdminDashboard() {
     </div>
   );
 }
+
