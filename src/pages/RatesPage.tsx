@@ -1,8 +1,8 @@
-import { Activity, RefreshCw } from 'lucide-react';
+import { Activity, RefreshCw, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BrandMark from '@/components/BrandMark';
 import RateHistoryChart from '@/components/RateHistoryChart';
-import { CatalogPagination, RateControls, useRateCatalog } from '@/components/scrap/RateControls';
+import { RateControls, useRateCatalog } from '@/components/scrap/RateControls';
 import {
   LanguageToggle,
   MaterialLabel,
@@ -42,7 +42,7 @@ function PublishedRates() {
           <h2 id="listed-rates">Published rates</h2>
           <LanguageToggle />
         </div>
-        {rates.length > 0 && <RateControls catalog={catalog} compact />}
+        {rates.length > 0 && <RateControls catalog={{ ...catalog, visible: catalog.matches }} compact />}
         {ratesError && (
           <p className="rates-desk__notice" role="alert">
             {rates.length > 0 ? 'Some material rates could not be verified.' : 'Scrap rates could not be loaded.'}
@@ -55,10 +55,10 @@ function PublishedRates() {
         {rates.length > 0 && catalog.matches.length === 0 && (
           <p className="rates-desk__notice" role="status">No materials match your filters.</p>
         )}
-        {catalog.visible.length > 0 && (
+        {catalog.matches.length > 0 && (
           <div className="rates-desk__list-shell">
             <ul className="rates-desk__list" aria-label="Scrap buying rates">
-              {catalog.visible.map(rate => {
+              {catalog.matches.map(rate => {
                 const current = canEstimateRate(rate, now);
                 const recorded = !current && canDisplayRecordedRate(rate, now);
                 const key = seriesKey(rate.material, rate.unit, rate.grade, rate.id);
@@ -83,7 +83,12 @@ function PublishedRates() {
                       {canDisplayRecordedRate(rate, now) && <p className="mt-2 text-xs text-muted-foreground">{recorded ? 'Recorded' : 'Updated'} <time dateTime={rate.lastUpdated} title={publicationDate.format(new Date(rate.lastUpdated!)) + ' IST'}>{new Date(rate.lastUpdated!).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}</time></p>}
                       {trend && <WeeklyTrend trend={trend} unit={rate.unit} />}
                     </div>
-                    <div className="rates-desk__quantity"><Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4" to="/booking" state={{ quoteMaterial: rate.material + (rate.grade ? ' · ' + rate.grade : '') }}>Book your pickup</Link></div>
+                    <div className="rates-desk__quantity">
+                      <Link className="rates-desk__pickup-action" aria-label={`Request pickup for ${rate.material}${rate.grade ? ' · ' + rate.grade : ''}`} to="/booking" state={{ quoteMaterial: rate.material + (rate.grade ? ' · ' + rate.grade : '') }}>
+                        <Truck size={18} aria-hidden="true" />
+                        <span>Pickup</span>
+                      </Link>
+                    </div>
                   </li>
                 );
               })}
@@ -91,7 +96,6 @@ function PublishedRates() {
           </div>
         )}
         {rates.length > 0 && <p className="mt-4 text-xs text-muted-foreground">Recorded prices are indicative. Confirm the current rate, grade, weight and collection arrangements with our team.</p>}
-        <CatalogPagination catalog={catalog} />
       </section>
       {showChart && rates.length > 0 && (
         <details className="rates-desk__history"><summary className="cursor-pointer min-h-11 py-3 font-semibold">View price history · 7 / 30 days</summary><RateHistoryChart availableMaterials={rates} /></details>
@@ -113,7 +117,7 @@ export default function RatesPage() {
   return (
     <div className="rates-desk">
       <a className="corporate-skip" href="#rates-main">Skip to content</a>
-      <header className="quiet-public-header border-b"><div className="rates-desk__frame flex items-center justify-between gap-4 py-4"><Link to="/" aria-label="KN TRADERS home"><BrandMark className="kn-brand-header" /></Link><Link to="/booking" className="rates-desk__pickup">Book your pickup</Link></div></header>
+      <header className="quiet-public-header border-b"><div className="rates-desk__frame flex items-center justify-between gap-4 py-4"><Link to="/" aria-label="KN TRADERS home"><BrandMark className="kn-brand-header" /></Link><Link to="/booking" className="rates-desk__pickup"><Truck size={18} aria-hidden="true" /><span>Pickup</span></Link></div></header>
       <main id="rates-main" tabIndex={-1}>
         <section className="rates-desk__masthead" aria-labelledby="rates-title">
           <div className="rates-desk__frame rates-desk__hero">

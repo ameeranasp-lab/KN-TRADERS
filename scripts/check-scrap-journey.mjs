@@ -129,7 +129,10 @@ try {
     await page.locator('.rates-desk__rate').first().waitFor();
     assert.equal(await page.locator('[data-material-id]').count(),0,'Rates page shows prices and booking actions');
     assert.equal(await page.locator('[data-cart-total]').count(),0,'Rates page has no estimate overlay');
-    assert.ok(await page.getByRole('link',{name:'Book your pickup',exact:true}).count());
+    assert.ok(await page.getByRole('link',{name:'Pickup',exact:true}).count());
+    assert.equal(await page.locator('.rates-desk__rate').count(),fixtures.length,'All materials are visible without load more');
+    assert.equal(await page.getByRole('button',{name:'Show more materials',exact:true}).count(),0);
+    assert.ok(await page.getByRole('link',{name:'Request pickup for Copper · Bare bright',exact:true}).count());
     await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});
     await page.locator('[data-cart-total]').waitFor();
     assert.match(await page.locator('[data-cart-total]').innerText(),/12,000/);

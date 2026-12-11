@@ -63,7 +63,7 @@ describe('public HTML SEO', () => {
       expect(html).toContain('href=');
       expect(html).not.toContain('Do you work with scrap sellers across India?');
     }
-    expect(contentFor('/rates')).toContain('Book your pickup');
+    expect(contentFor('/rates')).toContain('Pickup');
     expect(contentFor('/rates')).not.toContain('Understanding metal scrap buying rates');
     expect(contentFor('/rates')).toContain('href="/booking"');
     expect(contentFor('/contact')).toContain('Speak with KN TRADERS');

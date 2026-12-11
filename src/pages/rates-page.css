@@ -399,3 +399,29 @@
 
 
 .kn-route-shell:has(.rates-desk) { padding-bottom: 0; }
+
+.rates-desk__pickup-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border-radius: .65rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: filter .15s ease;
+}
+.rates-desk__pickup-action svg { flex-shrink: 0; }
+.rates-desk__pickup-action:hover { filter: brightness(.94); }
+.rates-desk__pickup-action:focus-visible,
+.rates-desk > header .rates-desk__pickup:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rates-desk__pickup-action { transition: none; }
+}
