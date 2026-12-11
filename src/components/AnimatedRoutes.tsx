@@ -8,6 +8,7 @@ const Index = lazy(() => import("@/pages/Index"));
 const BookingPage = lazy(() => import("@/pages/BookingPage"));
 const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"));
 const BulkScrapPage = lazy(() => import("@/pages/BulkScrapPage"));
+const MaterialsPage = lazy(() => import("@/pages/MaterialsPage"));
 const RatesPage = lazy(() => import("@/pages/RatesPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
@@ -34,6 +35,7 @@ const AnimatedRoutes = () => {
           <Route path="/book" element={<Navigate to="/booking" replace />} />
           <Route path="/booking" element={wrap(<BookingPage />)} />
           <Route path="/booking/confirmation" element={wrap(<BookingConfirmation />)} />
+          <Route path="/materials" element={wrap(<MaterialsPage />)} />
           <Route path="/rates" element={wrap(<RatesPage />)} />
           <Route path="/bulk-industrial-scrap" element={wrap(<BulkScrapPage />)} />
           <Route path="/auth" element={wrap(<AuthPage />)} />
@@ -56,4 +58,5 @@ const AnimatedRoutes = () => {
 };
 
 export default AnimatedRoutes;
+
 

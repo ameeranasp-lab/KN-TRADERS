@@ -47,6 +47,7 @@ export function pickupRequestDraft(state: unknown, search = "") {
   }
   if (descriptions.length)
     details.material = descriptions.join("\n").slice(0, 1000);
+  if (!details.material && params.get('material')) details.material = params.get('material')!.slice(0, 1000);
   if (!details.location && params.get("pin"))
     details.location = `PIN ${params.get("pin")!.slice(0, 6)}`;
   return { details, catalogue };

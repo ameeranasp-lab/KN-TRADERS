@@ -7,6 +7,7 @@ import CompanyIntroduction from '../src/components/business/CompanyIntroduction'
 import { companyDivisions, companyPresentation, scrapHomepage } from '../src/data/companyPresentation';
 import { nextSteps } from '../src/lib/publicDiscovery';
 import ServiceOverview from '../src/components/business/ServiceOverview';
+import MaterialsContent from '../src/components/MaterialsContent';
 import BulkScrapContent from '../src/components/BulkScrapContent';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ArticleContent from '../src/components/ArticleContent';
@@ -58,8 +59,10 @@ function PublicRouteInfo({ path }: { path: string }) {
   switch (path) {
     case '/bulk-industrial-scrap':
       return <BulkScrapContent />;
+    case '/materials':
+      return <MaterialsContent />;
     case '/rates':
-      return <section aria-label="Scrap rates"><h2>Published rates</h2><p>Buying prices by material and unit. Check the update date, then book your pickup request.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Pickup</a></section>;
+      return <section aria-label="Scrap rates"><h2>Published rates</h2><p>Buying prices by material and unit. Check the update date, then book your pickup request.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Pickup</a><p><a href="/materials">Explore material grades</a></p></section>;
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
@@ -91,6 +94,7 @@ function CompanyHomepageContent() {
     <p>{scrapHomepage.description}</p>
     <p><a href={scrapHomepage.rates.href}>{scrapHomepage.rates.label}</a> · <a href={scrapHomepage.pickup.href}>{scrapHomepage.pickup.label}</a></p>
     <ul aria-label="Quick actions">{scrapHomepage.shortcuts.map(action => <li key={action.href}><a href={action.href}>{action.label}</a> · {action.detail}</li>)}</ul>
+    <p><a href="/materials">Browse scrap materials and grades</a></p>
     <p>{companyPresentation.location}</p>
     <section aria-labelledby="initial-businesses-title">
       <h2 id="initial-businesses-title">Three disciplines. One point of contact.</h2>

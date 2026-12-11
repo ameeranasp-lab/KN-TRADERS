@@ -2,6 +2,7 @@ import { publicPaths, getPageSeo } from './seo';
 import { serviceGuides } from '../data/serviceProfiles';
 
 const synonyms: Record<string, string> = {
+  '/materials': 'material grade grades copper aluminium iron brass cables pcb batteries components appliances',
   '/rates': 'current price prices pricing value calculator kg kilogram tonne estimate metal buying rate',
   '/booking': 'sell scrap pickup collection request quotation quote book booking',
   '/scrap-trading': 'recycle recycling metal ferrous nonferrous factory machinery',
@@ -26,7 +27,7 @@ export const searchCategories: SearchCategory[] = ['Scrap & material guides', 'L
 function categoryFor(path: string): SearchCategory {
   if (path === '/logistics') return 'Logistics';
   if (path === '/real-estate') return 'Real estate';
-  return ['/scrap-trading', '/bulk-industrial-scrap', '/rates', '/booking', '/blog'].includes(path) || path.startsWith('/blog/')
+  return ['/scrap-trading', '/bulk-industrial-scrap', '/rates', '/materials', '/booking', '/blog'].includes(path) || path.startsWith('/blog/')
     ? 'Scrap & material guides' : 'Company';
 }
 
@@ -74,3 +75,4 @@ export const nextSteps = {
   ] },
 };
 export type NextStepDivision = keyof typeof nextSteps;
+
