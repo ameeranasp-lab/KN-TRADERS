@@ -14,6 +14,7 @@ import { useRateHistory } from '@/hooks/useRateHistory';
 import { useFeature } from '@/hooks/useSiteSettings';
 import { canDisplayRecordedRate, canEstimateRate } from '@/lib/rateFreshness';
 import { normalizeCategory, seriesKey, weekTrend } from '@/lib/scrapUx';
+import { allMaterialListings } from '@/lib/materialListings';
 import { publishedBenchmark } from '@/lib/publishedBenchmark';
 import '@/components/business/business.css';
 import './rates-page.css';
@@ -34,30 +35,32 @@ function PublishedRates() {
   const { language, t, rates, ratesLoading, ratesError } = useScrapExperience();
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const showChart = useFeature('rateHistoryChart');
-  const catalog = useRateCatalog(rates);
+  const listings = allMaterialListings(rates);
+  const catalog = useRateCatalog(listings);
   const now = Date.now();
 
   return (
     <>
       <section className="rates-desk__catalog" aria-labelledby="listed-rates">
         <div className="rates-desk__catalog-heading">
-          <h2 id="listed-rates">Published rates</h2>
+          <h2 id="listed-rates">All materials &amp; scrap rates</h2>
           <LanguageToggle />
         </div>
         <Link to="/materials" className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Explore material grades</Link>
-        {rates.length > 0 && <RateControls catalog={{ ...catalog, visible: catalog.matches }} compact />}
+        {listings.length > 0 && <RateControls catalog={{ ...catalog, visible: catalog.matches }} compact />}
         {ratesError && (
           <p className="rates-desk__notice" role="alert">
-            {rates.length > 0 ? 'Some material rates could not be verified.' : 'Scrap rates could not be loaded.'}
+            Published prices could not be verified. You can still request a quotation for any listed material.
           </p>
         )}
         {ratesLoading && rates.length === 0 && <p className="rates-desk__notice" role="status">Loading published rates…</p>}
         {!ratesLoading && !ratesError && rates.length === 0 && (
-          <p className="rates-desk__notice" role="status">No scrap rates are currently published.</p>
+          <p className="rates-desk__notice" role="status">Current prices require team confirmation. All materials remain available for quotation requests.</p>
         )}
-        {rates.length > 0 && catalog.matches.length === 0 && (
+        {catalog.matches.length === 0 && (
           <p className="rates-desk__notice" role="status">No materials match your filters.</p>
         )}
+        <p className="mb-4 text-sm text-muted-foreground">Every listed material and grade is shown below. Prices appear when published by KN TRADERS. Choose Pickup to send your material details for assessment.</p>
         {showChart && <RateComparisonChart rates={catalog.matches} />}
         {catalog.matches.length > 0 && (
           <div className="rates-desk__list-shell">
@@ -83,7 +86,7 @@ function PublishedRates() {
                           {money.format(rate.rate)} <small><span aria-hidden="true">/ </span><span className="sr-only">per </span>{rate.unit}</small>
                         </p>
                       ) : (
-                        <p className="rates-desk__unavailable" lang={language}>{t.requestCurrentQuote}</p>
+                        <p className="rates-desk__unavailable" lang={language}>{rate.id.startsWith('catalogue-') && language === 'en' ? 'Request current quote' : t.requestCurrentQuote}</p>
                       )}
                       {canDisplayRecordedRate(rate, now) && <p className="mt-2 text-xs text-muted-foreground">{recorded ? 'Recorded' : 'Updated'} <time dateTime={rate.lastUpdated} title={publicationDate.format(new Date(rate.lastUpdated!)) + ' IST'}>{new Date(rate.lastUpdated!).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}</time></p>}
                       {benchmark && <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer py-2">{benchmark.premiumPercent}% above observed reference</summary><p><a className="underline" href={benchmark.url} target="_blank" rel="noopener noreferrer">{benchmark.source} · {benchmark.city}</a> {money.format(benchmark.rate)}/{rate.unit}, observed {publicationDate.format(new Date(benchmark.observedAt))} IST. Final quotation and collection terms require confirmation.</p></details>}
