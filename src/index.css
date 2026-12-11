@@ -385,3 +385,8 @@ All colors MUST be HSL.
 
 /* Business pages have no bottom mobile scrap navigation. */
 .kn-floating-whatsapp.kn-business-contact { bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+
+/* Hide hosting-injected Lovable branding across every service page. */
+#lovable-badge {
+  display: none !important;
+}
