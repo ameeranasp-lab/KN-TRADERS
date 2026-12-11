@@ -35,3 +35,9 @@ Browser and importer tests use controlled fixtures. They do not verify productio
 The active live frontend uses Supabase project vuseiucoppcabzietzyk. The connected database integration targets another project, so production pricing was not imported. Connect the active project or publish through the authenticated website pricing workspace after deploying the tested change. The existing grade/publication schema and administrator authorization must be present. Verify the import and public cards against actual saved records.
 
 Reconnect Search Console and investigate the observed 403 response before declaring production SEO fully verified. No live deployment, external notification or production data import is claimed by this release.
+
+## Follow-up: show the entire catalogue on /rates
+
+The rate page previously rendered only rows returned by the pricing database, leaving the expanded catalogue visible only through /materials until import. This is corrected by merging catalogue identities into the rates list. Every one of the 153 source material/grade combinations (155 separate unit listings) now appears directly on /rates, even when the pricing database is empty or unavailable. Published database records retain their exact prices. Unpublished catalogue items have no invented amount and show Request current quote with an individual Pickup action. Search and filters cover the complete merged catalogue and no pagination hides entries. Existing extra KN materials remain.
+
+The source feed was fetched again and compared by family and grade. There were zero missing grades. Tests cover catalogue completeness, preservation of published records and semantic deduplication. No production price import is implied by making the complete catalogue visible.
