@@ -53,3 +53,17 @@
 @media (max-width: 639px) {
   .pickup-page .request-form-submit { width: 100%; }
 }
+
+
+.pickup-summary { padding-block: 1rem; border-block: 1px solid var(--pickup-rule); }
+[data-pickup-receipt] { border-top: 4px solid hsl(var(--primary)); background: white; }
+@media print {
+  body:has([data-pickup-receipt]) * { visibility: hidden; }
+  body:has([data-pickup-receipt]) [data-pickup-receipt],
+  body:has([data-pickup-receipt]) [data-pickup-receipt] * { visibility: visible; }
+  [data-pickup-receipt] { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 1.5rem; color: #101d2f; }
+  [data-pickup-receipt] button, [data-pickup-receipt] [data-receipt-actions],
+  [data-pickup-receipt] [data-receipt-attachments] { display: none !important; }
+}
+
+.kn-route-shell:has(.pickup-page) { padding-bottom: 0; }

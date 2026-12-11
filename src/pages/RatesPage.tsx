@@ -1,22 +1,18 @@
-import { Activity, ArrowRight, RefreshCw, Truck } from 'lucide-react';
+import { Activity, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import CorporateNavigation from '@/components/business/CorporateNavigation';
-import RatesGuideContent, { RatesIntroContent } from '@/components/RatesGuideContent';
+import BrandMark from '@/components/BrandMark';
 import RateHistoryChart from '@/components/RateHistoryChart';
 import { CatalogPagination, RateControls, useRateCatalog } from '@/components/scrap/RateControls';
-import RateFreshnessDetails, { RateFreshnessPolicy } from '@/components/scrap/RateFreshnessDetails';
 import {
   LanguageToggle,
   MaterialLabel,
-  PinEnquiry,
-  QuantityInput,
   WeeklyTrend,
   useScrapExperience,
 } from '@/components/scrap/ScrapExperience';
 import { useRateHistory } from '@/hooks/useRateHistory';
 import { useFeature } from '@/hooks/useSiteSettings';
-import { rateFreshness, canEstimateRate } from '@/lib/rateFreshness';
-import { normalizeCategory, seriesKey, weekTrend, whatsappUrl } from '@/lib/scrapUx';
+import { canDisplayRecordedRate, canEstimateRate } from '@/lib/rateFreshness';
+import { normalizeCategory, seriesKey, weekTrend } from '@/lib/scrapUx';
 import '@/components/business/business.css';
 import './rates-page.css';
 
@@ -64,7 +60,7 @@ function PublishedRates() {
             <ul className="rates-desk__list" aria-label="Scrap buying rates">
               {catalog.visible.map(rate => {
                 const current = canEstimateRate(rate, now);
-                const recorded = rateFreshness(rate, now) === 'expired' && Number.isFinite(rate.rate) && rate.rate > 0;
+                const recorded = !current && canDisplayRecordedRate(rate, now);
                 const key = seriesKey(rate.material, rate.unit, rate.grade, rate.id);
                 const source = historyLoading || isTruncated
                   ? undefined
@@ -75,8 +71,6 @@ function PublishedRates() {
                     <div className="rates-desk__identity">
                       <p className="rates-desk__category">{normalizeCategory(rate.category)}</p>
                       <h3><MaterialLabel material={rate.material} grade={rate.grade} /></h3>
-                      {rate.description && <p className="rates-desk__description">{rate.description}</p>}
-                      <RateFreshnessDetails rate={rate} language={language} compact />
                     </div>
                     <div className="rates-desk__price">
                       {current || recorded ? (
@@ -86,28 +80,21 @@ function PublishedRates() {
                       ) : (
                         <p className="rates-desk__unavailable" lang={language}>{t.requestCurrentQuote}</p>
                       )}
-                      {recorded && <p className="mt-2 text-xs text-muted-foreground">Last recorded price · confirm current rate</p>}
+                      {canDisplayRecordedRate(rate, now) && <p className="mt-2 text-xs text-muted-foreground">{recorded ? 'Recorded' : 'Updated'} <time dateTime={rate.lastUpdated} title={publicationDate.format(new Date(rate.lastUpdated!)) + ' IST'}>{new Date(rate.lastUpdated!).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}</time></p>}
                       {trend && <WeeklyTrend trend={trend} unit={rate.unit} />}
                     </div>
-                    <div className="rates-desk__quantity">
-                      {current && <QuantityInput rate={rate} />}
-                      <a className="inline-flex items-center min-h-11 text-sm font-semibold text-primary underline underline-offset-4" href={whatsappUrl(
-                        'Hello KN TRADERS, please confirm your current buying rate for ' +
-                        rate.material + (rate.grade ? ' (' + rate.grade + ')' : '') +
-                        ' per ' + rate.unit + '. I will share the quantity, condition and collection location.'
-                      )} target="_blank" rel="noopener noreferrer">Ask about {rate.material}</a>
-                    </div>
+                    <div className="rates-desk__quantity"><Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4" to="/booking" state={{ quoteMaterial: rate.material + (rate.grade ? ' · ' + rate.grade : '') }}>Book your pickup</Link></div>
                   </li>
                 );
               })}
             </ul>
           </div>
         )}
-        {rates.length > 0 && <RateFreshnessPolicy language={language} />}
+        {rates.length > 0 && <p className="mt-4 text-xs text-muted-foreground">Recorded prices are indicative. Confirm the current rate, grade, weight and collection arrangements with our team.</p>}
         <CatalogPagination catalog={catalog} />
       </section>
       {showChart && rates.length > 0 && (
-        <div className="rates-desk__history"><RateHistoryChart availableMaterials={rates} /></div>
+        <details className="rates-desk__history"><summary className="cursor-pointer min-h-11 py-3 font-semibold">View price history · 7 / 30 days</summary><RateHistoryChart availableMaterials={rates} /></details>
       )}
     </>
   );
@@ -118,26 +105,21 @@ export default function RatesPage() {
   const showRates = useFeature('showRates');
   const now = Date.now();
   const currentRates = rates.filter(rate => canEstimateRate(rate, now));
-  const latest = currentRates.reduce((timestamp, rate) => Math.max(timestamp, Date.parse(rate.lastUpdated ?? '')), 0);
+  const latest = rates.filter(rate => canDisplayRecordedRate(rate, now)).reduce((timestamp, rate) => Math.max(timestamp, Date.parse(rate.lastUpdated ?? '')), 0);
   const status = currentRates.length
     ? `${currentRates.length} current ${currentRates.length === 1 ? 'rate' : 'rates'}`
-    : ratesLoading ? 'Loading rates' : ratesError ? 'Rates unavailable' : 'No current rates';
+    : ratesLoading ? 'Loading rates' : ratesError ? 'Rates unavailable' : rates.length ? `${rates.length} recorded prices` : 'No published rates';
 
   return (
     <div className="rates-desk">
       <a className="corporate-skip" href="#rates-main">Skip to content</a>
-      <CorporateNavigation home />
+      <header className="quiet-public-header border-b"><div className="rates-desk__frame flex items-center justify-between gap-4 py-4"><Link to="/" aria-label="KN TRADERS home"><BrandMark className="kn-brand-header" /></Link><Link to="/booking" className="rates-desk__pickup">Book your pickup</Link></div></header>
       <main id="rates-main" tabIndex={-1}>
         <section className="rates-desk__masthead" aria-labelledby="rates-title">
           <div className="rates-desk__frame rates-desk__hero">
             <div>
-              <h1 id="rates-title">Scrap rates per kg</h1>
-              <p>Check material grades and published buying rates from KN TRADERS, Pattambi. Estimate your lot and request a quotation for your location.</p>
-              <Link className="rates-desk__pickup" to="/booking">
-                <Truck size={18} aria-hidden="true" />
-                Get a scrap quotation
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
+              <h1 id="rates-title">Scrap rates</h1>
+              <p>Buying prices by material and unit. Check the update date, then book your pickup request.</p>
             </div>
             {showRates && (
               <div className="rates-desk__publication">
@@ -147,7 +129,7 @@ export default function RatesPage() {
                     {status}
                   </p>
                   {latest > 0 && (
-                    <p className="rates-desk__publication-date">Latest update <time dateTime={new Date(latest).toISOString()}>{publicationDate.format(latest)} IST</time></p>
+                    <p className="rates-desk__publication-date">Latest recorded update <time dateTime={new Date(latest).toISOString()}>{publicationDate.format(latest)} IST</time></p>
                   )}
                 </div>
                 <button type="button" className="rates-desk__refresh" disabled={ratesLoading} onClick={() => void refreshRates()}>
@@ -164,16 +146,10 @@ export default function RatesPage() {
               <p>You can still send a pickup request with your material, weight and location.</p>
             </section>
           )}
-          <nav aria-label="Scrap rate tools" className="flex flex-wrap gap-x-6 gap-y-2 py-5 text-sm font-semibold">
-            <a className="min-h-11 inline-flex items-center text-primary underline underline-offset-4" href="#listed-rates">Compare materials &amp; estimate value</a>
-            <a className="min-h-11 inline-flex items-center text-primary underline underline-offset-4" href="#rates-guide-heading">Understand material grades</a>
-            <a className="min-h-11 inline-flex items-center text-primary underline underline-offset-4" href={whatsappUrl('KN TRADERS scrap rates and calculator: https://kntraders.com/rates\nCheck each material’s update date, grade and unit. Final buying rates require confirmation.')} target="_blank" rel="noopener noreferrer">Share rates on WhatsApp</a>
-          </nav>
-          <div className="rates-desk__pin"><PinEnquiry /></div>
-          <div className="rates-desk__intro"><RatesIntroContent /></div>
+
         </div>
-        <RatesGuideContent />
       </main>
     </div>
   );
 }
+

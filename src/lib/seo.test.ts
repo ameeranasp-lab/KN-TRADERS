@@ -8,7 +8,7 @@ describe('public HTML SEO', () => {
   it('makes the bulk buying page discoverable and useful before JavaScript loads', () => {
     const path = '/bulk-industrial-scrap';
     expect(publicPaths).toContain(path);
-    for (const source of ['/', '/rates', '/blog/industrial-scrap-collection-kerala-factories']) {
+    for (const source of ['/', '/blog/industrial-scrap-collection-kerala-factories']) {
       expect(contentFor(source)).toContain(`href="${path}"`);
     }
     const html = contentFor(path);
@@ -63,7 +63,8 @@ describe('public HTML SEO', () => {
       expect(html).toContain('href=');
       expect(html).not.toContain('Do you work with scrap sellers across India?');
     }
-    expect(contentFor('/rates')).toContain('Understanding metal scrap buying rates');
+    expect(contentFor('/rates')).toContain('Book your pickup');
+    expect(contentFor('/rates')).not.toContain('Understanding metal scrap buying rates');
     expect(contentFor('/rates')).toContain('href="/booking"');
     expect(contentFor('/contact')).toContain('Speak with KN TRADERS');
   });
@@ -101,10 +102,9 @@ describe('public HTML SEO', () => {
     expect(canonicalFor('/rates/?q=copper#rates')).toBe('https://kntraders.com/rates');
     expect(safeJson({ value: '</script>' })).not.toContain('</script>');
   });
-  it('makes every material guide reachable from the homepage and rates HTML', () => {
+  it('keeps material guides reachable from the homepage while rates focus on pickup', () => {
     for (const guide of materialGuides) {
       expect(publicPaths).toContain(guide.href);
-      expect(contentFor('/rates')).toContain(`href="${guide.href}"`);
       expect(contentFor('/')).toContain(`href="${guide.href}"`);
       expect(contentFor(guide.href)).toContain('href="/rates"');
       expect(contentFor(guide.href)).toContain('href="/contact"');
@@ -123,3 +123,4 @@ describe('public HTML SEO', () => {
     expect(getArticleBySlug('complete-guide-selling-ewaste-kerala-2026')?.modifiedDate).toBeUndefined();
   });
 });
+

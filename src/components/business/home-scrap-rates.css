@@ -180,3 +180,6 @@
   outline-offset: 3px;
   border-radius: 2px;
 }
+
+
+.home-scrap-rates__amount .home-scrap-rates__recorded { display: block; max-width: 25ch; margin-top: .4rem; color: #c6d3e0; font-size: .65rem; line-height: 1.5; white-space: normal; }

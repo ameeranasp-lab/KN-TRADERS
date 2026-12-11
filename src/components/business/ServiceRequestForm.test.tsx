@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import ServiceRequestForm from './ServiceRequestForm';
+import { pickupCopy } from '@/lib/pickupPreferences';
 import { requestCopy } from '@/lib/requestCopy';
 import { pendingRequestStorageKey } from '@/lib/serviceRequests';
 import { DEFAULT_FEATURES, useSiteSettings } from '@/hooks/useSiteSettings';
@@ -71,7 +72,7 @@ it('accepts calculator text only through known pickup fields and never trusts an
   expect(screen.queryByLabelText('Service')).not.toBeInTheDocument();
   expect(screen.getByLabelText('Material / inventory *')).toHaveValue('Copper wire — 12 kg');
   expect(screen.queryByLabelText('Material photos')).not.toBeInTheDocument();
-  fillContact(); verify(); fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
+  fillContact(); fillPickupPreferences(); verify(); fireEvent.click(screen.getByRole('button', { name: pickupCopy.en.submit }));
   await screen.findByText('Request received');
   const details = mock.invoke.mock.calls[0][1].body.details;
   expect(details).toMatchObject({ material: 'Copper wire — 12 kg', quantity: '12 kg', location: 'Pattambi, Kerala' });
@@ -192,9 +193,9 @@ it.each([
   vi.mocked(useSiteSettings).mockReturnValue({ features: { ...DEFAULT_FEATURES, bookingsOpen }, isLoading, refresh: async () => {}, setFeature: async () => false });
   mount({ service: 'PICKUP', initialLanguage: 'ml' });
   expect(screen.getByRole('status')).toHaveTextContent(message);
-  expect(screen.getByRole('button', { name: requestCopy.ml.submit })).toBeDisabled();
+  expect(screen.getByRole('button', { name: pickupCopy.ml.submit })).toBeDisabled();
   expect(window.turnstile?.render).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: requestCopy.ml.submit }));
+  fireEvent.click(screen.getByRole('button', { name: pickupCopy.ml.submit }));
   expect(mock.invoke).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText(requestCopy.ml.service), { target: { value: 'LOGISTICS' } });
   verify();
@@ -220,4 +221,37 @@ it('collects the international service and an editable IANA time zone without re
   await screen.findByRole('heading', { name: 'Request received' });
   expect(mock.invoke.mock.calls[0][1].body.details).toMatchObject({ requestedService: 'PROPERTY', timezone: 'Asia/Dubai', country: 'United Arab Emirates' });
   expect(mock.invoke.mock.calls[0][1].body.details).not.toHaveProperty('destination');
+});
+
+
+function fillPickupPreferences() {
+  for (const [label, value] of [
+    [pickupCopy.en.pincode, '679303'], [pickupCopy.en.date, '2099-12-12'],
+    [pickupCopy.en.timeSlot, '10:00–11:00'], [pickupCopy.en.condition, 'sorted'],
+    [pickupCopy.en.access, 'ground'], [pickupCopy.en.loading, 'help'],
+  ]) fireEvent.change(screen.getByLabelText(label + ' *'), { target: { value } });
+}
+
+it('requires pickup choices and preserves them after a failed save, then shows a detailed acknowledged receipt', async () => {
+  mock.invoke.mockRejectedValueOnce(new Error('offline')).mockImplementationOnce(accept);
+  mount({ service: 'PICKUP', allowServiceChange: false, initialDetails: { material: 'Copper', quantity: '50 kg', location: 'Pattambi yard' } });
+  fillContact(); verify();
+  fireEvent.click(screen.getByRole('button', { name: pickupCopy.en.submit }));
+  expect(mock.invoke).not.toHaveBeenCalled();
+  expect(screen.getByLabelText(pickupCopy.en.timeSlot + ' *')).toHaveAttribute('aria-invalid', 'true');
+  fillPickupPreferences(); verify();
+  fireEvent.click(screen.getByRole('button', { name: pickupCopy.en.submit }));
+  await screen.findByText(requestCopy.en.unconfirmed);
+  expect(screen.getByLabelText(pickupCopy.en.timeSlot + ' *')).toHaveValue('10:00–11:00');
+  expect(screen.queryByRole('heading', { name: pickupCopy.en.receipt })).not.toBeInTheDocument();
+  const first = mock.invoke.mock.calls[0][1].body;
+  expect(first.details.pincode).toBe('679303');
+  expect(first.details.requirement).toContain('10:00–11:00 IST');
+  expect(first.details.requirement).toContain('Need loading help');
+  verify('new-token'); fireEvent.click(screen.getByRole('button', { name: pickupCopy.en.submit }));
+  await screen.findByRole('heading', { name: pickupCopy.en.receipt });
+  expect(mock.invoke.mock.calls[1][1].body.requestId).toBe(first.requestId);
+  expect(screen.getByRole('region', { name: pickupCopy.en.summary })).toHaveTextContent('Pattambi yard');
+  expect(screen.getByRole('region', { name: pickupCopy.en.summary })).toHaveTextContent('50 kg');
+  expect(screen.getByRole('button', { name: pickupCopy.en.print })).toBeInTheDocument();
 });

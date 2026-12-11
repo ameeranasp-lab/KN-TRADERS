@@ -120,18 +120,22 @@ try {
       {rateId:copperId,grade:'Bare bright',quantity:'50',unit:'kg'},
       {rateId:laptopId,grade:'',quantity:'2',unit:'piece'},
     ],'The complete cart keeps each grade identity in the new request handoff');
-    assert.equal(await page.getByRole('button',{name:'Submit request',exact:true}).isDisabled(),true,'Production build must keep unconfigured submission disabled');
+    assert.equal(await page.getByRole('button',{name:'Send pickup request',exact:true}).isDisabled(),true,'Production build must keep unconfigured submission disabled');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'pickup form horizontal overflow');
 
-    // A reload onto the rates page restores the draft and its current-price total.
+    // Rates focuses on published amounts and pickup. The calculator draft remains on scrap trading.
     await page.goto('http://127.0.0.1:4185/rates',{waitUntil:'networkidle'});
     await page.reload({waitUntil:'networkidle'});
+    await page.locator('.rates-desk__rate').first().waitFor();
+    assert.equal(await page.locator('[data-material-id]').count(),0,'Rates page shows prices and booking actions');
+    assert.equal(await page.locator('[data-cart-total]').count(),0,'Rates page has no estimate overlay');
+    assert.ok(await page.getByRole('link',{name:'Book your pickup',exact:true}).count());
+    await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});
     await page.locator('[data-cart-total]').waitFor();
     assert.match(await page.locator('[data-cart-total]').innerText(),/12,000/);
     await page.getByRole('searchbox',{name:'Search materials',exact:true}).fill('Copper');
     assert.equal(await page.locator(`[data-material-id="${copperId}"]`).inputValue(),'50');
     await page.getByRole('searchbox',{name:'Search materials',exact:true}).fill('');
-    await page.getByRole('button',{name:'Filters',exact:true}).click();
     await page.getByLabel('Rate unit',{exact:true}).selectOption('piece');
     assert.equal(await page.locator(`[data-material-id="${laptopId}"]`).inputValue(),'2');
     await page.getByRole('region',{name:'Your scrap estimate'}).getByRole('button',{name:'Clear / reset',exact:true}).click();
@@ -151,3 +155,4 @@ try {
   await browser?.close();
   server?.kill('SIGTERM');
 }
+

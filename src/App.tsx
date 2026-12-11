@@ -26,10 +26,11 @@ const queryClient = new QueryClient();
 
 /** Customer-facing widgets that admins can switch off from /admin */
 const GatedWidgets = () => {
+  const { pathname } = useLocation();
   const { isLoading } = useSiteSettings();
   const enabled = useFeature("priceChat");
   // Wait for saved settings before rendering, so disabled widgets never flash on load.
-  if (isLoading || !enabled) return null;
+  if (isLoading || !enabled || ['/rates', '/booking'].includes(pathname)) return null;
   return <PriceChat />;
 };
 
@@ -37,7 +38,7 @@ const GatedWhatsApp = () => {
   const location = useLocation();
   const { isLoading } = useSiteSettings();
   const enabled = useFeature("whatsappButton");
-  if (isLoading || !enabled || location.pathname.startsWith('/admin')) return null;
+  if (isLoading || !enabled || location.pathname.startsWith('/admin') || ['/rates', '/booking'].includes(location.pathname)) return null;
   return <FloatingWhatsApp />;
 };
 
@@ -85,4 +86,5 @@ const App = () => (
 );
 
 export default App;
+
 

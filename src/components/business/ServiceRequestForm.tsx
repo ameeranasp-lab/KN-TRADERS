@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Copy, Download, LockKeyhole, Send } from 'lucide-react';
+import { CheckCircle2, Copy, Download, LockKeyhole, Printer, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import RequestAttachments from './RequestAttachments';
+import BrandMark from '@/components/BrandMark';
+import PickupDetails, { PickupSummary } from './PickupDetails';
+import { emptyPickupPreferences, pickupChoiceValues, pickupCopy, pickupRequirement, pickupSlotAvailable, type PickupPreferences } from '@/lib/pickupPreferences';
 import { businessDetails, indiaDateKey } from '@/lib/businessDetails';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { requestCopy, requestLanguageNames, requestLocale, type RequestCopy } from '@/lib/requestCopy';
@@ -84,6 +87,8 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
   const [service, setService] = useState(initialService);
   const [language, setLanguage] = useState<RequestLanguage>(initialLanguage);
   const [details, setDetails] = useState<Record<string, string>>(() => initialValues(initialService, initialDetails));
+  const [pickupPreferences, setPickupPreferences] = useState<PickupPreferences>({ ...emptyPickupPreferences });
+  const [receiptSummary, setReceiptSummary] = useState<{ label: string; value: string }[]>([]);
   const [contact, setContact] = useState({ name: '', phone: '', email: '' });
   const [consent, setConsent] = useState(false);
   const [token, setToken] = useState('');
@@ -100,6 +105,26 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
   const copy = requestCopy[language];
   const fields = fieldsFor(service, details.purpose);
   const fixedPickup = !allowServiceChange && service === 'PICKUP';
+  const pickup = service === 'PICKUP';
+  const pickupText = pickupCopy[language];
+  const pickupRows = [
+    { label: copy.name, value: contact.name.trim() },
+    { label: copy.phone, value: contact.phone.trim() },
+    { label: copy.email, value: contact.email.trim() },
+    { label: copy.material, value: details.material || '' },
+    { label: copy.quantity, value: details.quantity || '' },
+    { label: copy.location, value: details.location || '' },
+    { label: pickupText.pincode, value: pickupPreferences.pincode },
+    { label: pickupText.date, value: details.date || '' },
+    { label: pickupText.timeSlot, value: pickupPreferences.timeSlot },
+    ...Object.keys(pickupChoiceValues).map(key => {
+      const choice = key as keyof typeof pickupChoiceValues;
+      const index = (pickupChoiceValues[choice] as readonly string[]).indexOf(pickupPreferences[choice]);
+      return { label: pickupText[choice], value: pickupText.choices[choice][index] || '' };
+    }),
+    { label: pickupText.company, value: details.company || '' },
+    { label: pickupText.notes, value: details.requirement || '' },
+  ];
   const enabled = serviceRequestsEnabled();
   const { features, isLoading: settingsLoading } = useSiteSettings();
   const pickupOpen = !settingsLoading && features.bookingsOpen;
@@ -119,12 +144,27 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
     const cleanDetails: Record<string, string> = {};
     for (const field of fields) {
       const value = (details[field.key] || '').trim();
+      if (pickup && field.key === 'requirement') continue;
       if (field.required && value.length < (field.min || 1) || value.length > field.max) invalid[field.key] = 'invalid';
       if (field.kind === 'purpose' && !['BUY', 'SELL', 'RENT', 'LET'].includes(value)) invalid[field.key] = 'invalid';
       if (field.kind === 'requestedService' && !['SCRAP', 'LOGISTICS', 'PROPERTY', 'OTHER'].includes(value)) invalid[field.key] = 'invalid';
       if (field.kind === 'timezone' && value && !validTimeZone(value)) invalid[field.key] = 'invalidTimeZone';
       if (field.kind === 'date' && value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value || value < indiaDateKey())) invalid[field.key] = 'invalidDate';
       if (value) cleanDetails[field.key] = value;
+    }
+    if (pickup) {
+      if (!details.quantity?.trim()) invalid.quantity = 'invalid';
+      if (!details.date || !pickupSlotAvailable(details.date, pickupPreferences.timeSlot)) invalid.timeSlot = 'invalidDate';
+      if (!details.date) invalid.date = 'invalidDate';
+      if (!/^[1-9]\d{5}$/.test(pickupPreferences.pincode)) invalid.pincode = 'invalid';
+      for (const key of Object.keys(pickupChoiceValues) as (keyof typeof pickupChoiceValues)[]) {
+        if (!(pickupChoiceValues[key] as readonly string[]).includes(pickupPreferences[key])) invalid[key] = 'invalid';
+      }
+      if (pickupPreferences.contactMethod === 'email' && !cleanContact.email) invalid.email = 'invalidEmail';
+      if ((details.requirement || '').length > 2500) invalid.requirement = 'invalid';
+      cleanDetails.pincode = pickupPreferences.pincode;
+      // A stable language keeps idempotent retries unchanged when only the UI language changes.
+      cleanDetails.requirement = pickupRequirement(pickupPreferences, details.requirement || '', 'en');
     }
     if (['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(service) && catalogItems?.length) {
       if (catalogItems.length > 100 || catalogItems.some(item => !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(item.rateId)
@@ -153,6 +193,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
       const current = attempt.current;
       const stored = await submitServiceRequest({ ...current.identity, service, language: current.language, name: cleanContact.name, phone: cleanContact.phone,
         ...(cleanContact.email ? { email: cleanContact.email } : {}), details: cleanDetails, consent: true, turnstileToken: token });
+      setReceiptSummary(pickup ? pickupRows.map(row => ({ ...row })) : []);
       setReceipt({ ...stored, secret: current.identity.receiptSecret, service, language: current.language });
       clearPendingRequestAttempt(stored.requestId);
       announceStoredRequest(service, current.language, stored.requestId);
@@ -165,7 +206,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
     if (!receipt) return;
     try {
       const url = new URL(trackingPath({ ...receipt, language }), window.location.origin).href;
-      const text = [`KN TRADERS — ${copy.receiptTitle}`, `${copy.reference}: ${receipt.reference}`, `${copy.service}: ${copy.services[receipt.service]}`, `${copy.receivedOn}: ${receipt.createdAt}`, '', copy.receiptDisclaimer, '', `${copy.privateKey}: ${receipt.secret}`, `${copy.privateLink}: ${url}`, '', copy.privateWarning, businessDetails.telephone, 'https://kntraders.com'].join('\n');
+      const text = [`KN TRADERS — ${copy.receiptTitle}`, `${copy.reference}: ${receipt.reference}`, `${copy.service}: ${copy.services[receipt.service]}`, `${copy.receivedOn}: ${receipt.createdAt}`, '', ...receiptSummary.filter(row => row.value).map(row => `${row.label}: ${row.value}`), '', copy.receiptDisclaimer, '', `${copy.privateKey}: ${receipt.secret}`, `${copy.privateLink}: ${url}`, '', copy.privateWarning, businessDetails.telephone, 'https://kntraders.com'].join('\n');
       const objectURL = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
       const link = document.createElement('a'); link.href = objectURL; link.download = `kn-traders-${receipt.reference}.txt`; link.click();
       window.setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
@@ -176,17 +217,19 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
     try { await navigator.clipboard.writeText(new URL(trackingPath({ ...receipt, language }), window.location.origin).href); setReceiptMessage('copied'); }
     catch { setReceiptMessage('copyFailed'); }
   }
-  function startAnother() { setReceipt(null); setReceiptMessage(''); setContact({ name: '', phone: '', email: '' }); setDetails({}); setConsent(false); setMessage(''); setErrors({}); attempt.current = null; }
+  function startAnother() { setPickupPreferences({ ...emptyPickupPreferences }); setReceiptSummary([]); setReceipt(null); setReceiptMessage(''); setContact({ name: '', phone: '', email: '' }); setDetails({}); setConsent(false); setMessage(''); setErrors({}); attempt.current = null; }
   return <section lang={language} className="space-y-6 min-w-0" data-pickup-form={fixedPickup || undefined} aria-labelledby={`${id}-title`}>
     <div className="request-form-heading flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><Heading id={`${id}-title`} className="text-2xl md:text-3xl font-semibold">{receipt ? copy.received : fixedPickup ? copy.pickupTitle : copy.formTitle}</Heading><p className="text-muted-foreground mt-2">{receipt ? copy.saveReceipt : fixedPickup ? copy.pickupIntro : copy.intro}</p></div>
       <div className="space-y-1"><Label htmlFor={`${id}-language`}>{copy.language}</Label><select id={`${id}-language`} value={language} disabled={busy} onChange={event => selectLanguage(event.target.value as RequestLanguage)} className="block rounded-md border bg-background p-2 min-h-11">{Object.entries(requestLanguageNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></div></div>
-    {receipt ? <div className="rounded-xl border border-primary/30 bg-accent/20 p-5 md:p-7 space-y-5">
-      <h2 ref={receiptHeading} tabIndex={-1} className="text-xl font-semibold flex items-center gap-2 focus:outline-none"><CheckCircle2 aria-hidden className="text-primary shrink-0" />{copy.receiptTitle}</h2>
+    {receipt ? <div data-pickup-receipt={pickup || undefined} className="rounded-xl border border-primary/30 bg-accent/20 p-5 md:p-7 space-y-5">
+      {pickup && <div className="flex flex-wrap items-center justify-between gap-4"><BrandMark className="kn-brand-header" /><p className="text-xs text-muted-foreground">{businessDetails.location}</p></div>}
+      <h2 ref={receiptHeading} tabIndex={-1} className="text-xl font-semibold flex items-center gap-2 focus:outline-none"><CheckCircle2 aria-hidden className="text-primary shrink-0" />{pickup ? pickupText.receipt : copy.receiptTitle}</h2>
       <dl className="space-y-3 break-words"><div><dt className="text-sm text-muted-foreground">{copy.reference}</dt><dd className="font-mono font-semibold">{receipt.reference}</dd></div><div><dt className="text-sm text-muted-foreground">{copy.service}</dt><dd>{copy.services[receipt.service]}</dd></div><div><dt className="text-sm text-muted-foreground">{copy.receivedOn}</dt><dd><time dateTime={receipt.createdAt}>{new Intl.DateTimeFormat(requestLocale[language], { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(receipt.createdAt))}</time></dd></div></dl>
+      {pickup && <><PickupSummary rows={receiptSummary} title={pickupText.summary} /><div className="rounded-lg border p-4"><h3 className="font-semibold mb-2">{pickupText.next}</h3><p className="text-sm">{pickupText.nextText}</p></div></>}
       <p className="text-sm">{copy.receiptDisclaimer}</p><p className="text-sm text-muted-foreground">{copy.keepPrivate}</p>
-      <div className="flex flex-wrap gap-3"><Button type="button" onClick={downloadReceipt}><Download aria-hidden className="h-4 w-4" />{copy.download}</Button><Button type="button" variant="outline" onClick={() => void copyTrackingLink()}><Copy aria-hidden className="h-4 w-4" />{copy.copyLink}</Button><Button asChild variant="outline"><Link to={trackingPath({ ...receipt, language })}>{copy.track}</Link></Button></div>
+      <div className="flex flex-wrap gap-3" data-receipt-actions>{pickup && <Button type="button" variant="outline" onClick={() => window.print()}><Printer aria-hidden className="h-4 w-4" />{pickupText.print}</Button>}<Button type="button" onClick={downloadReceipt}><Download aria-hidden className="h-4 w-4" />{copy.download}</Button><Button type="button" variant="outline" onClick={() => void copyTrackingLink()}><Copy aria-hidden className="h-4 w-4" />{copy.copyLink}</Button><Button asChild variant="outline"><Link to={trackingPath({ ...receipt, language })}>{copy.track}</Link></Button></div>
       {receiptMessage && <p role="status" className="text-sm">{copy[receiptMessage]}</p>}
-      {['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(receipt.service) && <RequestAttachments reference={receipt.reference} secret={receipt.secret} language={language} />}
+      {['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(receipt.service) && <div data-receipt-attachments><RequestAttachments reference={receipt.reference} secret={receipt.secret} language={language} /></div>}
       <p className="text-xs text-muted-foreground flex gap-2"><LockKeyhole aria-hidden className="h-4 w-4 shrink-0" />{copy.privateWarning}</p><Button type="button" variant="ghost" onClick={startAnother}>{copy.another}</Button>
     </div> : <form onSubmit={event => void submit(event)} noValidate className="space-y-6" aria-busy={busy}>
       {!enabled && <div role="status" className="rounded-lg border p-4 text-sm space-y-3"><p>{copy.unavailable}</p><div className="flex flex-wrap gap-4"><a className="underline" href={`tel:${businessDetails.telephone}`}>{copy.call}</a><a className="underline" href={`mailto:${businessDetails.email}`}>{copy.emailTeam}</a></div></div>}
@@ -194,22 +237,24 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
       <p className="text-xs text-muted-foreground">{copy.requiredHint}</p>
       <fieldset disabled={busy} className="space-y-6 min-w-0">
         {!fixedPickup && <div className="space-y-2"><Label htmlFor={`${id}-service`}>{copy.service}</Label><select id={`${id}-service`} value={service} disabled={!allowServiceChange} onChange={event => selectService(event.target.value as RequestService)} className="w-full border rounded-md bg-background p-3 min-h-11">{requestServices.filter(value => value !== 'SCRAP_QUOTE' || value === service).map(value => <option key={value} value={value}>{copy.services[value]}</option>)}</select></div>}
-        <fieldset className="grid sm:grid-cols-2 gap-5 min-w-0"><legend className="text-lg font-semibold mb-4">{copy.detailsTitle}</legend>
+        {pickup ? <PickupDetails id={id} language={language} details={details} preferences={pickupPreferences} errors={errors} onDetails={(key, value) => setDetails(current => ({ ...current, [key]: value }))} onPreference={(key, value) => setPickupPreferences(current => ({ ...current, [key]: value }))} /> : <fieldset className="grid sm:grid-cols-2 gap-5 min-w-0"><legend className="text-lg font-semibold mb-4">{copy.detailsTitle}</legend>
           {fields.map(field => <div key={field.key} className={`space-y-2 min-w-0 ${field.kind === 'textarea' || (fixedPickup && field.key === 'location') ? 'sm:col-span-2' : ''}`}><Label htmlFor={`${id}-${field.key}`}>{copy[field.label]}{field.required ? ' *' : !['company', 'date', 'budget', 'timezone'].includes(field.key) ? ` (${copy.optional})` : ''}</Label>
             {field.kind === 'purpose' || field.kind === 'requestedService' ? <select id={`${id}-${field.key}`} required value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} className="w-full border rounded-md bg-background p-3 min-h-11" {...ariaError(field.key)}><option value="">{copy.choose}</option>{Object.entries(field.kind === 'purpose' ? copy.purposes : copy.internationalServices).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
               : field.kind === 'textarea' ? <Textarea id={`${id}-${field.key}`} required={field.required} minLength={field.min} maxLength={field.max} rows={field.key === 'requirement' ? 4 : 3} value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} {...ariaError(field.key)} />
                 : <Input id={`${id}-${field.key}`} type={field.kind === 'date' ? 'date' : 'text'} min={field.kind === 'date' ? indiaDateKey() : undefined} required={field.required} minLength={field.min} maxLength={field.max} value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} {...ariaError(field.key)} />}
             {field.kind === 'timezone' && <p className="text-xs text-muted-foreground">{copy.timezoneHint}</p>}{errorFor(field.key)}</div>)}
-        </fieldset>
-        <fieldset className="grid sm:grid-cols-2 gap-5 min-w-0"><legend className="text-lg font-semibold mb-4">{copy.contactDetails}</legend>
+        </fieldset>}
+        <fieldset className="grid sm:grid-cols-2 gap-5 min-w-0"><legend className="text-lg font-semibold mb-4">{pickup ? pickupText.contactSection : copy.contactDetails}</legend>
           {(['name', 'phone', 'email'] as const).map(key => <div key={key} className="space-y-2 min-w-0"><Label htmlFor={`${id}-${key}`}>{copy[key]}{key !== 'email' ? ' *' : ''}</Label><Input id={`${id}-${key}`} name={key} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} autoComplete={key === 'phone' ? 'tel' : key} required={key !== 'email'} maxLength={key === 'name' ? 100 : key === 'phone' ? 30 : 254} value={contact[key]} onChange={event => setContact(value => ({ ...value, [key]: event.target.value }))} {...ariaError(key)} />{errorFor(key)}{key === 'phone' && <p className="text-xs text-muted-foreground">{copy.phoneHint}</p>}</div>)}
         </fieldset>
+        {pickup && <div className="rounded-lg border p-4 space-y-2"><PickupSummary rows={pickupRows} title={pickupText.review} /><p className="text-xs text-muted-foreground">{pickupText.editHint}</p></div>}
         <p className="text-xs text-muted-foreground">{['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(service) ? copy.attachmentsAfter : copy.files} {service !== 'CONTACT' && copy.estimate}</p>
         <div className="space-y-2"><label className="flex items-start gap-3 text-sm leading-relaxed"><input id={`${id}-consent`} type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={consent} required onChange={event => setConsent(event.target.checked)} {...ariaError('consent')} /><span>{copy.consent} <Link className="underline underline-offset-4" to="/privacy">{copy.privacy}</Link></span></label>{errorFor('consent')}</div>
         {enabled && !pickupBlocked && <fieldset className="space-y-3"><legend className="text-sm font-medium mb-2">{copy.verification}</legend><ServiceRequestVerification key={`${verificationKey}-${language}`} language={language} onToken={setToken} /><Button type="button" size="sm" variant="outline" onClick={() => { setToken(''); setVerificationKey(value => value + 1); }}>{copy.reloadVerification}</Button></fieldset>}
-        <Button type="submit" disabled={!enabled || pickupBlocked || !token || busy} className="request-form-submit h-auto min-h-12 whitespace-normal"><Send aria-hidden className="h-4 w-4" />{busy ? copy.submitting : copy.submit}</Button>
+        <Button type="submit" disabled={!enabled || pickupBlocked || !token || busy} className="request-form-submit h-auto min-h-12 whitespace-normal"><Send aria-hidden className="h-4 w-4" />{busy ? copy.submitting : pickup ? pickupText.submit : copy.submit}</Button>
       </fieldset>
       {message && <div ref={alert} role="alert" tabIndex={-1} className="rounded-lg border border-destructive/30 p-4 space-y-2 text-sm focus:outline-none"><p>{copy[message]}</p>{message === 'unconfirmed' && <p>{copy.retry}</p>}</div>}
     </form>}
   </section>;
 }
+

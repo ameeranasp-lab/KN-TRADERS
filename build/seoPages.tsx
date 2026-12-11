@@ -14,7 +14,7 @@ import PrivacyContent from '../src/components/PrivacyContent';
 import type { Plugin } from 'vite';
 import { blogArticles } from '../src/data/blogArticles';
 import PublicSeoContent from '../src/components/PublicSeoContent';
-import RatesGuideContent, { RatesIntroContent } from '../src/components/RatesGuideContent';
+
 import { publicPaths, getPageSeo, getUtilityPageSeo, utilityPages, canonicalFor, DEFAULT_IMAGE, INDEX_ROBOTS, schemaFor, safeJson, SITE_NAME, seoAliases } from '../src/lib/seo';
 import { serviceProfiles } from '../src/data/serviceProfiles';
 
@@ -59,7 +59,7 @@ function PublicRouteInfo({ path }: { path: string }) {
     case '/bulk-industrial-scrap':
       return <BulkScrapContent />;
     case '/rates':
-      return <><RatesIntroContent /><RatesGuideContent /></>;
+      return <section aria-label="Scrap rates"><h2>Published rates</h2><p>Buying prices by material and unit. Check the update date, then book your pickup request.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Book your pickup</a></section>;
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
@@ -157,3 +157,4 @@ export function seoPages({ noindex = false }: { noindex?: boolean } = {}): Plugi
     }).join('\n')}\n</urlset>\n` });
   } };
 }
+

@@ -216,6 +216,20 @@ export function createServiceRequestHandler(deps: Runtime) {
         !Number.isFinite(Date.parse(result.createdAt))
       )
         return send({ error: "save_unconfirmed" }, 502);
+      // The durable job is created in the save transaction. Wake its worker now;
+      // the existing scheduled worker remains responsible for missed wakeups/retries.
+      if (result.replayed !== true && deps.env("REQUEST_PUSH_ENABLED") === "true" && deps.waitUntil) {
+        const workerSecret = deps.env("REQUEST_ALERT_WORKER_SECRET");
+        if (workerSecret && workerSecret.length >= 32) {
+          const task = Promise.resolve().then(() => deps.fetch(`${deps.env("SUPABASE_URL")}/functions/v1/request-alert-worker`, {
+            method: "POST",
+            signal: AbortSignal.timeout(10000),
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${workerSecret}` },
+            body: "{}",
+          })).then(async response => { await response.body?.cancel(); }).catch(() => undefined);
+          try { deps.waitUntil(task); } catch { /* The durable retry job remains saved. */ }
+        }
+      }
       return send(result);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
@@ -227,3 +241,4 @@ export function createServiceRequestHandler(deps: Runtime) {
     }
   };
 }
+

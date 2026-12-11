@@ -41,7 +41,7 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
   const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, ratesError: ratesError ?? null, refreshRates: refreshRates ?? (async () => {}), language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}) };
   return <Context.Provider value={value}>
     {children}
-    {showRates && ['/', '/services', '/scrap-trading', '/rates'].includes(route.pathname.replace(/\/+$/, '') || '/') && <EstimateSummary rates={rates} />}
+    {showRates && ['/', '/services', '/scrap-trading'].includes(route.pathname.replace(/\/+$/, '') || '/') && <EstimateSummary rates={rates} />}
   </Context.Provider>;
 }
 export function LanguageToggle() {
@@ -126,3 +126,4 @@ export function WeeklyTrend({ trend, unit }: { trend: { delta: number; percentag
     <span>{sign}{Math.abs(trend.percentage).toFixed(1)}% · {sign}₹{Math.abs(trend.delta).toFixed(2)}/{unit} · 7d</span>
   </span>;
 }
+

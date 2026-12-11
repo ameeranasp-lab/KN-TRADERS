@@ -63,7 +63,7 @@ export function createAlertWorker(deps: Runtime) {
                 notificationId: `${job.id}-${job.attempts}`,
                 jobId: job.id,
                 path: "/admin",
-                title: "New service enquiry",
+                title: records[0].service === "PICKUP" ? "New pickup request" : "New service enquiry",
                 body: `${records[0].service} · ${records[0].reference}`,
               });
               accepted = accepted || result.accepted;
@@ -115,3 +115,4 @@ export function createAlertWorker(deps: Runtime) {
     }
   };
 }
+
