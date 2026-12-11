@@ -1,6 +1,7 @@
 import { Activity, RefreshCw, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BrandMark from '@/components/BrandMark';
+import MaterialPriceGraph from '@/components/MaterialPriceGraph';
 import RateComparisonChart from '@/components/RateComparisonChart';
 import RateHistoryChart from '@/components/RateHistoryChart';
 import { RateControls, useRateCatalog } from '@/components/scrap/RateControls';
@@ -98,6 +99,7 @@ function PublishedRates() {
                         <span>Pickup</span>
                       </Link>
                     </div>
+                    {showChart && <MaterialPriceGraph material={rate.material + (rate.grade ? ' · ' + rate.grade : '')} unit={rate.unit} points={source?.data ?? []} loading={historyLoading} incomplete={isTruncated} />}
                   </li>
                 );
               })}
