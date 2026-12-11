@@ -4,6 +4,18 @@ import { materialGuides } from '../data/materialGuides';
 
 const questions = [
   {
+    question: 'Why does clean copper have a different rate from insulated cable?',
+    answer: 'Bare copper can be assessed by its metal grade. Cable includes insulation and may contain aluminium, steel armour or mixed conductors. Its buying rate depends on recoverable metal content, so compare the same grade and preparation before agreeing a price.',
+  },
+  {
+    question: 'How should I compare machinery, motors and radiators?',
+    answer: 'These are assemblies containing different proportions of ferrous and non-ferrous metals. Share the equipment type, approximate weight and clear photographs. The team needs to assess construction, attachments and loading access before confirming a buying rate.',
+  },
+  {
+    question: 'Can I use the graph as a guaranteed price for my scrap?',
+    answer: 'The graph shows recorded indicative observations for the selected material and unit. Missing observations mean a comparison is unavailable. Your quotation depends on the assessed grade, accepted weight, location and agreed commercial terms.',
+  },
+  {
     question: 'What is the scrap rate per kg today?',
     answer: 'Published prices vary by material and grade. Check the unit and update time before estimating. Grade, condition, quantity and location affect the final buying price.',
   },
@@ -73,6 +85,15 @@ export default function RatesGuideContent() {
             <a href="/blog/industrial-scrap-collection-kerala-factories" className="py-2 hover:underline">Bulk industrial scrap guide</a>
           </div>
         </div>
+        <section className="mt-8 rounded-xl border border-border bg-card p-6" aria-labelledby="rates-assessment-heading">
+          <h2 id="rates-assessment-heading" className="text-xl font-bold text-foreground mb-3">What changes the buying rate?</h2>
+          <div className="grid gap-5 md:grid-cols-3 text-sm leading-relaxed">
+            <div><h3 className="font-semibold mb-2">Grade and recovery</h3><p className="text-muted-foreground">Keep copper, brass, aluminium and steel separate. Insulation, paint, moisture and attached parts can affect recoverable material and assessment.</p></div>
+            <div><h3 className="font-semibold mb-2">Quantity and units</h3><p className="text-muted-foreground">Give an approximate weight and identify whether it is kilograms, tonnes or pieces. Mixed machinery and electronic items need their own assessment.</p></div>
+            <div><h3 className="font-semibold mb-2">Location and handling</h3><p className="text-muted-foreground">Share your city, PIN code, vehicle access and loading arrangements. Our Pattambi team reviews enquiries across India and confirms collection feasibility separately.</p></div>
+          </div>
+          <a href="/booking" className="mt-4 min-h-11 inline-flex items-center text-sm font-semibold text-primary underline underline-offset-4">Request a quotation for your scrap lot</a>
+        </section>
         <section className="mt-8 bg-card rounded-xl border border-border shadow-soft p-6" aria-labelledby="rates-questions-heading">
           <h2 id="rates-questions-heading" className="text-xl font-bold text-foreground mb-2">Scrap price questions</h2>
           <dl className="divide-y divide-border">
