@@ -2,7 +2,7 @@ import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useScrapExperience } from '@/components/scrap/ScrapExperience';
 import { useFeature } from '@/hooks/useSiteSettings';
-import { canEstimateRate } from '@/lib/rateFreshness';
+import { canDisplayRecordedRate, canEstimateRate } from '@/lib/rateFreshness';
 import './home-scrap-rates.css';
 
 const materials = [
@@ -30,10 +30,14 @@ export default function HomeScrapRates() {
     const currentRates = matches.filter(rate => canEstimateRate(rate, now));
     const price = currentRates.find(rate => rate.material.toLowerCase() === material.name.toLowerCase())
       ?? currentRates[0];
-    return { ...material, price, materialDetails: price ?? matches[0] };
+    const recorded = matches.filter(rate => canDisplayRecordedRate(rate, now))
+      .sort((a, b) => Date.parse(b.lastUpdated!) - Date.parse(a.lastUpdated!));
+    const displayPrice = price ?? recorded.find(rate => rate.material.toLowerCase() === material.name.toLowerCase()) ?? recorded[0];
+    return { ...material, price: displayPrice, historical: Boolean(displayPrice && !canEstimateRate(displayPrice, now)), materialDetails: displayPrice ?? matches[0] };
   });
   const hasPrices = entries.some(entry => entry.price);
-  const status = ratesLoading ? 'Checking rates' : hasPrices ? 'Current rates' : ratesError ? 'Feed unavailable' : 'Awaiting updates';
+  const hasHistoricalPrices = entries.some(entry => entry.historical);
+  const status = ratesLoading ? 'Checking rates' : hasPrices ? hasHistoricalPrices ? 'Recorded prices' : 'Current rates' : ratesError ? 'Feed unavailable' : 'Awaiting updates';
 
   return (
     <section id="home-scrap-rates" className="home-scrap-rates" aria-labelledby="home-scrap-rates-title">
@@ -48,7 +52,7 @@ export default function HomeScrapRates() {
       </div>
 
       <ul className="home-scrap-rates__list" aria-label="Featured materials" aria-busy={ratesLoading}>
-        {entries.map(({ name, symbol, price, materialDetails }) => (
+        {entries.map(({ name, symbol, price, historical, materialDetails }) => (
           <li className="home-scrap-rates__row" key={name}>
             <span className="home-scrap-rates__symbol" data-metal={symbol} aria-hidden="true">{symbol}</span>
             <div className="home-scrap-rates__material">
@@ -58,6 +62,7 @@ export default function HomeScrapRates() {
             {price ? (
               <span className="home-scrap-rates__amount">
                 {formatRate.format(price.rate)} <small aria-label={`per ${price.unit}`}>/ {price.unit}</small>
+                {historical && <small className="home-scrap-rates__recorded">Last recorded <time dateTime={price.lastUpdated}>{new Date(price.lastUpdated!).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}</time> · confirm current price</small>}
               </span>
             ) : (
               <span className="home-scrap-rates__pending">
@@ -81,3 +86,4 @@ export default function HomeScrapRates() {
     </section>
   );
 }
+

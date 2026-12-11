@@ -21,3 +21,10 @@ export function rateEstimateExpiry(rate: Pick<ScrapRate, 'lastUpdated' | 'validU
   const expiry = rate.validUntil === undefined ? updated + RATE_ESTIMATE_MAX_AGE_MS : Date.parse(rate.validUntil);
   return Number.isFinite(expiry) && expiry > updated ? new Date(expiry).toISOString() : null;
 }
+
+
+/** Published amounts remain readable with their date after calculator expiry. */
+export function canDisplayRecordedRate(rate: Pick<ScrapRate, 'rate' | 'lastUpdated' | 'validUntil'>, now = Date.now()) {
+  const status = rateFreshness(rate, now);
+  return status === 'current' || status === 'expired';
+}

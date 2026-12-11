@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { canEstimateRate, rateFreshness, rateEstimateExpiry, RATE_ESTIMATE_MAX_AGE_MS } from './rateFreshness';
+import { canDisplayRecordedRate, canEstimateRate, rateFreshness, rateEstimateExpiry, RATE_ESTIMATE_MAX_AGE_MS } from './rateFreshness';
 import { normalizePublishedRates } from './publicRates';
 import { selectionTotal } from './scrapUx';
 import { setLiveRates, calculateItemValue } from '@/utils/pricingCalculator';
@@ -56,4 +56,14 @@ describe('item-specific rate freshness',()=>{
   expect(calculateItemValue('Metal','assembly','1.5')).toBe(0);
   expect(calculateItemValue('Metal','assembly','2')).toBe(800);
  });
+});
+
+
+it('keeps dated historical prices readable while excluding them from current calculations', () => {
+  const old = { ...rate, lastUpdated: '2026-09-06T10:00:00Z' };
+  expect(canDisplayRecordedRate(old, now)).toBe(true);
+  expect(canEstimateRate(old, now)).toBe(false);
+  expect(canDisplayRecordedRate({ ...rate, lastUpdated: undefined }, now)).toBe(false);
+  expect(canDisplayRecordedRate({ ...rate, lastUpdated: new Date(now + 1).toISOString() }, now)).toBe(false);
+  expect(canDisplayRecordedRate({ ...old, rate: NaN }, now)).toBe(false);
 });

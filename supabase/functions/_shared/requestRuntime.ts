@@ -2,6 +2,7 @@ export type Runtime = {
   env: (key: string) => string | undefined;
   fetch: typeof fetch;
   digest: (value: string) => Promise<string>;
+  waitUntil?: (task: Promise<unknown>) => void;
 };
 export const idPattern =
   /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -86,3 +87,4 @@ export function requestOrigin(deps: Runtime, req: Request): string | null {
   const origin = req.headers.get("origin");
   return origin && configured.includes(origin) ? origin : null;
 }
+

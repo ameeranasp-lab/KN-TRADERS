@@ -291,3 +291,34 @@ describe("private attachment boundary", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+
+describe('prompt durable alert wakeup after saving', () => {
+  it.each([false, true])('only wakes for a newly stored request, replayed=%s', async replayed => {
+    const tasks: Promise<unknown>[] = [];
+    const fetch = vi.fn().mockResolvedValueOnce(response({ success: true, hostname: 'kntraders.com', action: 'service_request' })).mockResolvedValueOnce(response({ ...ack, replayed })).mockResolvedValueOnce(response({ processed: 1 }));
+    const deps = makeDeps(fetch);
+    const previousEnv = deps.env;
+    deps.env = key => key === 'REQUEST_PUSH_ENABLED' ? 'true' : key === 'REQUEST_ALERT_WORKER_SECRET' ? 's'.repeat(40) : previousEnv(key);
+    deps.waitUntil = task => { tasks.push(task); };
+    const result = await createServiceRequestHandler(deps)(request(input('PICKUP')));
+    expect(result.status).toBe(200);
+    await Promise.all(tasks);
+    expect(tasks.length).toBe(replayed ? 0 : 1);
+    if (!replayed) {
+      expect(fetch.mock.calls[2][0]).toBe('https://database.example/functions/v1/request-alert-worker');
+      expect(fetch.mock.calls[2][1].headers.Authorization).toBe('Bearer ' + 's'.repeat(40));
+      expect(fetch.mock.calls[2][1].body).toBe('{}');
+    }
+  });
+  it('keeps a saved receipt successful when alert delivery is unavailable', async () => {
+    const tasks: Promise<unknown>[] = [];
+    const fetch = vi.fn().mockResolvedValueOnce(response({ success: true, hostname: 'kntraders.com', action: 'service_request' })).mockResolvedValueOnce(response(ack)).mockRejectedValueOnce(new Error('worker unavailable'));
+    const deps = makeDeps(fetch), previousEnv = deps.env;
+    deps.env = key => key === 'REQUEST_PUSH_ENABLED' ? 'true' : key === 'REQUEST_ALERT_WORKER_SECRET' ? 's'.repeat(40) : previousEnv(key);
+    deps.waitUntil = task => { tasks.push(task); };
+    const result = await createServiceRequestHandler(deps)(request(input('PICKUP')));
+    await Promise.all(tasks);
+    expect(await result.json()).toEqual(ack);
+  });
+});

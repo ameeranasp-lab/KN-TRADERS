@@ -396,3 +396,6 @@
 @media (max-width: 359px) {
   .rates-desk__list { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+.kn-route-shell:has(.rates-desk) { padding-bottom: 0; }

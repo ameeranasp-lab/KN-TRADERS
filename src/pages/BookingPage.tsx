@@ -10,6 +10,7 @@ export function pickupRequestDraft(state: unknown, search = "") {
   const descriptions: string[] = [];
   if (state && typeof state === "object") {
     const source = state as Record<string, unknown>;
+    if (typeof source.quoteMaterial === 'string') details.material = source.quoteMaterial.slice(0, 1000);
     if (typeof source.quoteLocation === "string")
       details.location = source.quoteLocation.slice(0, 300);
     if (typeof source.quoteNotes === "string")
@@ -64,3 +65,4 @@ export default function BookingPage() {
     />
   );
 }
+
