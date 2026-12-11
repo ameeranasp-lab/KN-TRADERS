@@ -32,8 +32,8 @@ export default function RateHistoryChart({ availableMaterials }: { availableMate
   const baseline = chosen?.data.filter(point => {
     const time = Date.parse(point.recorded_at);
     return time <= weeklyStart && time >= weeklyStart - DAY;
-  }).at(-1);
-  const latest = displayed?.data.at(-1);
+  }).slice(-1)[0];
+  const latest = displayed?.data.slice(-1)[0];
   const weeklyChange = !isTruncated && baseline && latest &&
     Date.parse(latest.recorded_at) >= now - DAY
     ? latest.rate - baseline.rate : null;
