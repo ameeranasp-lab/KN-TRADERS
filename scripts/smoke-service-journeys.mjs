@@ -10,7 +10,7 @@ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePa
 const evidence=[];
 try{for(const [index,test] of cases.entries()){
  const context=await browser.newContext({viewport:{width:test.width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
- const copy=requestCopy[test.language];let submitted=null,trackingCalls=0;const reference=`KN-${index.toString(16).toUpperCase().padStart(20,'0')}`;
+ const copy=requestCopy[test.language];const submitLabel=test.service==='PICKUP'?'Send pickup request':copy.submit;let submitted=null,trackingCalls=0;const reference=`KN-${index.toString(16).toUpperCase().padStart(20,'0')}`;
  await context.addInitScript(()=>{window.turnstile={render:(_node,options)=>{queueMicrotask(()=>options.callback('mock-verification'));return 'smoke-widget';},remove:()=>{}};});
  await context.routeWebSocket('**',socket=>socket.close());
  await context.route('**/*',async route=>{
@@ -33,16 +33,16 @@ try{for(const [index,test] of cases.entries()){
  const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
  const path=test.service==='CONTACT'?'/contact':test.service==='PICKUP'?'/booking':`/enquiry?service=${test.service}`;
  await page.goto(`${base}${path}${path.includes('?')?'&':'?'}language=${test.language}`,{waitUntil:'domcontentloaded'});
- await page.getByRole('button',{name:copy.submit,exact:true}).waitFor();
+ await page.getByRole('button',{name:submitLabel,exact:true}).waitFor();
  const required=page.locator('input[required]:not([type=checkbox]),textarea[required]');
  for(let i=0;i<await required.count();i++){
   const field=required.nth(i),id=await field.getAttribute('id');let value='Synthetic browser test requirement';
-  if(id?.endsWith('-name'))value='Browser fixture';else if(id?.endsWith('-phone'))value='9999999999';else if(id?.endsWith('-quantity'))value='10 tonnes';
+  if(id?.endsWith('-date'))value='2099-12-12';else if(id?.endsWith('-pincode'))value='679303';else if(id?.endsWith('-name'))value='Browser fixture';else if(id?.endsWith('-phone'))value='9999999999';else if(id?.endsWith('-quantity'))value='10 tonnes';
   await field.fill(value);
  }
- const requiredSelects=page.locator('select[required]');for(let i=0;i<await requiredSelects.count();i++){const select=requiredSelects.nth(i);const values=await select.locator('option').evaluateAll(options=>options.map(option=>option.value).filter(Boolean));await select.selectOption(values.includes('BUY')?'BUY':values.includes('OTHER')?'OTHER':values[0]);}
+ const requiredSelects=page.locator('select[required]');for(let i=0;i<await requiredSelects.count();i++){const select=requiredSelects.nth(i);const values=await select.locator('option').evaluateAll(options=>options.filter(option=>!option.disabled).map(option=>option.value).filter(Boolean));await select.selectOption(values.includes('BUY')?'BUY':values.includes('OTHER')?'OTHER':values[0]);}
  await page.getByRole('checkbox').first().check();
- await page.getByRole('button',{name:copy.submit,exact:true}).click();
+ await page.getByRole('button',{name:submitLabel,exact:true}).click();
  await page.getByRole('heading',{name:copy.received,exact:true}).waitFor({timeout:15000});
  assert.ok(submitted);assert.equal(submitted.service,test.service);assert.equal(submitted.language,test.language);assert.equal(submitted.consent,true);
  assert.ok(await page.getByRole('button',{name:copy.download,exact:true}).count());
@@ -54,3 +54,4 @@ try{for(const [index,test] of cases.entries()){
 }
 console.log(JSON.stringify({browser:'Chromium',providerMode:'intercepted; no live writes/messages',cases:evidence},null,2));
 }finally{await browser.close();}
+

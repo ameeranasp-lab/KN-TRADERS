@@ -26,8 +26,8 @@ export default function PickupDetails({ id, language, details, preferences, onDe
       <legend className="text-lg font-semibold mb-4">{copy.materialSection}</legend>
       <div className="space-y-2 sm:col-span-2">
         <Label htmlFor={`${id}-material`}>{common.material} *</Label>
-        <Input id={`${id}-material`} list={`${id}-materials`} value={details.material || ''} required minLength={2} maxLength={1000} onChange={event => onDetails('material', event.target.value)} {...aria('material')} />
-        <datalist id={`${id}-materials`}>{['Copper', 'Aluminium', 'Brass', 'Iron', 'Steel', 'MS Scrap', 'Machinery Scrap', 'Industrial Cables', 'Motors', 'Radiators', 'Newspaper', 'Cardboard', 'Plastic', 'Mixed scrap'].map(material => <option key={material} value={material} />)}</datalist>
+        <select aria-label={copy.materialHint} className="w-full border rounded-md bg-background p-3" value="" onChange={event => { if (event.target.value) onDetails('material', [details.material, event.target.value].filter(Boolean).join('\n').slice(0, 1000)); }}><option value="">{common.choose}</option>{['Copper', 'Aluminium', 'Brass', 'Iron', 'Steel', 'MS Scrap', 'Machinery Scrap', 'Industrial Cables', 'Motors', 'Radiators', 'Newspaper', 'Cardboard', 'Plastic', 'Mixed scrap'].map(material => <option key={material} value={material}>{material}</option>)}</select>
+        <Textarea id={`${id}-material`} value={details.material || ''} required minLength={2} maxLength={1000} rows={3} onChange={event => onDetails('material', event.target.value)} {...aria('material')} />
         <p className="text-xs text-muted-foreground">{copy.materialHint}</p>{error('material')}
       </div>
       <div className="space-y-2">
