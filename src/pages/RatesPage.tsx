@@ -15,8 +15,8 @@ import {
 } from '@/components/scrap/ScrapExperience';
 import { useRateHistory } from '@/hooks/useRateHistory';
 import { useFeature } from '@/hooks/useSiteSettings';
-import { canEstimateRate } from '@/lib/rateFreshness';
-import { normalizeCategory, seriesKey, weekTrend } from '@/lib/scrapUx';
+import { rateFreshness, canEstimateRate } from '@/lib/rateFreshness';
+import { normalizeCategory, seriesKey, weekTrend, whatsappUrl } from '@/lib/scrapUx';
 import '@/components/business/business.css';
 import './rates-page.css';
 
@@ -61,14 +61,10 @@ function PublishedRates() {
         )}
         {catalog.visible.length > 0 && (
           <div className="rates-desk__list-shell">
-            <div className="rates-desk__list-header" aria-hidden="true">
-              <span>Material &amp; grade</span>
-              <span>Buying rate</span>
-              <span>Estimate</span>
-            </div>
             <ul className="rates-desk__list" aria-label="Scrap buying rates">
               {catalog.visible.map(rate => {
                 const current = canEstimateRate(rate, now);
+                const recorded = rateFreshness(rate, now) === 'expired' && Number.isFinite(rate.rate) && rate.rate > 0;
                 const key = seriesKey(rate.material, rate.unit, rate.grade, rate.id);
                 const source = historyLoading || isTruncated
                   ? undefined
@@ -83,16 +79,24 @@ function PublishedRates() {
                       <RateFreshnessDetails rate={rate} language={language} compact />
                     </div>
                     <div className="rates-desk__price">
-                      {current ? (
+                      {current || recorded ? (
                         <p className="rates-desk__amount">
                           {money.format(rate.rate)} <small><span aria-hidden="true">/ </span><span className="sr-only">per </span>{rate.unit}</small>
                         </p>
                       ) : (
                         <p className="rates-desk__unavailable" lang={language}>{t.requestCurrentQuote}</p>
                       )}
+                      {recorded && <p className="mt-2 text-xs text-muted-foreground">Last recorded price · confirm current rate</p>}
                       {trend && <WeeklyTrend trend={trend} unit={rate.unit} />}
                     </div>
-                    {current && <div className="rates-desk__quantity"><QuantityInput rate={rate} /></div>}
+                    <div className="rates-desk__quantity">
+                      {current && <QuantityInput rate={rate} />}
+                      <a className="inline-flex items-center min-h-11 text-sm font-semibold text-primary underline underline-offset-4" href={whatsappUrl(
+                        'Hello KN TRADERS, please confirm your current buying rate for ' +
+                        rate.material + (rate.grade ? ' (' + rate.grade + ')' : '') +
+                        ' per ' + rate.unit + '. I will share the quantity, condition and collection location.'
+                      )} target="_blank" rel="noopener noreferrer">Ask about {rate.material}</a>
+                    </div>
                   </li>
                 );
               })}
@@ -127,11 +131,11 @@ export default function RatesPage() {
         <section className="rates-desk__masthead" aria-labelledby="rates-title">
           <div className="rates-desk__frame rates-desk__hero">
             <div>
-              <h1 id="rates-title">Scrap rates</h1>
-              <p>Compare published buying rates in India. Enter a quantity to estimate your scrap value.</p>
+              <h1 id="rates-title">Scrap rates per kg</h1>
+              <p>Check material grades and published buying rates from KN TRADERS, Pattambi. Estimate your lot and request a quotation for your location.</p>
               <Link className="rates-desk__pickup" to="/booking">
                 <Truck size={18} aria-hidden="true" />
-                Request pickup
+                Get a scrap quotation
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </div>
@@ -160,6 +164,11 @@ export default function RatesPage() {
               <p>You can still send a pickup request with your material, weight and location.</p>
             </section>
           )}
+          <nav aria-label="Scrap rate tools" className="flex flex-wrap gap-x-6 gap-y-2 py-5 text-sm font-semibold">
+            <a className="min-h-11 inline-flex items-center text-primary underline underline-offset-4" href="#listed-rates">Compare materials &amp; estimate value</a>
+            <a className="min-h-11 inline-flex items-center text-primary underline underline-offset-4" href="#rates-guide-heading">Understand material grades</a>
+            <a className="min-h-11 inline-flex items-center text-primary underline underline-offset-4" href={whatsappUrl('KN TRADERS scrap rates and calculator: https://kntraders.com/rates\nCheck each material’s update date, grade and unit. Final buying rates require confirmation.')} target="_blank" rel="noopener noreferrer">Share rates on WhatsApp</a>
+          </nav>
           <div className="rates-desk__pin"><PinEnquiry /></div>
           <div className="rates-desk__intro"><RatesIntroContent /></div>
         </div>
