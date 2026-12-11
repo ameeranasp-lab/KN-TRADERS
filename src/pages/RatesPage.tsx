@@ -15,7 +15,7 @@ import {
 } from '@/components/scrap/ScrapExperience';
 import { useRateHistory } from '@/hooks/useRateHistory';
 import { useFeature } from '@/hooks/useSiteSettings';
-import { canEstimateRate } from '@/lib/rateFreshness';
+import { rateFreshness, canEstimateRate } from '@/lib/rateFreshness';
 import { normalizeCategory, seriesKey, weekTrend, whatsappUrl } from '@/lib/scrapUx';
 import '@/components/business/business.css';
 import './rates-page.css';
@@ -61,14 +61,10 @@ function PublishedRates() {
         )}
         {catalog.visible.length > 0 && (
           <div className="rates-desk__list-shell">
-            <div className="rates-desk__list-header" aria-hidden="true">
-              <span>Material &amp; grade</span>
-              <span>Buying rate</span>
-              <span>Estimate</span>
-            </div>
             <ul className="rates-desk__list" aria-label="Scrap buying rates">
               {catalog.visible.map(rate => {
                 const current = canEstimateRate(rate, now);
+                const recorded = rateFreshness(rate, now) === 'expired' && Number.isFinite(rate.rate) && rate.rate > 0;
                 const key = seriesKey(rate.material, rate.unit, rate.grade, rate.id);
                 const source = historyLoading || isTruncated
                   ? undefined
@@ -83,13 +79,14 @@ function PublishedRates() {
                       <RateFreshnessDetails rate={rate} language={language} compact />
                     </div>
                     <div className="rates-desk__price">
-                      {current ? (
+                      {current || recorded ? (
                         <p className="rates-desk__amount">
                           {money.format(rate.rate)} <small><span aria-hidden="true">/ </span><span className="sr-only">per </span>{rate.unit}</small>
                         </p>
                       ) : (
                         <p className="rates-desk__unavailable" lang={language}>{t.requestCurrentQuote}</p>
                       )}
+                      {recorded && <p className="mt-2 text-xs text-muted-foreground">Last recorded price · confirm current rate</p>}
                       {trend && <WeeklyTrend trend={trend} unit={rate.unit} />}
                     </div>
                     <div className="rates-desk__quantity">
