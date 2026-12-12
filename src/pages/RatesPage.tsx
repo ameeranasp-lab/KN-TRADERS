@@ -1,3 +1,4 @@
+import MaterialPhotoAssistant from '@/components/MaterialPhotoAssistant';
 import { groupMaterialRates } from '@/lib/materialGrouping';
 import MaterialPriceGraph from '@/components/MaterialPriceGraph';
 import ScrapRateGuidance from '@/components/ScrapRateGuidance';
@@ -50,6 +51,7 @@ function PublishedRates() {
           <h2 id="listed-rates">All materials &amp; scrap rates</h2>
           <LanguageToggle />
         </div>
+        <MaterialPhotoAssistant />
         <Link to="/materials" className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Explore material grades</Link>
         {listings.length > 0 && <RateControls catalog={{ ...catalog, visible: catalog.matches }} compact />}
         {ratesError && (
