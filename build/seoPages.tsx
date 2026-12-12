@@ -1,4 +1,5 @@
 import React from 'react';
+import ScrapRateGuidance from '../src/components/ScrapRateGuidance';
 import { allMaterialListings } from '../src/lib/materialListings';
 import { readFileSync } from 'node:fs';
 import { logisticsCapabilitiesSchema } from '../src/lib/logisticsCapabilities';
@@ -63,7 +64,7 @@ function PublicRouteInfo({ path }: { path: string }) {
     case '/materials':
       return <MaterialsContent />;
     case '/rates':
-      return <section aria-label="Scrap rates"><h2>Published rates</h2><p>Buying prices by material and unit. Check the update date, then book your pickup request.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Pickup</a><p><a href="/materials">Explore material grades</a></p><ul aria-label="Scrap material and grade catalogue">{allMaterialListings([]).map(row => <li key={row.id}><strong>{row.material}{row.grade ? ` · ${row.grade}` : ''}</strong> · per {row.unit} · <a href={`/booking?material=${encodeURIComponent(row.material + (row.grade ? ' · ' + row.grade : ''))}`}>Request a quotation</a></li>)}</ul></section>;
+      return <section aria-label="Scrap rates"><h2>Published rates</h2><p>Buying prices by material and unit. Check the update date, then book your pickup request.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Pickup</a><p><a href="/materials">Explore material grades</a></p><ul aria-label="Scrap material and grade catalogue">{allMaterialListings([]).map(row => <li key={row.id}><strong>{row.material}{row.grade ? ` · ${row.grade}` : ''}</strong> · per {row.unit} · <a href={`/booking?material=${encodeURIComponent(row.material + (row.grade ? ' · ' + row.grade : ''))}`}>Request a quotation</a></li>)}</ul><ScrapRateGuidance /></section>;
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
