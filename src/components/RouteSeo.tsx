@@ -20,6 +20,7 @@ export default function RouteSeo() {
     ogType: article ? 'article' : 'website',
     author: article?.author,
     publishedTime: article?.publishedDate,
+    modifiedTime: article?.modifiedDate,
   });
   useEffect(() => {
     document.head.querySelectorAll('script[data-seo="page"]').forEach(node => node.remove());
@@ -32,3 +33,4 @@ export default function RouteSeo() {
   }, [path]);
   return null;
 }
+
