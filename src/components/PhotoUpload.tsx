@@ -22,6 +22,8 @@ export interface PhotoAnalysis {
   overallDescription: string;
   tips: string;
   analyzedAt: string;
+  questions?: string[];
+  additionalPhotos?: string[];
 }
 
 interface PhotoData {
@@ -38,9 +40,10 @@ interface PhotoUploadProps {
   onAnalysisComplete?: (analysis: PhotoAnalysis) => void;
   onAddItemsToBooking?: (items: AnalyzedItem[]) => void;
   maxPhotos?: number;
+  context?: string;
 }
 
-export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete, onAddItemsToBooking, maxPhotos = 5 }: PhotoUploadProps) {
+export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete, onAddItemsToBooking, maxPhotos = 5, context = '' }: PhotoUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [photoData, setPhotoData] = useState<Record<string, PhotoData>>({});
   const sessionIdRef = useRef<string>(crypto.randomUUID());
@@ -53,7 +56,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
 
     try {
       const { data, error } = await supabase.functions.invoke('analyze-scrap-photo', {
-        body: { imageUrl: url }
+        body: { imageUrl: url, context: context.slice(0,1500) }
       });
 
       if (error) {
@@ -65,6 +68,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         return;
       }
 
+      if (!data || !Array.isArray(data.items)) throw new Error('Invalid photo analysis response');
       if (data.error) {
         setPhotoData(prev => ({
           ...prev,
@@ -73,13 +77,20 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         return;
       }
 
+      const safeData: PhotoAnalysis = {
+        items: data.items.slice(0,30).filter((item: AnalyzedItem)=>item && typeof item.material === 'string' && typeof item.description === 'string').map((item: AnalyzedItem)=>({...item,estimatedWeight:null,estimatedPrice:null,ratePerKg:null})),
+        totalEstimate:null, overallDescription:typeof data.overallDescription==='string'?data.overallDescription:'Human review required.',
+        tips:typeof data.tips==='string'?data.tips:'', analyzedAt:typeof data.analyzedAt==='string'?data.analyzedAt:new Date().toISOString(),
+        questions:Array.isArray(data.questions)?data.questions.filter((x:unknown)=>typeof x==='string').slice(0,5):[],
+        additionalPhotos:Array.isArray(data.additionalPhotos)?data.additionalPhotos.filter((x:unknown)=>typeof x==='string').slice(0,4):[],
+      };
       setPhotoData(prev => ({
         ...prev,
-        [url]: { url, analysis: data }
+        [url]: { url, analysis: safeData }
       }));
 
       if (onAnalysisComplete && data) {
-        onAnalysisComplete(data);
+        onAnalysisComplete(safeData);
       }
 
       toast({
@@ -220,7 +231,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-medium flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary" />
           Material photos & optional assistance {photos.length > 0 && `(${photos.length}/${maxPhotos})`}
@@ -290,7 +301,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                     {/* Analysis Results */}
                     {data?.analysis && (
                       <div className="mt-3 space-y-2">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-2 text-sm text-green-600">
                             <CheckCircle2 className="w-4 h-4" />
                             <span className="font-medium">Preliminary suggestions</span>
@@ -324,11 +335,12 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                           )}
                         </div>
                         
+                        {data.analysis.items.length > 0 && <p className="text-sm text-muted-foreground">{data.analysis.overallDescription}</p>}
                         {data.analysis.items.length > 0 ? (
                           <div className="space-y-2">
                             {data.analysis.items.map((item, idx) => (
                               <div key={idx} className="bg-accent/50 rounded p-2 text-sm">
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
                                   <span className="font-medium">{item.material}</span>
                                   <Badge variant={getConfidenceBadgeVariant(item.confidence)} className="text-xs">
                                     {item.confidence}
@@ -426,3 +438,4 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
     </div>
   );
 }
+

@@ -1,0 +1,20 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+vi.mock('../hooks/useSiteSettings',()=>({useFeature:()=>true}));
+vi.mock('./PhotoUpload',()=>({default:({onPhotosChange,onAnalysisComplete,onAddItemsToBooking}: {onPhotosChange:(urls:string[])=>void;onAnalysisComplete:(value:unknown)=>void;onAddItemsToBooking:(items:unknown[])=>void})=><button onClick={()=>{onPhotosChange(['private-photo']);onAnalysisComplete({items:[],questions:['Is the wire insulated?'],additionalPhotos:['A close-up of the label'],tips:'Human review'});onAddItemsToBooking([{material:'Copper',confidence:'medium',description:'Possible wiring'}]);}}>Test photo result</button>}));
+import Assistant from './MaterialPhotoAssistant';
+afterEach(cleanup);
+it('requires consent, shows follow-up questions and lets customers review before pickup',async()=>{
+ render(<MemoryRouter><Assistant/></MemoryRouter>);
+ fireEvent.click(screen.getByRole('button',{name:'Identify material from a photo'}));
+ expect(screen.queryByRole('button',{name:'Test photo result'})).toBeNull();
+ fireEvent.click(screen.getByRole('checkbox'));
+ fireEvent.click(await screen.findByRole('button',{name:'Test photo result'}));
+ expect(screen.getByText('Is the wire insulated?')).toBeInTheDocument();
+ expect(screen.getByText('A close-up of the label')).toBeInTheDocument();
+ expect((screen.getByLabelText('Review your material details') as HTMLTextAreaElement).value).toContain('Possible Copper');
+ expect(screen.getByRole('link',{name:'Continue to pickup request'})).toHaveAttribute('href','/booking');
+ fireEvent.change(screen.getByLabelText('Review your material details'),{target:{value:''}});
+ expect(screen.queryByRole('link',{name:'Continue to pickup request'})).toBeNull();
+});

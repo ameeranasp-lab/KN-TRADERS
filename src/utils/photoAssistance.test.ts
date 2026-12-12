@@ -3,11 +3,13 @@ import ts from 'typescript';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 let handler:(req:Request)=>Promise<Response>;
 const gateway=vi.fn();
+let limited=false;
+let failedLimit=false;
 let content:string;
 beforeEach(()=>{
- vi.resetAllMocks();content=JSON.stringify({items:[{category:'Metal',material:'Unconfirmed mixed material',estimatedWeight:5000,estimatedPrice:999999,ratePerKg:25,confidence:'medium',description:'Possible wire'}],overallDescription:'Preliminary',tips:'Ask for inspection'});
+ vi.resetAllMocks();limited=false;failedLimit=false;content=JSON.stringify({items:[{category:'Metal',material:'Unconfirmed mixed material',estimatedWeight:5000,estimatedPrice:999999,ratePerKg:25,confidence:'medium',description:'Possible wire'}],overallDescription:'Preliminary',tips:'Ask for inspection'});
  gateway.mockImplementation(async()=>new Response(JSON.stringify({choices:[{message:{content}}]})));
- const query={select:()=>query,eq:()=>query,order:async()=>({data:[{category:'Metal',material:'Copper',rate:200,unit:'kg'}],error:null})};
+ const query={select:()=>query,eq:()=>query,gte:async()=>({count:limited?20:0,error:failedLimit?{message:'unavailable'}:null}),insert:async()=>({error:null})};
  const source=readFileSync('supabase/functions/analyze-scrap-photo/index.ts','utf8').replace(/^import .*;\n/gm,'');
  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
  new Function('Deno','createClient','fetch','serve',js)({env:{get:(key:string)=>key==='SUPABASE_URL'?'https://example.supabase.co':'synthetic-only'}},()=>({from:()=>query}),gateway,(h:typeof handler)=>{handler=h;});
@@ -26,3 +28,7 @@ describe('preliminary photo suggestions never manufacture a valuation',()=>{
   content='not JSON';const response=await handler(request());expect(response.status).toBe(502);expect(await response.json()).toHaveProperty('error');
  });
 });
+
+
+it('limits analysis before calling the paid provider and fails closed on limiter errors',async()=>{ limited=true;expect((await handler(request())).status).toBe(429);expect(gateway).not.toHaveBeenCalled();limited=false;failedLimit=true;expect((await handler(request())).status).toBe(503);expect(gateway).not.toHaveBeenCalled(); });
+it('rejects oversized notes and unsupported methods',async()=>{expect((await handler(new Request('https://example.test',{method:'GET'}))).status).toBe(405);expect((await handler(new Request('https://example.test',{method:'POST',body:JSON.stringify({imageUrl:'x',context:'a'.repeat(1501)})}))).status).toBe(400);});
