@@ -360,6 +360,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
                           <p className="text-sm text-muted-foreground">{data.analysis.overallDescription}</p>
                         )}
 
+                        <Button type="button" variant="outline" size="sm" onClick={() => analyzePhoto(url)}>Analyse again with notes</Button>
                         {data.analysis.tips && (
                           <p className="text-xs text-muted-foreground italic">
                             💡 {data.analysis.tips}

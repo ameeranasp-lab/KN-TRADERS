@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+vi.mock('../hooks/useScrapRates',()=>({useScrapRates:()=>({rates:[],isLoading:false,error:null})}));
 vi.mock('../hooks/useSiteSettings',()=>({useFeature:()=>true}));
 vi.mock('./PhotoUpload',()=>({default:({onPhotosChange,onAnalysisComplete,onAddItemsToBooking}: {onPhotosChange:(urls:string[])=>void;onAnalysisComplete:(value:unknown)=>void;onAddItemsToBooking:(items:unknown[])=>void})=><button onClick={()=>{onPhotosChange(['private-photo']);onAnalysisComplete({items:[],questions:['Is the wire insulated?'],additionalPhotos:['A close-up of the label'],tips:'Human review'});onAddItemsToBooking([{material:'Copper',confidence:'medium',description:'Possible wiring'}]);}}>Test photo result</button>}));
 import Assistant from './MaterialPhotoAssistant';
