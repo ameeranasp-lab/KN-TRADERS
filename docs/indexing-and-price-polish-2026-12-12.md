@@ -18,3 +18,9 @@ The remaining examples are enquiry variants, tracking, order history and three /
 The connected Supabase account still exposes only an inactive unrelated project. Owner is connecting the account containing vuseiucoppcabzietzyk. Until verified, no production import or price publication is claimed. The authenticated admin import remains available after deployment, subject to fresh snapshot and schema/access checks.
 
 After deployment, inspect /logistics and /real-estate in Search Console, run the live test, confirm noindex is absent and the canonical matches, then request indexing. Allow Google to recrawl. This repository connection does not supply URL Inspection writes or hosting controls.
+
+## Follow-up: material families and nationwide coordination
+
+Rates are grouped under one heading per material family with jump links and a listing count. Selected search, unit and price filters apply before grouping; the chosen ordering remains within each family. Catalogue-recognized unique grade names such as Heatsink join Aluminium even when a legacy database row uses the grade as its material name. Ambiguous names are never assigned to an arbitrary family. All individual cards, prices, history and pickup links remain available without pagination. Grade names are explicitly searchable.
+
+Homepage, rates introduction and pickup-page help now describe requests anywhere in India and coordination with the nearest available team after material/location review. Enquiry acceptance is not an unconditional pickup guarantee. The verified Pattambi headquarters remains accurate company information rather than a restriction on enquiry reach. The pickup explanation is supplied in English, Hindi and Malayalam. Prerendered rate HTML uses the same family grouping.

@@ -207,7 +207,8 @@
   min-width: 0;
 }
 
-.rates-desk__identity h3 {
+.rates-desk__identity h3,
+.rates-desk__identity h4 {
   color: var(--rates-ink);
   font-size: 1.125rem;
   font-weight: 660;

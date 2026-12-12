@@ -1,3 +1,4 @@
+import { groupMaterialRates } from '@/lib/materialGrouping';
 import MaterialPriceGraph from '@/components/MaterialPriceGraph';
 import ScrapRateGuidance from '@/components/ScrapRateGuidance';
 import { Activity, RefreshCw, Truck } from 'lucide-react';
@@ -40,6 +41,7 @@ function PublishedRates() {
   const listings = allMaterialListings(rates);
   const catalog = useRateCatalog(listings);
   const now = Date.now();
+  const families = groupMaterialRates(catalog.matches);
 
   return (
     <>
@@ -66,8 +68,11 @@ function PublishedRates() {
         {showChart && <RateComparisonChart rates={catalog.matches} />}
         {catalog.matches.length > 0 && (
           <div className="rates-desk__list-shell">
-            <ul className="rates-desk__list" aria-label="Scrap buying rates">
-              {catalog.matches.map(rate => {
+            <nav className="mb-6 flex flex-wrap gap-2" aria-label="Jump to material family">{families.map(family => <a className="rounded-full border px-3 py-2 text-sm" href={`#${family.id}`} key={family.id}>{family.name} ({family.rates.length})</a>)}</nav>
+            {families.map(family => <section className="mb-8 scroll-mt-20" key={family.id} aria-labelledby={family.id}>
+            <h3 className="mb-3 rounded-lg bg-primary/10 px-4 py-3 text-xl font-semibold" id={family.id}>{family.name} <span className="text-sm font-normal">· {family.rates.length} listings</span></h3>
+            <ul className="rates-desk__list" aria-label={`${family.name} buying rates`}>
+              {family.rates.map(rate => {
                 const current = canEstimateRate(rate, now);
                 const benchmark = publishedBenchmark(rate, now);
                 const recorded = !current && canDisplayRecordedRate(rate, now);
@@ -80,7 +85,7 @@ function PublishedRates() {
                   <li className="rates-desk__rate" key={rate.id}>
                     <div className="rates-desk__identity">
                       <p className="rates-desk__category">{normalizeCategory(rate.category)}</p>
-                      <h3><MaterialLabel material={rate.material} grade={rate.grade} /></h3>
+                      <h4><MaterialLabel material={rate.material} grade={rate.grade} /></h4>
                     </div>
                     <div className="rates-desk__price">
                       {current || recorded ? (
@@ -105,6 +110,7 @@ function PublishedRates() {
                 );
               })}
             </ul>
+            </section>)}
           </div>
         )}
         {rates.length > 0 && <p className="mt-4 text-xs text-muted-foreground">Recorded prices are indicative. Confirm the current rate, grade, weight and collection arrangements with our team.</p>}
@@ -135,7 +141,7 @@ export default function RatesPage() {
           <div className="rates-desk__frame rates-desk__hero">
             <div>
               <h1 id="rates-title">Scrap rates</h1>
-              <p>Buying prices by material and unit. Check the update date, then book your pickup request.</p>
+              <p>Browse material families and their grades. Request a pickup anywhere in India—we coordinate with the nearest available team after reviewing your material and location.</p>
             </div>
             {showRates && (
               <div className="rates-desk__publication">
