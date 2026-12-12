@@ -9,3 +9,5 @@ The homepage rate feed still updates asynchronously. Network transfer, styleshee
 Moving the business shell to the entry bundle trades roughly 24 KB additional compressed entry JavaScript in the local build for removal of the homepage lazy waterfall. The initial opening is available without executing that JavaScript. No measured Core Web Vitals improvement is claimed. Existing fonts, content and canonical/indexing rules remain.
 
 Verify first paint after deployment on a throttled mobile connection, with JavaScript disabled, and after refreshing a direct homepage link. This work does not remove appropriate loading/error states from transactional forms, private data or service integrations.
+
+Verification: 620 tests passed across 83 files, application typecheck and scoped lint passed, production build and 19-page SEO guard passed. Headless Chromium checked the built homepage with JavaScript enabled and disabled at 320, 390 and 1440 pixels: actual opening present, one H1, no startup loading message, no horizontal overflow and no page errors. Backend responses were controlled fixtures. These checks do not measure production network speed or real-user Core Web Vitals.
