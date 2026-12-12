@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_token: string
@@ -57,6 +58,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           booking_id: string
@@ -101,11 +103,12 @@ export type Database = {
           pincode: string | null
           preferred_date: string
           preferred_time: string
-          scrap_items: Json
+          scrap_items: NonNullable<Json>
           state: string | null
           status: string
           total_estimate: number | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           city?: string | null
@@ -121,7 +124,7 @@ export type Database = {
           pincode?: string | null
           preferred_date: string
           preferred_time: string
-          scrap_items?: Json
+          scrap_items?: NonNullable<Json>
           state?: string | null
           status?: string
           total_estimate?: number | null
@@ -141,7 +144,7 @@ export type Database = {
           pincode?: string | null
           preferred_date?: string
           preferred_time?: string
-          scrap_items?: Json
+          scrap_items?: NonNullable<Json>
           state?: string | null
           status?: string
           total_estimate?: number | null
@@ -154,7 +157,7 @@ export type Database = {
           consent_at: string
           consent_version: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           division: string
           email: string
           id: string
@@ -165,12 +168,13 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company?: string
           consent_at?: string
           consent_version?: string
           created_at?: string
-          details: Json
+          details: NonNullable<Json>
           division: string
           email?: string
           id?: string
@@ -186,7 +190,7 @@ export type Database = {
           consent_at?: string
           consent_version?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           division?: string
           email?: string
           id?: string
@@ -208,6 +212,7 @@ export type Database = {
           new_status: string
           old_status: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -237,19 +242,20 @@ export type Database = {
       business_enquiry_requests: {
         Row: {
           created_at: string
-          payload: Json
+          payload: NonNullable<Json>
           request_id: string
           sender_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          payload: Json
+          payload: NonNullable<Json>
           request_id: string
           sender_hash: string
         }
         Update: {
           created_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           request_id?: string
           sender_hash?: string
         }
@@ -271,6 +277,7 @@ export type Database = {
           mode: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           forced_festival_id?: string | null
@@ -304,6 +311,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -348,6 +356,7 @@ export type Database = {
           phone: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -376,6 +385,7 @@ export type Database = {
           target_margin_percent: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_apply?: boolean
           id?: boolean
@@ -408,6 +418,7 @@ export type Database = {
           suggested_rate: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           category: string
@@ -448,6 +459,7 @@ export type Database = {
           recorded_at: string
           unit: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           item_name: string
@@ -467,19 +479,20 @@ export type Database = {
       site_settings: {
         Row: {
           created_at: string
-          features: Json
+          features: NonNullable<Json>
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: number
           updated_at?: string
         }
         Update: {
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: number
           updated_at?: string
         }
@@ -492,6 +505,7 @@ export type Database = {
           ip_address: string
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -513,6 +527,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -532,8 +547,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cleanup_expired_otps: { Args: never; Returns: undefined }
-      cleanup_old_rate_limits: { Args: never; Returns: undefined }
+      cleanup_expired_otps: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
