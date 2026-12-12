@@ -162,3 +162,9 @@ it('serves the actual homepage opening before JavaScript without an intermediate
  expect(doc.querySelectorAll('h1')).toHaveLength(1);
  expect(doc.body.textContent).not.toMatch(/Loading KN TRADERS|Loading…/);
 });
+it('makes photo identification discoverable with a public guide and a homepage action',()=>{
+ expect(publicPaths).toContain('/identify-scrap');
+ expect(contentFor('/')).toContain('href="/identify-scrap"');
+ expect(contentFor('/identify-scrap')).toContain('If the photo is unclear');
+ expect(headFor('/identify-scrap')).toContain('AI Scrap Photo Identification');
+});

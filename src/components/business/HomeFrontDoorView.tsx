@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowRight, Building2, ClipboardList, MapPin, PackageOpen, Truck } from 'lucide-react';
+import { Camera, ArrowDown, ArrowRight, Building2, ClipboardList, MapPin, PackageOpen, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { scrapHomepage } from '../../data/companyPresentation';
 const shortcutIcons = [PackageOpen, Truck, Building2, ClipboardList];
@@ -23,6 +23,7 @@ export default function HomeFrontDoorView({showRates, ratesPanel}: {showRates:bo
               <ArrowRight size={16} aria-hidden />
             </Link>}
           </div>
+          <Link to="/identify-scrap" className="home-opening-businesses" style={{fontWeight:650}}>Not sure what you have? Identify scrap with AI <Camera size={18} aria-hidden="true" /></Link>
           <a className="home-opening-businesses" href="#businesses">
             Explore all our services <ArrowDown size={15} aria-hidden />
           </a>

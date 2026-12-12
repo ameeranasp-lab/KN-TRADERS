@@ -1,4 +1,5 @@
 import React from 'react';
+import PhotoAssistantGuide from '../src/components/PhotoAssistantGuide';
 import HomeFrontDoorView from '../src/components/business/HomeFrontDoorView';
 import ScrapRateGuidance from '../src/components/ScrapRateGuidance';
 import { groupMaterialRates } from '../src/lib/materialGrouping';
@@ -63,6 +64,8 @@ function PublicRouteInfo({ path }: { path: string }) {
   switch (path) {
     case '/bulk-industrial-scrap':
       return <BulkScrapContent />;
+    case '/identify-scrap':
+      return <PhotoAssistantGuide />;
     case '/materials':
       return <MaterialsContent />;
     case '/rates':
