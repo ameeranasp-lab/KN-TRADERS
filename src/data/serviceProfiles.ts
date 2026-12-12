@@ -22,7 +22,7 @@ export const serviceProfiles = {
   },
   '/real-estate': {
     name: 'Real Estate',
-    title: 'Property Buying, Selling & Rental Enquiries | KN TRADERS',
+    title: 'Real Estate Enquiries in Pattambi, Kerala | KN TRADERS',
     headline: 'Real Estate. Start with the space you need.',
     description: 'Discuss buying, selling, renting or letting with KN TRADERS in Pattambi, Kerala. Prepare a property brief with your location, purpose, budget and priorities.',
     serviceType: 'Property requirement and real estate enquiries',
@@ -59,3 +59,4 @@ export const serviceGuides = {
     limitation: 'This page gathers requirements and does not advertise verified property inventory. An enquiry is not a reservation, confirmed visit, title certification or promise of returns. Availability and fees require confirmation; obtain independent advice where appropriate.',
   },
 } as const;
+

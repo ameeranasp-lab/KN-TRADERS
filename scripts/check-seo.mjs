@@ -2,6 +2,7 @@ import { readFile, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
+const catalogue = JSON.parse(await readFile('config/approved-material-rates.json','utf8'));
 const base = 'https://kntraders.com';
 const preview = process.argv.includes('--preview');
 const utilityPaths = ['/enquiry', '/track-request'];
@@ -53,6 +54,11 @@ for (const path of [...baseline, '/services']) {
   assert.ok(baseline.includes(target.pathname)||target.pathname==='/services'||utilityPaths.includes(target.pathname),path+': broken internal destination '+target.pathname);
  }
  if(path!=='/services') { titles.add(doc.title); descriptions.add(description); }
+ if(path==='/rates') {
+  const listings = [...doc.querySelectorAll('[aria-label="Scrap material and grade catalogue"] li')];
+  assert.equal(listings.length, catalogue.rows.length, 'Complete catalogue must be crawlable without JavaScript');
+  for (const row of catalogue.rows) assert.ok(listings.some(li => li.textContent.includes(row.material + ' · ' + row.grade) && li.textContent.includes('per ' + row.unit)), 'Missing crawlable grade '+row.material+' '+row.grade);
+ }
  if(path==='/logistics') assert.match(doc.querySelector('#root').textContent,/Cargo description, weight and dimensions/);
  if(path==='/real-estate') assert.match(doc.querySelector('#root').textContent,/Budget or asking price/);
 }
@@ -69,3 +75,4 @@ const missing=new JSDOM(await readFile('dist/404.html','utf8')).window.document;
 assert.equal(missing.querySelector('meta[name="robots"]').content,'noindex, follow');
 assert.equal(missing.querySelector('link[rel="canonical"]'),null);
 console.log('SEO guard passed: '+baseline.length+' public URLs, company alias, private routes, metadata, service HTML, schema, assets and '+(preview?'preview exclusions.':'production indexing.'));
+

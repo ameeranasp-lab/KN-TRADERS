@@ -10,8 +10,9 @@ interface MetaOptions {
   noindex?: boolean;
   author?: string;
   publishedTime?: string;
+  modifiedTime?: string;
 }
-export function useDocumentMeta({ title, description, canonicalUrl, ogImage = DEFAULT_IMAGE, ogType = 'website', noindex = false, author = SITE_NAME, publishedTime }: MetaOptions) {
+export function useDocumentMeta({ title, description, canonicalUrl, ogImage = DEFAULT_IMAGE, ogType = 'website', noindex = false, author = SITE_NAME, publishedTime, modifiedTime }: MetaOptions) {
   useEffect(() => {
     document.title = title;
     const setMeta = (kind: 'name' | 'property', name: string, value?: string) => {
@@ -36,7 +37,7 @@ export function useDocumentMeta({ title, description, canonicalUrl, ogImage = DE
     setMeta('property', 'og:site_name', SITE_NAME);
     setMeta('property', 'og:url', canonicalUrl);
     setMeta('property', 'article:published_time', publishedTime);
-    setMeta('property', 'article:modified_time');
+    setMeta('property', 'article:modified_time', modifiedTime);
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
     setMeta('name', 'twitter:image', ogImage);
@@ -46,6 +47,7 @@ export function useDocumentMeta({ title, description, canonicalUrl, ogImage = DE
       const link = document.createElement('link');
       link.rel = 'canonical'; link.href = canonicalUrl; document.head.appendChild(link);
     }
-  }, [title, description, canonicalUrl, ogImage, ogType, noindex, author, publishedTime]);
+  }, [title, description, canonicalUrl, ogImage, ogType, noindex, author, publishedTime, modifiedTime]);
 }
 export default useDocumentMeta;
+

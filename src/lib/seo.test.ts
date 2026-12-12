@@ -124,3 +124,17 @@ describe('public HTML SEO', () => {
   });
 });
 
+
+it('renders the complete rate catalogue and grade-specific enquiry links before JavaScript', () => {
+  const html = contentFor('/rates');
+  expect(html).toContain('Scrap material and grade catalogue');
+  expect((html.match(/Request a quotation/g) || []).length).toBe(155);
+  expect(html).toContain('Company Ingot');
+  expect(html).toContain('/booking?material=');
+});
+it('keeps service search intent distinct and includes the verified headquarters', () => {
+  expect(getPageSeo('/')?.title).toContain('Pattambi');
+  expect(getPageSeo('/logistics')?.title).toContain('Goods Transport');
+  expect(getPageSeo('/real-estate')?.title).toContain('Real Estate');
+  expect(getPageSeo('/scrap-trading')?.title).toContain('Scrap');
+});
