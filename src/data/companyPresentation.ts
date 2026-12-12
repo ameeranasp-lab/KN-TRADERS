@@ -12,10 +12,10 @@ export const companyPresentation = {
 
 export const scrapHomepage = {
   heading: 'Check scrap rates.',
-  headingAccent: 'Request a pickup.',
-  description: 'Compare metal buying rates or share your materials and pickup location with our team.',
+  headingAccent: 'Pickup requests across India.',
+  description: 'Compare metal buying rates and request a pickup anywhere in India. We review your lot and coordinate with the nearest available team; collection is confirmed separately.',
   rates: { label: 'View rates', href: '/rates' },
-  pickup: { label: 'Request a pickup', href: '/booking' },
+  pickup: { label: 'Request pickup across India', href: '/booking' },
   shortcuts: [
     { label: 'Bulk scrap', detail: 'Factory and industrial lots', href: '/bulk-industrial-scrap' },
     { label: 'Transport enquiry', detail: 'Share your route and cargo', href: '/enquiry?service=LOGISTICS' },
@@ -44,3 +44,4 @@ export const companyDivisions = [
     secondaryPath: '/real-estate', caption: 'PURPOSE · LOCATION · POSSIBILITIES',
   },
 ] as const;
+
