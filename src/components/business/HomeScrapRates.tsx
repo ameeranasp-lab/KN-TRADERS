@@ -37,7 +37,7 @@ export default function HomeScrapRates() {
   });
   const hasPrices = entries.some(entry => entry.price);
   const hasHistoricalPrices = entries.some(entry => entry.historical);
-  const status = ratesLoading ? 'Checking rates' : hasPrices ? hasHistoricalPrices ? 'Recorded prices' : 'Current rates' : ratesError ? 'Feed unavailable' : 'Awaiting updates';
+  const status = ratesLoading ? 'Indicative buying prices' : hasPrices ? hasHistoricalPrices ? 'Recorded prices' : 'Current rates' : ratesError ? 'Feed unavailable' : 'Awaiting updates';
 
   return (
     <section id="home-scrap-rates" className="home-scrap-rates" aria-labelledby="home-scrap-rates-title">
@@ -66,7 +66,7 @@ export default function HomeScrapRates() {
               </span>
             ) : (
               <span className="home-scrap-rates__pending">
-                {ratesLoading ? 'Checking' : 'No current rate'}
+                {ratesLoading ? 'Request quote' : 'No current rate'}
               </span>
             )}
           </li>
