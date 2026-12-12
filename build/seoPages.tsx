@@ -129,7 +129,7 @@ export function contentFor(inputPath: string) {
   const page = getPageSeo(path);
   const utility = getUtilityPageSeo(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
-  return renderToStaticMarkup(<main className="container mx-auto px-4 py-10 max-w-4xl">
+  return renderToStaticMarkup(<main className="kn-initial-page container mx-auto px-4 py-10 max-w-4xl">
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{path === '/' ? `${scrapHomepage.heading} ${scrapHomepage.headingAccent}` : page?.label ?? utility?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? utility?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
@@ -138,13 +138,20 @@ export function contentFor(inputPath: string) {
     {(page || utility) && <noscript><p>Enable JavaScript for interactive features, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
 }
+
+// Critical presentation is scoped to the initial HTML and removed naturally when React mounts.
+const initialPageStyles = `
+@font-face{font-family:Inter;src:url('/fonts/inter-latin.woff2') format('woff2');font-display:swap;font-weight:100 900}
+.kn-initial-page{font-family:Inter,Arial,sans-serif;color:#102338;max-width:1120px;margin:auto;padding:32px 24px;line-height:1.65}.kn-initial-page>a:first-child{display:inline-flex;padding:10px 0;color:#102338;font-size:22px;font-weight:750;text-decoration:none}.kn-initial-page h1{font-size:clamp(32px,5vw,60px);line-height:1.12;letter-spacing:-.035em;max-width:850px;margin:48px 0 24px}.kn-initial-page>p{max-width:760px;font-size:17px;color:#43546a}.kn-initial-page a{color:#176bb7;text-underline-offset:4px}.kn-initial-page section{margin:32px 0;padding:24px;border:1px solid #dce3ea;border-radius:16px;background:#fff}.kn-initial-page h2{line-height:1.3;font-size:25px}.kn-initial-page h3{font-size:19px}.kn-initial-page li{padding:8px 0}.kn-initial-page article{margin:20px 0}.kn-initial-page img{max-width:100%;height:auto}@media(max-width:480px){.kn-initial-page{padding:20px 16px}.kn-initial-page h1{margin-top:28px}.kn-initial-page section{padding:18px}}
+`;
+
 export function seoPages({ noindex = false }: { noindex?: boolean } = {}): Plugin {
   return { name: 'kn-traders-public-html', enforce: 'post', generateBundle(_options, bundle) {
     publishedLogisticsData(); // Fail the build before unapproved or conflicting data can ship.
     const entry = bundle['index.html'];
     if (!entry || entry.type !== 'asset') throw new Error('Missing Vite index.html output');
     const template = String(entry.source);
-    const render = (path: string) => template.replace(/<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/, `<!-- SEO:START -->${headFor(path, noindex)}<!-- SEO:END -->`).replace('<div id="root"></div>', `<div id="root">${contentFor(path)}</div>`);
+    const render = (path: string) => template.replace(/<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/, `<!-- SEO:START -->${headFor(path, noindex)}<style>${initialPageStyles}</style><!-- SEO:END -->`).replace('<div id="root"></div>', `<div id="root">${contentFor(path)}</div>`);
     if (!template.includes('<!-- SEO:START -->') || !template.includes('<div id="root"></div>')) throw new Error('SEO template markers are missing');
     for (const path of [...publicPaths, ...Object.keys(seoAliases)]) {
       if (path === '/') entry.source = render(path);
