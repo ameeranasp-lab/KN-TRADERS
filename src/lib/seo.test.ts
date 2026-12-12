@@ -153,3 +153,12 @@ it('canonicalizes legacy index.html and keeps public service pages indexable', (
   expect(headFor(path)).not.toContain('noindex');
  }
 });
+
+it('serves the actual homepage opening before JavaScript without an intermediate loading document',()=>{
+ const doc=new DOMParser().parseFromString(contentFor('/'),'text/html');
+ expect(doc.querySelector('.company-home .home-opening h1')?.textContent).toContain('Check scrap rates.');
+ expect(doc.querySelector('.home-opening-primary')?.getAttribute('href')).toBe('/booking');
+ expect(doc.querySelector('.home-opening-secondary')?.getAttribute('href')).toBe('/rates');
+ expect(doc.querySelectorAll('h1')).toHaveLength(1);
+ expect(doc.body.textContent).not.toMatch(/Loading KN TRADERS|Loading…/);
+});

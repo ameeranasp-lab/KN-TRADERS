@@ -1,4 +1,5 @@
 import React from 'react';
+import HomeFrontDoorView from '../src/components/business/HomeFrontDoorView';
 import ScrapRateGuidance from '../src/components/ScrapRateGuidance';
 import { groupMaterialRates } from '../src/lib/materialGrouping';
 import { allMaterialListings } from '../src/lib/materialListings';
@@ -93,7 +94,7 @@ function PublicRouteInfo({ path }: { path: string }) {
 }
 /** The same division copy and approved journey catalog as the interactive homepage. */
 function CompanyHomepageContent() {
-  return <StaticRouter location="/">
+  return <>
     <p>{scrapHomepage.description}</p>
     <p><a href={scrapHomepage.rates.href}>{scrapHomepage.rates.label}</a> · <a href={scrapHomepage.pickup.href}>{scrapHomepage.pickup.label}</a></p>
     <ul aria-label="Quick actions">{scrapHomepage.shortcuts.map(action => <li key={action.href}><a href={action.href}>{action.label}</a> · {action.detail}</li>)}</ul>
@@ -123,13 +124,18 @@ function CompanyHomepageContent() {
     <CompanyIntroduction />
     <p><a href="/enquiry?service=CONTACT">Send an enquiry</a>, <a href="/track-request">track a request</a>, or <a href="/contact">contact the team</a>.</p>
     <p><a href="tel:+919497871067">Call +91 9497871067</a> · <a href="/privacy">Privacy information</a>.</p>
-  </StaticRouter>;
+  </>;
 }
-export function contentFor(inputPath: string) {
+export function contentFor(inputPath: string, logo = '/kn-traders-logo.png') {
   const path = seoAliases[inputPath] ?? inputPath;
   const page = getPageSeo(path);
   const utility = getUtilityPageSeo(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
+  if (path === '/') return renderToStaticMarkup(<StaticRouter location="/"><div className="business-preview corporate-experience company-home min-h-screen bg-background text-foreground">
+    <a className="corporate-skip" href="#company-main">Skip to content</a>
+    <header className="corporate-header"><div className="container mx-auto px-5 md:px-8"><div className="corporate-topbar"><a href="/" aria-label="KN TRADERS home" className="corporate-brand"><span className="kn-brand-stage kn-brand-compact"><img src={logo} alt="KN TRADERS" width="900" height="650" /></span></a><nav className="corporate-menu service-navigation" aria-label="Company navigation"><a href="/rates">Scrap rates</a><a href="/scrap-trading">Scrap trading</a><a href="/logistics">Logistics</a><a href="/real-estate">Property</a><a href="/contact">Contact us</a></nav></div></div></header>
+    <main id="company-main"><HomeFrontDoorView showRates ratesPanel={<section className="home-scrap-rates" aria-labelledby="initial-rates-title"><div className="home-scrap-rates__heading"><div><h2 id="initial-rates-title">Scrap rates</h2><p>Indicative buying prices</p></div></div><ul className="home-scrap-rates__list">{[['Copper','Cu'],['Aluminium','Al'],['Brass','CuZn'],['Iron','Fe']].map(([material,symbol])=><li className="home-scrap-rates__row" key={material}><span className="home-scrap-rates__symbol" data-metal={symbol}>{symbol}</span><div className="home-scrap-rates__material">{material}</div><span className="home-scrap-rates__pending">Request quote</span></li>)}</ul><div className="home-scrap-rates__foot"><a className="home-scrap-rates__catalog" href="/rates">View all scrap rates</a></div></section>} /><CompanyHomepageContent /></main>
+  </div></StaticRouter>);
   return renderToStaticMarkup(<main className="kn-initial-page container mx-auto px-4 py-10 max-w-4xl">
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{path === '/' ? `${scrapHomepage.heading} ${scrapHomepage.headingAccent}` : page?.label ?? utility?.label ?? 'Page not found'}</h1>
@@ -152,7 +158,8 @@ export function seoPages({ noindex = false }: { noindex?: boolean } = {}): Plugi
     const entry = bundle['index.html'];
     if (!entry || entry.type !== 'asset') throw new Error('Missing Vite index.html output');
     const template = String(entry.source);
-    const render = (path: string) => template.replace(/<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/, `<!-- SEO:START -->${headFor(path, noindex)}<style>${initialPageStyles}</style><!-- SEO:END -->`).replace('<div id="root"></div>', `<div id="root">${contentFor(path)}</div>`);
+    const brandAsset = Object.values(bundle).find(asset => asset.fileName.includes('kn-metal-wordmark') && asset.fileName.endsWith('.webp'));
+    const render = (path: string) => template.replace(/<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->/, `<!-- SEO:START -->${headFor(path, noindex)}<style>${initialPageStyles}</style><!-- SEO:END -->`).replace('<div id="root"></div>', `<div id="root">${contentFor(path, brandAsset ? '/' + brandAsset.fileName : undefined)}</div>`);
     if (!template.includes('<!-- SEO:START -->') || !template.includes('<div id="root"></div>')) throw new Error('SEO template markers are missing');
     for (const path of [...publicPaths, ...Object.keys(seoAliases)]) {
       if (path === '/') entry.source = render(path);
