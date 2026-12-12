@@ -1,3 +1,4 @@
+import ScrapRateGuidance from '@/components/ScrapRateGuidance';
 import { Activity, RefreshCw, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BrandMark from '@/components/BrandMark';
@@ -159,7 +160,7 @@ export default function RatesPage() {
               <p>You can still send a pickup request with your material, weight and location.</p>
             </section>
           )}
-
+          <ScrapRateGuidance />
         </div>
       </main>
     </div>

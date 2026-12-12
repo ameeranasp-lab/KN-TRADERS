@@ -17,7 +17,7 @@ export const blogArticles: BlogArticle[] = [
   {
     id: "1",
     slug: "how-to-get-best-price-for-scrap-copper-kerala",
-    title: "Copper Scrap Price per Kg: Wire & Pipe Selling Guide",
+    title: "Copper Scrap Rate in Kerala | Wire & Pipe Price Guide",
     excerpt: "Compare copper wire, pipe and insulated cable before selling. Understand grade, recoverable copper, net weight and the terms behind a scrap buying quote.",
     category: "Metal Scrap",
     author: "KN Traders",
@@ -225,7 +225,7 @@ Track your actual paper weight over time and confirm the buying price before arr
   {
     id: "4",
     slug: "aluminium-scrap-selling-guide-best-rates",
-    title: "Aluminium Scrap Price per Kg: Grades & Selling Guide",
+    title: "Aluminium Scrap Rate in Kerala | Grades & Price per Kg",
     excerpt: "Compare aluminium sections, sheets, cast parts and mixed scrap. Learn what to share for a buying quote and how attachments, grade and weight affect it.",
     category: "Metal Scrap",
     author: "KN Traders",
@@ -377,7 +377,7 @@ For material-specific preparation, read the [copper guide](/blog/how-to-get-best
     id: "6",
     modifiedDate: "2026-10-25",
     slug: "iron-steel-scrap-price-per-kg-india",
-    title: "Iron & Steel Scrap Price per Kg in India: Selling Guide",
+    title: "Iron & Steel Scrap Rate in Kerala | Price per Kg Guide",
     excerpt: "Compare mild steel, cast iron and stainless steel scrap quotes. Understand price units, net weight, loading and the details needed for a buying enquiry.",
     category: "Metal Scrap",
     readTime: "6 min read",
@@ -560,4 +560,5 @@ export const getRelatedArticles = (currentSlug: string, limit: number = 3): Blog
     .sort((a, b) => Number(b.category === current?.category) - Number(a.category === current?.category))
     .slice(0, limit);
 };
+
 

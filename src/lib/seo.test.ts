@@ -138,3 +138,11 @@ it('keeps service search intent distinct and includes the verified headquarters'
   expect(getPageSeo('/real-estate')?.title).toContain('Real Estate');
   expect(getPageSeo('/scrap-trading')?.title).toContain('Scrap');
 });
+
+it('answers Kerala price intent with the same visible guidance and material links', () => {
+  const html = contentFor('/rates');
+  expect(html).toContain('Understanding scrap rates in Kerala');
+  expect(html).toContain('What is the price of 1 kg of scrap?');
+  for (const guide of materialGuides) expect(html).toContain(`href="${guide.href}"`);
+  expect(getPageSeo('/rates')?.title).toContain('Kerala');
+});
