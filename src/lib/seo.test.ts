@@ -146,3 +146,10 @@ it('answers Kerala price intent with the same visible guidance and material link
   for (const guide of materialGuides) expect(html).toContain(`href="${guide.href}"`);
   expect(getPageSeo('/rates')?.title).toContain('Kerala');
 });
+it('canonicalizes legacy index.html and keeps public service pages indexable', () => {
+ expect(canonicalFor('/index.html')).toBe('https://kntraders.com/');
+ for(const path of ['/logistics','/real-estate']) {
+  expect(headFor(path)).toContain('index, follow');
+  expect(headFor(path)).not.toContain('noindex');
+ }
+});

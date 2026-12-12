@@ -1,3 +1,4 @@
+import MaterialPriceGraph from '@/components/MaterialPriceGraph';
 import ScrapRateGuidance from '@/components/ScrapRateGuidance';
 import { Activity, RefreshCw, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -99,6 +100,7 @@ function PublishedRates() {
                         <span>Pickup</span>
                       </Link>
                     </div>
+                    {showChart && <MaterialPriceGraph material={rate.material + (rate.grade ? ' · ' + rate.grade : '')} unit={rate.unit} points={source?.data ?? []} loading={historyLoading} incomplete={isTruncated} />}
                   </li>
                 );
               })}

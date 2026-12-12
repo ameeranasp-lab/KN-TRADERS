@@ -30,7 +30,8 @@ for (const [path, service] of Object.entries(serviceProfiles)) {
   publicPages[path] = { title: service.title, description: service.description, label: service.headline };
 }
 export function normalizePath(path: string) {
-  return path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const clean = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  return clean === '/index.html' ? '/' : clean;
 }
 export function getPageSeo(pathname: string): PageSeo | undefined {
   const normalized = normalizePath(pathname);
