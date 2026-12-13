@@ -1,10 +1,13 @@
+import { useId } from 'react';
+import { Localized } from '../lib/siteLanguage';
 import type { AnalyzedItem } from './PhotoUpload';
 import { useScrapRates } from '../hooks/useScrapRates';
 import { photoRateMatches, photoWhatsAppMessage } from '../lib/photoRateMatches';
 import { canEstimateRate } from '../lib/rateFreshness';
 export default function PhotoResultPrices({items}:{items:AnalyzedItem[]}) {
+ const titleId=useId();
  const {rates,isLoading,error}=useScrapRates();
- return <section className="rounded-xl border p-4 space-y-3" aria-labelledby="photo-price-title"><h3 id="photo-price-title" className="font-semibold">Published prices related to your photo</h3>
+ return <Localized>{<section className="rounded-xl border p-4 space-y-3" aria-labelledby={titleId}><h3 id={titleId} className="font-semibold">Published prices related to your photo</h3>
  <p className="text-xs text-muted-foreground">These are catalogue references, not confirmed photo grades or a valuation. Compare the exact grade and unit with the team.</p>
  {isLoading?<p role="status" className="text-sm">Checking published catalogue prices…</p>:error?<p role="alert" className="text-sm">Published prices could not be verified. Ask our team for a current quotation.</p>:items.map((item,index)=>{
   const matches=photoRateMatches(item,rates);
@@ -12,5 +15,5 @@ export default function PhotoResultPrices({items}:{items:AnalyzedItem[]}) {
  })}
  {!items.length&&<p className="text-sm">The AI could not reliably identify your material. Our team can review it on WhatsApp.</p>}
  <a href={photoWhatsAppMessage(items)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 rounded-full bg-[#128c4a] px-4 py-2 items-center text-sm font-semibold text-white">Ask KN TRADERS on WhatsApp</a><p className="text-xs text-muted-foreground">Review the message before sending. Attach your photo in WhatsApp; it is not sent automatically.</p>
- </section>;
+ </section>}</Localized>;
 }

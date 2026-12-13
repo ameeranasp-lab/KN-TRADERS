@@ -74,8 +74,8 @@ function singleQuantity(message: string, rate: CurrentRate) {
   return parseQuantity(match[1], rate.unit);
 }
 
-function renderRates(rates: CurrentRate[], message: string, catalogueAvailable: boolean) {
-  const labels = copy[/[\u0D00-\u0D7F]/.test(message) ? "ml" : /[\u0900-\u097F]/.test(message) ? "hi" : "en"];
+function renderRates(rates: CurrentRate[], message: string, catalogueAvailable: boolean, language?: keyof typeof copy) {
+  const labels = copy[language ?? (/[\u0D00-\u0D7F]/.test(message) ? "ml" : /[\u0900-\u097F]/.test(message) ? "hi" : "en")];
   const lines = rates.map(rate => {
     const name = rate.grade
       ? `${escapeMarkdown(rate.material)} · ${escapeMarkdown(rate.grade)}`
@@ -106,6 +106,8 @@ export function createPriceChatHandler(deps: Dependencies) {
     if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
     if (req.method !== "POST") return json({ error: "Use POST." }, 405);
     const body = await req.json().catch(() => null);
+    const language = body?.language;
+    if (language !== undefined && !["en","hi","ml"].includes(language)) return json({error:"Unsupported language."},400);
     const messages = readMessages(body?.messages);
     const latest = messages[messages.length - 1];
     if (!latest) return json({ error: "Enter a scrap material to continue." }, 400);
@@ -116,7 +118,7 @@ export function createPriceChatHandler(deps: Dependencies) {
       const { rates } = normalizePublishedRates(data);
       const now = Date.now();
       const currentRates = rates.filter(rate => canEstimateRate(rate, now));
-      if (!currentRates.length) return reply(renderRates([], latest, false));
+      if (!currentRates.length) return reply(renderRates([], latest, false, language));
       if (!deps.apiKey) return json({ error: "The assistant is unavailable. View the current scrap rates on the rates page." }, 503);
 
       // The model only matches material identities. Rates, quantities, and replies are owned by code.
@@ -153,10 +155,11 @@ export function createPriceChatHandler(deps: Dependencies) {
         .map(id => currentRates[id])
         .filter(rate => canEstimateRate(rate))
         .slice(0, 10);
-      return reply(renderRates(matched, latest, true));
+      return reply(renderRates(matched, latest, true, language));
     } catch (error) {
       console.error("ai-price-chat error", error instanceof Error ? error.name : "Unknown failure");
       return json({ error: "The assistant is unavailable. View the current scrap rates on the rates page." }, 502);
     }
   };
 }
+

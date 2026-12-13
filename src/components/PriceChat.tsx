@@ -1,3 +1,4 @@
+import { Localized, useSiteLanguage } from '../lib/siteLanguage';
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 const ReactMarkdown = lazy(() => import("react-markdown"));
@@ -18,10 +19,11 @@ const SUGGESTIONS = [
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-price-chat`;
 
-export default function PriceChat() {
+export default function PriceChat({embedded=false}:{embedded?:boolean}={}) {
+  const {language,t}=useSiteLanguage();
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(embedded);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -39,8 +41,8 @@ export default function PriceChat() {
   }, [messages, busy]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open, busy]);
+    if (open && !embedded) inputRef.current?.focus();
+  }, [open, busy, embedded]);
 
   const send = async (text: string) => {
     const question = text.trim();
@@ -57,8 +59,9 @@ export default function PriceChat() {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, language }),
       });
 
       if (!res.ok || !res.body) {
@@ -122,8 +125,8 @@ export default function PriceChat() {
   };
 
   return (
-    <>
-      <motion.button
+    <Localized><>
+      {!embedded && <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="kn-floating-contact kn-price-launcher fixed right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-3 py-2.5 text-primary-foreground shadow-lg sm:px-4 sm:py-3 md:right-8"
@@ -136,18 +139,18 @@ export default function PriceChat() {
       >
         {open ? <X className="h-6 w-6 sm:h-7 sm:w-7" /> : <Sparkles className="h-6 w-6 sm:h-7 sm:w-7" />}
         <span className="text-xs font-medium sm:text-sm">{open ? "Close" : "AI Price Check"}</span>
-      </motion.button>
+      </motion.button>}
 
       <AnimatePresence>
         {open && (
           <motion.div
-            role="dialog"
+            role={embedded?"region":"dialog"}
             aria-label="AI price assistant"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: reduceMotion ? 0.15 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="kn-floating-contact kn-price-panel fixed inset-x-3 z-50 flex h-[62vh] max-h-[560px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[400px]"
+            className={embedded?"flex h-[540px] max-h-[70vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card":"kn-floating-contact kn-price-panel fixed inset-x-3 z-50 flex h-[62vh] max-h-[560px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[400px]"}
           >
             <div className="flex items-center gap-3 border-b border-border bg-primary px-4 py-3 text-primary-foreground">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/15">
@@ -166,6 +169,7 @@ export default function PriceChat() {
                   className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
+                    translate={m.role === "user" ? "no" : undefined}
                     className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
                       m.role === "user"
                         ? "rounded-br-sm bg-primary text-primary-foreground"
@@ -175,7 +179,7 @@ export default function PriceChat() {
                     {m.role === "assistant" ? (
                       m.content ? (
                         <div className="prose prose-sm max-w-none dark:prose-invert prose-p:my-1 prose-ul:my-1 prose-li:my-0">
-                          <Suspense fallback={<p>{m.content}</p>}><ReactMarkdown>{m.content}</ReactMarkdown></Suspense>
+                          <Suspense fallback={<p>{i===0?t(m.content):m.content}</p>}><ReactMarkdown>{i===0?t(m.content):m.content}</ReactMarkdown></Suspense>
                         </div>
                       ) : (
                         <Loader2 className="h-4 w-4 animate-spin" aria-label="Thinking" />
@@ -216,7 +220,7 @@ export default function PriceChat() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="e.g. 12 kg brass and 3 kg copper"
                 aria-label="Ask about scrap prices"
-                className="min-h-[44px] flex-1 rounded-full border border-input bg-background px-4 text-sm outline-none focus:border-primary"
+                className="min-w-0 min-h-[44px] flex-1 rounded-full border border-input bg-background px-4 text-sm outline-none focus:border-primary"
               />
               <Button type="submit" size="icon" className="h-11 w-11 shrink-0 rounded-full" disabled={busy || !input.trim()} aria-label="Send message">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -233,13 +237,14 @@ export default function PriceChat() {
                   navigate("/booking");
                 }}
               >
-                Happy with the price? Sell Now →
+                Request a pickup →
               </Button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </></Localized>
   );
 }
+
 

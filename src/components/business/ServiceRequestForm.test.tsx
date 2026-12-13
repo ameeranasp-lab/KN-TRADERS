@@ -255,3 +255,15 @@ it('requires pickup choices and preserves them after a failed save, then shows a
   expect(screen.getByRole('region', { name: pickupCopy.en.summary })).toHaveTextContent('50 kg');
   expect(screen.getByRole('button', { name: pickupCopy.en.print })).toBeInTheDocument();
 });
+
+it('follows the shared language without losing an unfinished enquiry or duplicating the language control',async()=>{
+ const {SiteLanguageProvider}=await import('../../lib/siteLanguage');
+ const {default:SiteLanguageBar}=await import('../SiteLanguageBar');
+ const {setSiteLanguage}=await import('../../lib/siteLanguage');act(()=>setSiteLanguage('en'));
+ render(<MemoryRouter><SiteLanguageProvider><SiteLanguageBar/><ServiceRequestForm service="LOGISTICS"/></SiteLanguageProvider></MemoryRouter>);
+ fireEvent.change(screen.getByLabelText(`${requestCopy.en.origin} *`),{target:{value:'Kochi'}});
+ fireEvent.click(screen.getByRole('button',{name:'മലയാളം'}));
+ await waitFor(()=>expect(screen.getByLabelText(`${requestCopy.ml.origin} *`)).toHaveValue('Kochi'));
+ expect(screen.queryByLabelText(requestCopy.ml.language)).toBeNull();
+ act(()=>setSiteLanguage('en'));
+});

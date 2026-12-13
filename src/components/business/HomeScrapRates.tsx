@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useScrapExperience } from '@/components/scrap/ScrapExperience';
@@ -39,7 +40,7 @@ export default function HomeScrapRates() {
   const hasHistoricalPrices = entries.some(entry => entry.historical);
   const status = ratesLoading ? 'Indicative buying prices' : hasPrices ? hasHistoricalPrices ? 'Recorded prices' : 'Current rates' : ratesError ? 'Feed unavailable' : 'Awaiting updates';
 
-  return (
+  return <Localized>{(
     <section id="home-scrap-rates" className="home-scrap-rates" aria-labelledby="home-scrap-rates-title">
       <div className="home-scrap-rates__heading">
         <div>
@@ -85,6 +86,6 @@ export default function HomeScrapRates() {
         )}
       </div>
     </section>
-  );
+  )}</Localized>;
 }
 

@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import EnquirySubmission from './EnquirySubmission';
 import { LogisticsRouteChecker, LogisticsFreightEstimator } from './LogisticsRouteTools';
 import LogisticsEvidence from './LogisticsEvidence';
@@ -34,7 +35,7 @@ const cargoCategories = [
 function JourneyGraphic() {
   const cinematic = useFeature('cinematicAnimations');
   const reduced = useReducedMotion();
-  return <div className="logistics-journey rounded-lg border border-primary/20 bg-accent/40 p-6 md:p-10 overflow-hidden" aria-label="Illustration of a transport journey from collection to delivery">
+  return <Localized>{<div className="logistics-journey rounded-lg border border-primary/20 bg-accent/40 p-6 md:p-10 overflow-hidden" aria-label="Illustration of a transport journey from collection to delivery">
     <div className="flex justify-between items-center text-xs font-semibold text-accent-foreground"><span>THE JOURNEY</span><Route className="h-5 w-5" /></div>
     <svg viewBox="0 0 560 190" role="img" aria-label="Collection, route planning and delivery" className="w-full my-5 text-primary">
       <path d="M40 130 C130 130 110 50 230 50 S370 130 510 65" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="18" />
@@ -43,7 +44,7 @@ function JourneyGraphic() {
     </svg>
     <div className="grid grid-cols-3 gap-4 text-sm"><div><p className="font-semibold">Collection</p><p className="text-xs text-muted-foreground mt-1">Location & access</p></div><div><p className="font-semibold">Planning</p><p className="text-xs text-muted-foreground mt-1">Cargo & handling</p></div><div><p className="font-semibold">Delivery</p><p className="text-xs text-muted-foreground mt-1">Destination & timing</p></div></div>
     <p className="text-xs text-muted-foreground mt-6">Journey illustration. Route and availability are confirmed with our team.</p>
-  </div>;
+  </div>}</Localized>;
 }
 
 function LogisticsRequest({source}:{source:LogisticsDataState}) {
@@ -59,12 +60,12 @@ function LogisticsRequest({source}:{source:LogisticsDataState}) {
     const address = key === 'origin' || key === 'destination';
     const postal = key === 'originPin' || key === 'destinationPin';
     const hintId = `logistics-${key}-hint`;
-    return <div className="space-y-2 min-w-0"><Label htmlFor={`logistics-${key}`}>{label}{options.required ? ' *' : ''}</Label><Input id={`logistics-${key}`} name={key} value={details[key]} onChange={e=>update(key,e.target.value)} required={options.required} type={options.type || 'text'} placeholder={options.placeholder} maxLength={postal?6:address?300:120} inputMode={postal?'numeric':undefined} pattern={postal?'[1-9][0-9]{5}':undefined} title={postal?'Enter a six-digit Indian PIN code starting with 1–9':undefined} min={options.type==='number'?'0.01':undefined} step={options.type==='number'?'any':undefined}
+    return <Localized>{<div className="space-y-2 min-w-0"><Label htmlFor={`logistics-${key}`}>{label}{options.required ? ' *' : ''}</Label><Input id={`logistics-${key}`} name={key} value={details[key]} onChange={e=>update(key,e.target.value)} required={options.required} type={options.type || 'text'} placeholder={options.placeholder} maxLength={postal?6:address?300:120} inputMode={postal?'numeric':undefined} pattern={postal?'[1-9][0-9]{5}':undefined} title={postal?'Enter a six-digit Indian PIN code starting with 1–9':undefined} min={options.type==='number'?'0.01':undefined} step={options.type==='number'?'any':undefined}
       list={address?'logistics-locations':undefined} aria-describedby={address?hintId:undefined} autoComplete={({name:'name',phone:'tel',email:'email',company:'organization'} as Record<string,string>)[key] || 'off'} />
       {address&&<p id={hintId} className="text-xs text-muted-foreground">Start with a city, then add the address and PIN. Any Indian location can be entered; suggestions are not a coverage check.</p>}
-    </div>;
+    </div>}</Localized>;
   };
-  const select = (key: keyof RequestDetails, label: string, values: string[]) => <div className="space-y-2"><Label htmlFor={`logistics-${key}`}>{label}</Label><select id={`logistics-${key}`} value={details[key]} onChange={e=>update(key,e.target.value)} className="logistics-select">{values.map(v=><option key={v}>{v}</option>)}</select></div>;
+  const select = (key: keyof RequestDetails, label: string, values: string[]) => <Localized>{<div className="space-y-2"><Label htmlFor={`logistics-${key}`}>{label}</Label><select id={`logistics-${key}`} value={details[key]} onChange={e=>update(key,e.target.value)} className="logistics-select">{values.map(v=><option key={v}>{v}</option>)}</select></div>}</Localized>;
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step < 2) { setStep(s=>s+1); return; }
@@ -73,7 +74,7 @@ function LogisticsRequest({source}:{source:LogisticsDataState}) {
     setReceipt({service:'Logistics',message,preparedAt:new Date().toLocaleString('en-IN')});
     window.open(`https://wa.me/919497871067?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
-  return <section id="contact" className="bg-accent/40 border-y border-border scroll-mt-24"><div className={container}>
+  return <Localized>{<section id="contact" className="bg-accent/40 border-y border-border scroll-mt-24"><div className={container}>
     <div className="max-w-2xl mb-8"><p className="text-sm font-semibold text-accent-foreground mb-3">PLAN YOUR TRANSPORT</p><h2 className="text-3xl md:text-4xl font-bold mb-4">Every move starts with the details.</h2><p className="text-muted-foreground">Build your transport enquiry, review it, then send it to our team on WhatsApp. Availability and commercial terms are discussed directly.</p></div>
     <datalist id="logistics-locations">{locationSuggestions.map(location=><option key={location} value={location}/>)}</datalist>
     <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8 items-start">
@@ -113,7 +114,7 @@ function LogisticsRequest({source}:{source:LogisticsDataState}) {
       </div>
       <aside className="space-y-5 min-w-0"><div className="rounded-lg border border-primary/20 bg-accent/40 p-5"><p className="text-xs font-semibold text-accent-foreground mb-2">YOUR REQUEST, AT A GLANCE</p><p className="text-sm text-muted-foreground">Choose what you know. Use “Help me choose” for the rest. You can review every detail before opening WhatsApp.</p></div><div className="rounded-lg border border-border bg-card shadow-card p-6"><div className="flex items-center gap-2 mb-5"><ClipboardList className="text-accent-foreground h-5 w-5"/><h3 className="font-semibold">Your journey brief</h3></div><dl className="space-y-4 text-sm break-words">{[['From',[details.origin,details.originPin].filter(Boolean).join(' · ')||'Add collection location'],['To',[details.destination,details.destinationPin].filter(Boolean).join(' · ')||'Add delivery location'],['Category',details.category||'Choose or describe your goods'],['Goods',details.cargo||'Add cargo details'],['Packaging',details.packaging],['Vehicle preference',details.vehicle],['Weight',details.weight?`${details.weight} ${details.unit}`:'To confirm'],['Collection',details.date||'To discuss']].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground mb-1">{label}</dt><dd className="font-medium whitespace-pre-wrap">{value}</dd></div>)}</dl></div><div className="rounded-lg border border-border p-6"><h3 className="font-semibold mb-2">Prefer to speak?</h3><p className="text-sm text-muted-foreground mb-4">Talk through your route and requirements with our team.</p><a className="inline-flex items-center gap-2 font-semibold text-accent-foreground" href="tel:+919497871067"><Phone className="h-4 w-4"/>+91 9497871067</a></div></aside>
     </div>
-  </div></section>;
+  </div></section>}</Localized>;
 }
 
 const faqs = [
@@ -130,7 +131,7 @@ const faqs = [
 ];
 export default function LogisticsExperience() {
  const source=useLogisticsCapabilities();
- return <>
+ return <Localized>{<>
   <section><div className={`${container} grid lg:grid-cols-2 gap-10 items-center`}><div><p className="text-sm font-semibold text-accent-foreground mb-3">KN TRADERS · LOGISTICS</p><h2 className="text-3xl md:text-4xl font-bold mb-5">A clear plan.<br/>From collection to delivery.</h2><p className="text-muted-foreground leading-relaxed max-w-xl">Transport enquiries across India, arranged through our transport partners. Bring your route, cargo and timing together in one request so our team can discuss suitable arrangements.</p><div className="flex flex-wrap gap-3 mt-6"><Button asChild><a href="#contact">Plan your transport<ArrowRight/></a></Button><Button variant="outline" asChild><a href="#logistics-guide">Prepare your shipment</a></Button></div></div><JourneyGraphic/></div></section>
   <section className="bg-secondary/60 border-y border-border"><div className={container}><p className="text-sm font-semibold text-accent-foreground mb-3">A REQUEST BUILT AROUND YOUR GOODS</p><h2 className="text-3xl md:text-4xl font-bold mb-8">The details that shape the move.</h2><div className="grid md:grid-cols-3 gap-5">{[{icon:Route,title:'Route & timing',text:'Collection and delivery locations, preferred dates and site access.'},{icon:Package,title:'Cargo & dimensions',text:'Goods description, approximate weight, packaging and item size.'},{icon:Truck,title:'Handling & arrangements',text:'Loading, unloading and equipment requirements to discuss with the team.'}].map(({icon:Icon,title,text})=><article key={title} className="rounded-lg border border-border bg-card p-6 shadow-card"><Icon className="h-7 w-7 text-accent-foreground mb-5"/><h3 className="text-xl font-semibold mb-3">{title}</h3><p className="text-sm text-muted-foreground leading-relaxed">{text}</p></article>)}</div></div></section>
   <LogisticsRequest source={source}/>
@@ -138,5 +139,6 @@ export default function LogisticsExperience() {
   <section id="logistics-guide" className="scroll-mt-24"><div className={`${container} grid md:grid-cols-2 gap-10`}><div><p className="text-sm font-semibold text-accent-foreground mb-3">BEFORE COLLECTION</p><h2 className="text-3xl md:text-4xl font-bold mb-5">Ready goods.<br/>Fewer surprises.</h2><p className="text-muted-foreground">Discuss the shipment requirements before dispatch. Suitable preparation depends on the goods and the agreed transport arrangement.</p></div><ul className="space-y-5">{['Prepare an accurate goods description, weight and dimensions.','Discuss suitable packaging, securing and labels for your cargo.','Confirm access, loading hours and who provides handling equipment.','Ask which invoices, permits or other documents are needed for your shipment.','Disclose dangerous, fragile, perishable, high-value or restricted goods before making arrangements.'].map(s=><li key={s} className="flex gap-3 text-sm leading-relaxed"><ShieldCheck className="h-5 w-5 text-accent-foreground shrink-0"/>{s}</li>)}</ul></div></section>
   <section id="logistics-conditions" className="bg-secondary/60 border-y border-border scroll-mt-24"><div className={`${container} grid md:grid-cols-2 gap-10`}><div><p className="text-sm font-semibold text-accent-foreground mb-3">ENQUIRY CONDITIONS</p><h2 className="text-3xl md:text-4xl font-bold mb-5">Agree the details.<br/>Then arrange the move.</h2><p className="text-muted-foreground">These conditions explain this enquiry process. The applicable transport contract and carrier terms must be confirmed separately before dispatch.</p></div><div className="space-y-4 text-sm text-muted-foreground leading-relaxed"><p><strong className="text-foreground">Request and acceptance.</strong> Sending an enquiry does not reserve a vehicle or confirm collection, delivery timing or service coverage.</p><p><strong className="text-foreground">Cargo and handling.</strong> Give accurate information and disclose special handling or restricted goods. The team must confirm acceptance and arrangements.</p><p><strong className="text-foreground">Commercial terms.</strong> Transport is arranged through transport partners. Confirm the carrier, charges, payment method and schedule, loading, unloading, waiting time and any additional charges before agreeing to proceed. Cancellation is not available after booking confirmation. Sending this enquiry is not booking confirmation. Review the applicable booking and refund terms with our team before confirming.</p><p><strong className="text-foreground">Cover and claims.</strong> Confirm insurance, exclusions, liability and the process for reporting damage or loss with the team and applicable carrier. No cover or compensation is promised by this page.</p><p><strong className="text-foreground">Contact details.</strong> Share only information you are authorised to provide. Opening WhatsApp transfers the prepared message to WhatsApp; you choose whether to send it.</p></div></div></section>
   <section id="logistics-faq"><div className={`${container} max-w-4xl`}><p className="text-sm font-semibold text-accent-foreground mb-3">USEFUL ANSWERS</p><h2 className="text-3xl md:text-4xl font-bold mb-8">Before you make your move.</h2><div className="divide-y divide-border">{faqs.map(([q,a])=><details key={q} className="py-5"><summary className="font-semibold cursor-pointer py-2 pr-5">{q}</summary><p className="text-sm text-muted-foreground leading-relaxed mt-3 pb-2">{a}</p></details>)}</div></div></section>
- </>;
+ </>}</Localized>;
 }
+

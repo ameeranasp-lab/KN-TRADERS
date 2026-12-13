@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
@@ -147,7 +148,7 @@ const AboutUs = () => {
     }
   ];
 
-  return (
+  return <Localized>{(
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="quiet-public-header py-4 sticky top-0 z-50">
@@ -554,8 +555,9 @@ const AboutUs = () => {
         </div>
       </footer>
     </div>
-  );
+  )}</Localized>;
 };
 
 export default AboutUs;
+
 

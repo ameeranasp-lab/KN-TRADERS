@@ -1,9 +1,10 @@
+import { Localized } from '../lib/siteLanguage';
 import React from 'react';
 import { materialFamilies } from '../data/materialDirectory';
 
 /** Shared with prerendered HTML so customers and crawlers receive the same directory. */
 export default function MaterialsContent() {
-  return <section aria-labelledby="material-directory-heading" className="space-y-8">
+  return <Localized>{<section aria-labelledby="material-directory-heading" className="space-y-8">
     <div className="max-w-3xl space-y-3">
       <h2 id="material-directory-heading" className="text-2xl font-semibold">Find your material and grade</h2>
       <p className="text-muted-foreground">Explore metal, equipment and component grades before requesting a quotation from KN TRADERS in Pattambi, Kerala. Share the grade, approximate quantity and your collection location.</p>
@@ -17,5 +18,5 @@ export default function MaterialsContent() {
       <ul className="divide-y">{family.grades.map(({ grade, units }) => <li key={grade} className="py-3 flex flex-wrap items-start justify-between gap-2"><span className="text-sm font-medium">{grade}</span><span className="text-xs text-muted-foreground">{units.map(unit => `per ${unit}`).join(' / ')}</span></li>)}</ul>
       <a className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4" href={`/booking?material=${encodeURIComponent(family.material)}`}>Request a {family.material} assessment</a>
     </article>)}</div>
-  </section>;
+  </section>}</Localized>;
 }

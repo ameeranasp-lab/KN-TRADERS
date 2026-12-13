@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import ContactVerification from '@/components/ContactVerification';
@@ -33,7 +34,7 @@ export default function EnquirySubmission({ division, values }: { division: Divi
     } catch { if(latest.current === snapshot)setError('Submission could not be confirmed. Your details are unchanged. Verify again to retry, or call / WhatsApp us.'); }
     finally { pending.current=false;setBusy(false);setToken('');setVerificationKey(k=>k+1); }
   }
-  return <div className="border-t border-border mt-6 pt-6 space-y-4" aria-busy={busy}>
+  return <Localized>{<div className="border-t border-border mt-6 pt-6 space-y-4" aria-busy={busy}>
     <h4 className="font-semibold">Send securely to KN TRADERS</h4>
     <p className="text-sm text-muted-foreground">We store your contact details and this brief privately for our administrators to review and contact you about this enquiry. Please omit identity documents, bank details and confidential files. Contact +91 9497871067 to request correction or deletion.</p>
     <label className="flex gap-3 text-sm items-start"><input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={consent} disabled={busy || !!reference} onChange={e=>setConsent(e.target.checked)} /><span>I agree to KN TRADERS storing this enquiry and contacting me about it.</span></label>
@@ -41,5 +42,6 @@ export default function EnquirySubmission({ division, values }: { division: Divi
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {reference && <div role="status" className="rounded-lg border border-primary/30 bg-accent/40 p-4"><p className="font-semibold">Enquiry stored · {reference}</p><p className="text-sm mt-2">Our team can now review your request. This is not a confirmed booking, quotation, property reservation or appointment. Quote this reference when you contact us.</p></div>}
     <p className="text-xs text-muted-foreground">WhatsApp sharing is separate from online submission. Opening WhatsApp does not send a message automatically.</p>
-  </div>;
+  </div>}</Localized>;
 }
+

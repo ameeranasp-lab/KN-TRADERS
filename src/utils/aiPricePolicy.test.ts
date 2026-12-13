@@ -98,3 +98,10 @@ describe("assistant published-rate policy", () => {
     expect(expired).not.toContain("₹");
   });
 });
+
+it.each([['hi','सांकेतिक अनुमान'],['ml','ഏകദേശ കണക്ക്']])('honours the selected %s language even when material names are English',async(language,label)=>{
+ const response=await chat()(new Request('https://example.test/chat',{method:'POST',body:JSON.stringify({language,messages:[{role:'user',content:'10 kg copper'}]})}));const answer=await replyText(response);expect(answer).toContain(label);expect(answer).toContain('₹2,005.00');
+});
+it('rejects unsupported language values before database or model work',async()=>{
+ expect((await chat()(new Request('https://example.test/chat',{method:'POST',body:JSON.stringify({language:'unknown',messages:[{role:'user',content:'copper'}]})}))).status).toBe(400);expect(readRates).not.toHaveBeenCalled();expect(gateway).not.toHaveBeenCalled();
+});

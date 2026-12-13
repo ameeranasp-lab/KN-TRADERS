@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { businessServices } from '@/lib/businessPreview';
@@ -11,7 +12,7 @@ const artworkByPath: Record<(typeof businessServices)[number]['path'], ArtworkDi
 };
 
 export default function HomeDivisions() {
-  return (
+  return <Localized>{(
     <section id="businesses" className="home-divisions" aria-labelledby="home-divisions-title">
       <div className="container mx-auto px-5 md:px-8">
         <h2 id="home-divisions-title">What can we help you with?</h2>
@@ -37,5 +38,6 @@ export default function HomeDivisions() {
         </div>
       </div>
     </section>
-  );
+  )}</Localized>;
 }
+

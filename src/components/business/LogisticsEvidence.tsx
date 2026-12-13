@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import React from 'react';
 import type { LogisticsCapabilities } from '../../lib/logisticsCapabilities';
 
@@ -7,7 +8,7 @@ export default function LogisticsEvidence({data,now=Date.now()}:{data:LogisticsC
  const testimonials=data.testimonials.filter(row=>row.approved===true&&row.permission===true&&Date.parse(row.verifiedAt)<=now);
  const metrics=data.metrics.filter(row=>row.approved===true&&Date.parse(row.verifiedAt)<=now&&Date.parse(row.asOf)<=now);
  if(!fleet.length&&!testimonials.length&&!metrics.length)return null;
- return <>
+ return <Localized>{<>
   {!!fleet.length&&<section aria-labelledby="partner-fleet-title" className="border-y border-border bg-secondary/40"><div className="container mx-auto px-5 md:px-8">
    <p className="business-eyebrow">PARTNER VEHICLE OPTIONS</p><h2 id="partner-fleet-title" className="text-3xl md:text-4xl font-bold mb-4">The space behind the journey.</h2>
    <p className="max-w-2xl text-muted-foreground mb-8">Approved partner photographs and specifications. Confirm the actual vehicle, permissible load and cargo fit before a booking.</p>
@@ -25,5 +26,6 @@ export default function LogisticsEvidence({data,now=Date.now()}:{data:LogisticsC
    {!!metrics.length&&<dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">{metrics.map(metric=><div key={metric.id} className="rounded-lg border border-border p-5"><dd className="text-3xl font-bold mb-2">{metric.value.toLocaleString('en-IN')}</dd><dt className="font-medium">{metric.label}</dt><p className="text-xs text-muted-foreground mt-2">As of {new Date(metric.asOf).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})}</p></div>)}</dl>}
    <div className="grid md:grid-cols-2 gap-6">{testimonials.map(review=><figure key={review.id} className="rounded-lg border border-border bg-card p-6"><blockquote className="leading-relaxed mb-5">{review.quote}</blockquote><figcaption className="text-sm font-semibold">{review.attribution}{review.sourceUrl&&<a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className="block mt-2 text-xs underline text-accent-foreground">View source</a>}</figcaption></figure>)}</div>
   </div></section>}
- </>;
+ </>}</Localized>;
 }
+
