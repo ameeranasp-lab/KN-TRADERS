@@ -6,7 +6,11 @@ vi.mock('./ContactVerification',()=>({default:({onToken}:{onToken:(token:string)
 const onRequestOTP=vi.fn(),onVerifyOTP=vi.fn(),onVerified=vi.fn();
 const props={phone:'9497871067',isLoading:false,onBack:vi.fn(),onVerified,onRequestOTP,onVerifyOTP};
 beforeEach(()=>{vi.resetAllMocks();vi.stubEnv('VITE_TRACKING_OTP_ENABLED','true');vi.stubEnv('VITE_TURNSTILE_SITE_KEY','synthetic-key');});
-afterEach(()=>{cleanup();vi.unstubAllEnvs();});
+afterEach(async()=>{
+ // input-otp posts selection-mirror callbacks at 0, 10 and 50 ms. Let them finish while JSDOM still exists.
+ await new Promise(resolve=>setTimeout(resolve,60));
+ cleanup();vi.unstubAllEnvs();
+});
 function requestCode(){fireEvent.click(screen.getByRole('button',{name:'Complete verification'}));fireEvent.click(screen.getByRole('button',{name:'Request code'}));}
 describe('truthful tracking UI',()=>{
  it('offers real contact options until configured',()=>{
@@ -43,3 +47,4 @@ describe('truthful tracking UI',()=>{
   expect(onVerifyOTP).toHaveBeenCalledWith('123456','phone','9497871067');
  });
 });
+

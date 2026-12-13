@@ -1,3 +1,4 @@
+import MaterialShortlist, { SaveMaterialButton, useMaterialShortlist } from '../components/scrap/MaterialShortlist';
 import { Localized } from '../lib/siteLanguage';
 import MaterialPhotoAssistant from '@/components/MaterialPhotoAssistant';
 import { groupMaterialRates } from '@/lib/materialGrouping';
@@ -41,6 +42,7 @@ function PublishedRates() {
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const showChart = useFeature('rateHistoryChart');
   const listings = allMaterialListings(rates);
+  const shortlist = useMaterialShortlist();
   const catalog = useRateCatalog(listings);
   const now = Date.now();
   const families = groupMaterialRates(catalog.matches);
@@ -53,6 +55,7 @@ function PublishedRates() {
           <LanguageToggle />
         </div>
         <MaterialPhotoAssistant />
+        <MaterialShortlist rates={listings} shortlist={shortlist} />
         <Link to="/materials" className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Explore material grades</Link>
         {listings.length > 0 && <RateControls catalog={{ ...catalog, visible: catalog.matches }} compact />}
         {ratesError && (
@@ -102,7 +105,8 @@ function PublishedRates() {
                       {benchmark && <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer py-2">{benchmark.premiumPercent}% above observed reference</summary><p><a className="underline" href={benchmark.url} target="_blank" rel="noopener noreferrer">{benchmark.source} · {benchmark.city}</a> {money.format(benchmark.rate)}/{rate.unit}, observed {publicationDate.format(new Date(benchmark.observedAt))} IST. Final quotation and collection terms require confirmation.</p></details>}
                       {trend && <WeeklyTrend trend={trend} unit={rate.unit} />}
                     </div>
-                    <div className="rates-desk__quantity">
+                    <div className="rates-desk__quantity flex flex-wrap gap-2">
+                      <SaveMaterialButton rate={rate} shortlist={shortlist} />
                       <Link className="rates-desk__pickup-action" aria-label={`Request pickup for ${rate.material}${rate.grade ? ' · ' + rate.grade : ''}`} to="/booking" state={{ quoteMaterial: rate.material + (rate.grade ? ' · ' + rate.grade : '') }}>
                         <Truck size={18} aria-hidden="true" />
                         <span>Pickup</span>
