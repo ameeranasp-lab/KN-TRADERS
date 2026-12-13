@@ -1,3 +1,4 @@
+import PlanReview from './PlanReview';
 import React, { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -548,6 +549,9 @@ export default function PlanningStudio({ only }: { only?: Service }) {
             </div>
           </div>
         </div>
+        <PlanReview service={service} value={service==='scrap'?weight:service==='logistics'?volume?.total??null:areas?.sqm??null}
+          unit={['kg','m³','m²'][index]} format={format} summary={summary} plan={plan}
+          weights={service==='scrap'&&valid?lots.map(lot=>lotWeight([lot])!):[]}/>
         <div className="planning-bottom">
           <div>
             <p>{c.next}</p>
