@@ -6,9 +6,9 @@ const synonyms: Record<string, string> = {
   '/materials': 'material grade grades copper aluminium iron brass cables pcb batteries components appliances',
   '/rates': 'current price prices pricing value calculator kg kilogram tonne estimate metal buying rate',
   '/booking': 'sell scrap pickup collection request quotation quote book booking',
-  '/scrap-trading': 'recycle recycling metal ferrous nonferrous factory machinery',
-  '/logistics': 'transport freight truck trucking cargo delivery shipment shipping route movement quote quotation estimate price',
-  '/real-estate': 'property house home land plot rent rental buy sell let villa apartment commercial space real estate',
+  '/scrap-trading': 'recycle recycling metal ferrous nonferrous factory machinery weight planner kilograms tonnes conversion planning studio',
+  '/logistics': 'transport freight truck trucking cargo delivery shipment shipping route movement quote quotation estimate price volume cubic cbm dimensions packages planning studio calculator',
+  '/real-estate': 'property house home land plot rent rental buy sell let villa apartment commercial space real estate area converter square feet metres cents acres sqft sqm planning studio',
 };
 
 // Match common spellings and punctuation without inventing public records or answers.

@@ -5,6 +5,16 @@ import { materialGuides } from '../data/materialGuides';
 import { getArticleBySlug } from '../data/blogArticles';
 
 describe('public HTML SEO', () => {
+  it('renders the same planning tools on the homepage and their relevant service pages', () => {
+    for (const [path, title] of [['/', 'Build your scrap lot'], ['/scrap-trading', 'Build your scrap lot'], ['/logistics', 'Know your cargo volume'], ['/real-estate', 'Put your area in perspective']]) {
+      const html = contentFor(path);
+      expect(html).toContain(title);
+      expect(html.match(/id="planning-studio"/g)).toHaveLength(1);
+      expect(html).not.toContain('NaN');
+    }
+    expect(contentFor('/logistics')).not.toContain('Build your scrap lot');
+    expect(contentFor('/real-estate')).not.toContain('Know your cargo volume');
+  });
   it('makes the bulk buying page discoverable and useful before JavaScript loads', () => {
     const path = '/bulk-industrial-scrap';
     expect(publicPaths).toContain(path);

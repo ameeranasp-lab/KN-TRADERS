@@ -15,6 +15,11 @@ describe('public service discovery', () => {
     expect(searchPublicPages('pick-up quote')[0]?.path).toBe('/booking');
     expect(searchPublicPages('  PICK UP  ')[0]?.path).toBe('/booking');
   });
+  it('finds the new physical planning tools without publishing duplicate utility routes', () => {
+    expect(searchPublicPages('cargo volume')[0]?.path).toBe('/logistics');
+    expect(searchPublicPages('area converter')[0]?.path).toBe('/real-estate');
+    expect(searchPublicPages('weight planner')[0]?.path).toBe('/scrap-trading');
+  });
 
   it('accepts common material spellings while requiring every search term', () => {
     const paths = searchPublicPages('aluminum rates').map(page => page.path);
@@ -39,3 +44,4 @@ describe('public service discovery', () => {
     }
   });
 });
+

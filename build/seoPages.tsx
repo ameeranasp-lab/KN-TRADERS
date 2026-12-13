@@ -1,4 +1,5 @@
 import PreparationChecklist from '../src/components/business/PreparationChecklist';
+import PlanningStudio from '../src/components/business/PlanningStudio';
 import SiteLanguageBar from '../src/components/SiteLanguageBar';
 import React from 'react';
 import PhotoAssistantGuide from '../src/components/PhotoAssistantGuide';
@@ -109,6 +110,7 @@ function CompanyHomepageContent() {
         <p><a href={division.path}>{division.action}</a></p>
       </article>)}
     </section>
+    <PlanningStudio />
     <PreparationChecklist />
     <CompanyIntroduction />
     <p><a href="/enquiry?service=CONTACT">Send an enquiry</a>, <a href="/track-request">track a request</a>, or <a href="/contact">contact the team</a>.</p>
@@ -129,7 +131,7 @@ export function contentFor(inputPath: string, logo = '/kn-traders-logo.png') {
     <a href="/">KN TRADERS</a>
     <h1 className="text-3xl font-bold my-6">{path === '/' ? `${scrapHomepage.heading} ${scrapHomepage.headingAccent}` : page?.label ?? utility?.label ?? 'Page not found'}</h1>
     <p>{page?.description ?? utility?.description ?? 'Return to the homepage to find scrap buying information.'}</p>
-    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <CompanyHomepageContent /> : path === '/scrap-trading' ? <PublicSeoContent /> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={serviceProfiles[path].actionHref}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
+    {article ? <article><p>By <a href="/about">{article.author}</a> · Published <time dateTime={article.publishedDate}>{article.publishedDate}</time>{article.modifiedDate && <> · Updated <time dateTime={article.modifiedDate}>{article.modifiedDate}</time></>}</p><ArticleContent content={article.content} /></article> : path === '/blog' ? <ul>{blogArticles.map(a => <li key={a.slug}><h2><a href={`/blog/${a.slug}`}>{a.title}</a></h2><p>{a.excerpt}</p></li>)}</ul> : path === '/' ? <CompanyHomepageContent /> : path === '/scrap-trading' ? <StaticRouter location={path}><PublicSeoContent /><PlanningStudio only="scrap" /></StaticRouter> : path === '/logistics' || path === '/real-estate' ? <StaticRouter location={path}><ServiceOverview path={path} /><PlanningStudio only={path === '/logistics' ? 'logistics' : 'property'} />{path === '/logistics' && <LogisticsEvidence data={publishedLogisticsData()}/>}<p><a href={serviceProfiles[path].actionHref}>Prepare your enquiry</a> or <a href="tel:+919497871067">call +91 9497871067</a>.</p></StaticRouter> : page ? <PublicRouteInfo path={path} /> : null}
     {utility && <section><h2>Customer request services</h2><p>Interactive request and tracking tools require JavaScript. <a href="/privacy">Read the privacy information</a> or <a href="/contact">contact the team</a> if you need assistance.</p></section>}
     {(page || utility) && <noscript><p>Enable JavaScript for interactive features, or <a href="tel:+919497871067">call our team</a>.</p></noscript>}
   </main>);
