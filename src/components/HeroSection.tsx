@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowUpRight, Calendar, TrendingUp } from "lucide-react";
 import DivisionArtwork from "@/components/business/DivisionArtwork";
@@ -12,7 +13,7 @@ export default function HeroSection() {
   const reduced = useReducedMotion();
   const cinematic = useFeature("cinematicAnimations") && !reduced;
 
-  return (
+  return <Localized>{(
     <section className="kn-scrap-hero premium-scrap-hero" aria-labelledby="scrap-hero-title">
       <div className="container mx-auto px-5 md:px-8">
         <div className="scrap-hero-grid">
@@ -37,5 +38,6 @@ export default function HeroSection() {
         <div className="scrap-hero-location"><span>PATTAMBI · PALAKKAD · KERALA</span><span lang={language}>{t.pinScope}</span></div>
       </div>
     </section>
-  );
+  )}</Localized>;
 }
+

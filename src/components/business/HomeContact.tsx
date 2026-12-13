@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,7 @@ const enquiries = [
 
 /** Direct website intake is available without opening a separate messaging app. */
 export default function HomeContact() {
-  return <section id="contact" className="home-contact" aria-labelledby="home-contact-title">
+  return <Localized>{<section id="contact" className="home-contact" aria-labelledby="home-contact-title">
     <div className="container mx-auto px-5 md:px-8 home-contact-layout">
       <div className="home-contact-copy">
         <p className="business-eyebrow">LET’S TALK</p>
@@ -31,5 +32,6 @@ export default function HomeContact() {
         <p className="home-contact-note">No customer account is required. Availability and terms are confirmed separately. <Link to="/privacy" className="underline underline-offset-4">Privacy information</Link></p>
       </div>
     </div>
-  </section>;
+  </section>}</Localized>;
 }
+

@@ -2,7 +2,7 @@
 
 ## Customer workflow
 
-The rates and materials pages expose an expandable Identify material from a photo action. Customers add optional observations and consent before using the existing private photo uploader. Analysis requires a separate explicit Analyze with AI action. JPEG, PNG and WebP files are limited to 5 MB by the existing uploader; this workflow accepts at most three photos.
+The homepage, rates and materials pages show the private photo uploader directly. Choosing Upload & identify starts AI analysis after a successful upload. A brief notice explains AI processing before this action; optional observations and additional privacy information remain available without a checkbox gate. JPEG, PNG and WebP files are limited to 5 MB by the existing uploader; this workflow accepts at most three photos.
 
 The result supplies preliminary material possibilities, visible condition/attachments, confidence, useful follow-up questions and requests for additional photographs. Customers can answer in the notes field and deliberately analyse again. Each analysis consumes provider credits. A review action creates an editable description; Continue to pickup carries this text to the existing request form. No account, valuation or confirmed collection is manufactured.
 
@@ -24,4 +24,4 @@ The active Supabase account connection remains pending. Production upload, paid 
 
 ## Verification
 
-Application typecheck, production build and 19-page SEO guard passed. The full local suite passed 619 tests across 83 files. Focused tests cover explicit AI action, stripping model-supplied valuations, invalid source URLs/output, request limits, fail-closed abuse protection, consent, follow-up questions and editable pickup handoff. Scoped frontend lint passed without errors. Privacy content is shared by visible and initial HTML. No live provider or production storage result is represented by these fixture tests.
+Current validation results are recorded in the pull request. The SEO guard covers 20 public URLs. Focused tests cover automatic analysis after an explicit upload action, stripping model-supplied valuations, invalid source URLs/output, request limits, fail-closed abuse protection, follow-up questions and editable pickup handoff. Scoped frontend lint passed without errors. Privacy content is shared by visible and initial HTML. No live provider or production storage result is represented by these fixture tests.

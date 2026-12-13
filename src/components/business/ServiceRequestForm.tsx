@@ -1,3 +1,4 @@
+import { useSiteLanguage } from '../../lib/siteLanguage';
 import EnquiryDraftAssistant from './EnquiryDraftAssistant';
 import { fillEmptyDetails } from '@/lib/enquiryDrafts';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -85,9 +86,10 @@ export interface ServiceRequestFormProps {
   allowServiceChange?: boolean; onLanguageChange?: (language: RequestLanguage) => void; headingAs?: 'h1' | 'h2';
 }
 export default function ServiceRequestForm({ service: initialService = 'CONTACT', initialDetails = {}, catalogItems, initialLanguage = 'en', allowServiceChange = true, onLanguageChange, headingAs: Heading = 'h2' }: ServiceRequestFormProps) {
+  const siteLanguage = useSiteLanguage();
   const id = useId();
   const [service, setService] = useState(initialService);
-  const [language, setLanguage] = useState<RequestLanguage>(initialLanguage);
+  const [language, setLanguage] = useState<RequestLanguage>(siteLanguage.shared ? siteLanguage.language : initialLanguage);
   const [details, setDetails] = useState<Record<string, string>>(() => initialValues(initialService, initialDetails));
   const [pickupPreferences, setPickupPreferences] = useState<PickupPreferences>({ ...emptyPickupPreferences });
   const [receiptSummary, setReceiptSummary] = useState<{ label: string; value: string }[]>([]);
@@ -104,6 +106,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
   const [receiptMessage, setReceiptMessage] = useState<TextCopyKey | ''>('');
   const receiptHeading = useRef<HTMLHeadingElement>(null);
   const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (siteLanguage.shared && !busy && language !== siteLanguage.language) { setLanguage(siteLanguage.language); setToken(''); onLanguageChange?.(siteLanguage.language); } }, [siteLanguage.language, siteLanguage.shared, busy, language, onLanguageChange]);
   const copy = requestCopy[language];
   const fields = fieldsFor(service, details.purpose);
   const fixedPickup = !allowServiceChange && service === 'PICKUP';
@@ -222,7 +225,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
   function startAnother() { setPickupPreferences({ ...emptyPickupPreferences }); setReceiptSummary([]); setReceipt(null); setReceiptMessage(''); setContact({ name: '', phone: '', email: '' }); setDetails({}); setConsent(false); setMessage(''); setErrors({}); attempt.current = null; }
   return <section lang={language} className="space-y-6 min-w-0" data-pickup-form={fixedPickup || undefined} aria-labelledby={`${id}-title`}>
     <div className="request-form-heading flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><Heading id={`${id}-title`} className="text-2xl md:text-3xl font-semibold">{receipt ? copy.received : fixedPickup ? copy.pickupTitle : copy.formTitle}</Heading><p className="text-muted-foreground mt-2">{receipt ? copy.saveReceipt : fixedPickup ? copy.pickupIntro : copy.intro}</p></div>
-      <div className="space-y-1"><Label htmlFor={`${id}-language`}>{copy.language}</Label><select id={`${id}-language`} value={language} disabled={busy} onChange={event => selectLanguage(event.target.value as RequestLanguage)} className="block rounded-md border bg-background p-2 min-h-11">{Object.entries(requestLanguageNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></div></div>
+      {!siteLanguage.shared && <div className="space-y-1"><Label htmlFor={`${id}-language`}>{copy.language}</Label><select id={`${id}-language`} value={language} disabled={busy} onChange={event => selectLanguage(event.target.value as RequestLanguage)} className="block rounded-md border bg-background p-2 min-h-11">{Object.entries(requestLanguageNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></div>}</div>
     {receipt ? <div data-pickup-receipt={pickup || undefined} className="rounded-xl border border-primary/30 bg-accent/20 p-5 md:p-7 space-y-5">
       {pickup && <div className="flex flex-wrap items-center justify-between gap-4"><BrandMark className="kn-brand-header" /><p className="text-xs text-muted-foreground">{businessDetails.location}</p></div>}
       <h2 ref={receiptHeading} tabIndex={-1} className="text-xl font-semibold flex items-center gap-2 focus:outline-none"><CheckCircle2 aria-hidden className="text-primary shrink-0" />{pickup ? pickupText.receipt : copy.receiptTitle}</h2>

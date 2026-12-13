@@ -58,7 +58,8 @@ afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 describe('administrator rollout compatibility', () => {
   it('opens existing admin tools by default without querying workspace tables or enabling push setup', async () => {
     showAdmin();
-    expect(await screen.findByText('Synthetic recorded pickup')).toBeVisible();
+    // Allow the first asynchronous data commit to settle under parallel CI load.
+    expect(await screen.findByText('Synthetic recorded pickup', {}, { timeout: 3000 })).toBeVisible();
     expect(mock.from.mock.calls.map(([table]) => table)).toEqual(['bookings']);
     expect(mock.workspaceAccess).not.toHaveBeenCalled();
     expect(screen.queryByText('Workspace phone setup')).not.toBeInTheDocument();

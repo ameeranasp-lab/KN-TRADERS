@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import MaterialPhotoAssistant from '@/components/MaterialPhotoAssistant';
 import { groupMaterialRates } from '@/lib/materialGrouping';
 import MaterialPriceGraph from '@/components/MaterialPriceGraph';
@@ -44,7 +45,7 @@ function PublishedRates() {
   const now = Date.now();
   const families = groupMaterialRates(catalog.matches);
 
-  return (
+  return <Localized>{(
     <>
       <section className="rates-desk__catalog" aria-labelledby="listed-rates">
         <div className="rates-desk__catalog-heading">
@@ -121,7 +122,7 @@ function PublishedRates() {
         <details className="rates-desk__history"><summary className="cursor-pointer min-h-11 py-3 font-semibold">View price history · 7 / 30 days</summary><RateHistoryChart availableMaterials={rates} /></details>
       )}
     </>
-  );
+  )}</Localized>;
 }
 
 export default function RatesPage() {
@@ -134,7 +135,7 @@ export default function RatesPage() {
     ? `${currentRates.length} current ${currentRates.length === 1 ? 'rate' : 'rates'}`
     : ratesLoading ? 'Loading rates' : ratesError ? 'Rates unavailable' : rates.length ? `${rates.length} recorded prices` : 'No published rates';
 
-  return (
+  return <Localized>{(
     <div className="rates-desk">
       <a className="corporate-skip" href="#rates-main">Skip to content</a>
       <header className="quiet-public-header border-b"><div className="rates-desk__frame flex items-center justify-between gap-4 py-4"><Link to="/" aria-label="KN TRADERS home"><BrandMark className="kn-brand-header" /></Link><Link to="/booking" className="rates-desk__pickup"><Truck size={18} aria-hidden="true" /><span>Pickup</span></Link></div></header>
@@ -174,6 +175,6 @@ export default function RatesPage() {
         </div>
       </main>
     </div>
-  );
+  )}</Localized>;
 }
 

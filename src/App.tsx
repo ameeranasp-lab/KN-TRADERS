@@ -1,3 +1,6 @@
+import './components/site-language.css';
+import { SiteLanguageProvider } from './lib/siteLanguage';
+import SiteLanguageBar from './components/SiteLanguageBar';
 import { Toaster } from "@/components/ui/toaster";
 import type { ReactNode } from 'react';
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -63,7 +66,7 @@ const App = () => (
             <Toaster />
             <Sonner position="top-center" />
             <MotionConfig reducedMotion="user"><BrowserRouter>
-              <PublicBrandSurface>
+              <SiteLanguageProvider><SiteLanguageBar /><PublicBrandSurface>
               <RouteSeo />
               <GatedWhatsApp />
               <GatedFestivalBanner />
@@ -76,7 +79,7 @@ const App = () => (
               <MobileNavBar />
               </ScrapExperienceProvider>
               </BusinessBoundary>
-              </PublicBrandSurface>
+              </PublicBrandSurface></SiteLanguageProvider>
             </BrowserRouter></MotionConfig>
           </TooltipProvider>
         </FestivalProvider>

@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { useScrapExperience } from './ScrapExperience';
 const content = {
   en: {title:'Clear answers before you sell', intro:'Discuss the terms with our Pattambi team before arranging a collection.', questions:[
@@ -25,9 +26,10 @@ const content = {
 export default function SellerFaq() {
   const {language}=useScrapExperience();
   const copy=content[language];
-  return <section lang={language} className="py-10 md:py-16 bg-accent/20" aria-labelledby="seller-faq-title"><div className="container mx-auto px-4 max-w-4xl">
+  return <Localized>{<section lang={language} className="py-10 md:py-16 bg-accent/20" aria-labelledby="seller-faq-title"><div className="container mx-auto px-4 max-w-4xl">
     <h2 id="seller-faq-title" className="text-2xl md:text-3xl font-bold mb-3">{copy.title}</h2>
     <p className="text-sm text-muted-foreground mb-6">{copy.intro}</p>
     <div className="divide-y divide-border">{copy.questions.map(([question,answer])=><details key={question} className="py-4"><summary className="cursor-pointer min-h-11 font-semibold text-sm md:text-base flex items-center">{question}</summary><p className="text-sm leading-relaxed text-muted-foreground mt-3">{answer}</p></details>)}</div>
-  </div></section>;
+  </div></section>}</Localized>;
 }
+

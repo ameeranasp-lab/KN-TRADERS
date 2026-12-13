@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import { Home, Calendar, TrendingUp, Phone, Clock } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -16,7 +17,7 @@ export default function MobileNavBar() {
 
   if (location.pathname.startsWith('/admin') || ['/rates', '/booking'].includes(location.pathname)) return null;
 
-  return (
+  return <Localized>{(
     <motion.nav 
       aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-lg border-t border-border shadow-lg safe-area-bottom"
@@ -53,6 +54,6 @@ export default function MobileNavBar() {
         })}
       </div>
     </motion.nav>
-  );
+  )}</Localized>;
 }
 

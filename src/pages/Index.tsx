@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import { businessDetails } from "@/lib/businessDetails";
 import { Link } from "react-router-dom";
 import SellerFaq from "@/components/scrap/SellerFaq";
@@ -9,7 +10,7 @@ import BrandMark from "@/components/BrandMark";
 import { ArrowUpRight, Phone, Mail, MapPin, Clock, Facebook } from "lucide-react";
 import { ProcessStrip, PinEnquiry, LanguageToggle } from "@/components/scrap/ScrapExperience";
 
-const Index = () => (
+const Index = () => <Localized>{(
   <div className="premium-scrap-page min-h-screen">
     <a className="scrap-skip" href="#scrap-main">Skip to content</a>
     <header className="scrap-public-header">
@@ -42,6 +43,7 @@ const Index = () => (
       </div>
     </footer>
   </div>
-);
+)}</Localized>;
 
 export default Index;
+

@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import { motion, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import './floating-contact.css';
@@ -11,7 +12,7 @@ const FloatingWhatsApp = () => {
   const message = `Hello KN TRADERS, I need help with a ${division} enquiry. Please assist me.`;
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
-  return (
+  return <Localized>{(
     <motion.a
       href={whatsappUrl}
       target="_blank"
@@ -32,7 +33,8 @@ const FloatingWhatsApp = () => {
       </svg>
       <span className="hidden text-xs font-normal sm:inline">WhatsApp</span>
     </motion.a>
-  );
+  )}</Localized>;
 };
 
 export default FloatingWhatsApp;
+

@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Search } from 'lucide-react';
@@ -33,7 +34,7 @@ export default function PublicSearch() {
   const go = (path: string) => { setOpen(false); setQuery(''); navigate(path); };
   const hasQuery = Boolean(query.trim());
   const showShortcuts = !hasQuery || results.length === 0;
-  return <Dialog open={open} onOpenChange={value => { setOpen(value); if (!value) setQuery(''); }}>
+  return <Localized>{<Dialog open={open} onOpenChange={value => { setOpen(value); if (!value) setQuery(''); }}>
     <DialogTrigger asChild><Button ref={trigger} variant="ghost" className="public-search-trigger" aria-label="Search services and guides" aria-keyshortcuts="Control+K Meta+K" onClick={event => { returnFocus.current = event.currentTarget; }}><Search size={19} aria-hidden /><span className="hidden sm:inline">Search</span><kbd aria-hidden className="hidden xl:inline text-xs text-muted-foreground">Ctrl / ⌘ K</kbd></Button></DialogTrigger>
     <DialogContent className="public-command kn-public-dialog p-0 gap-0 max-w-xl" onOpenAutoFocus={event => { event.preventDefault(); input.current?.focus(); }} onCloseAutoFocus={event => { event.preventDefault(); (returnFocus.current?.isConnected ? returnFocus.current : trigger.current)?.focus(); }}>
       <div className="px-5 pt-6 pb-4"><DialogTitle>Discover KN TRADERS</DialogTitle><DialogDescription className="mt-2">Services, material guides and your next step.</DialogDescription></div>
@@ -48,5 +49,6 @@ export default function PublicSearch() {
         </CommandList>
       </Command><div className="px-5 py-4 border-t border-border text-xs text-muted-foreground">Public information only. Property availability requires team confirmation.</div>
     </DialogContent>
-  </Dialog>;
+  </Dialog>}</Localized>;
 }
+

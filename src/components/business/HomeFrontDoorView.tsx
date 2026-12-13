@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import React from 'react';
 import type { ReactNode } from 'react';
 import { Camera, ArrowDown, ArrowRight, Building2, ClipboardList, MapPin, PackageOpen, Truck } from 'lucide-react';
@@ -5,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { scrapHomepage } from '../../data/companyPresentation';
 const shortcutIcons = [PackageOpen, Truck, Building2, ClipboardList];
 export default function HomeFrontDoorView({showRates, ratesPanel}: {showRates:boolean;ratesPanel:ReactNode}) {
-  return <>
+  return <Localized>{<>
     <section className="home-opening" aria-labelledby="home-title">
       <div className="container mx-auto px-5 md:px-8 home-opening-grid" data-rates={showRates ? 'on' : 'off'}>
         <div className="home-opening-copy">
@@ -23,7 +24,7 @@ export default function HomeFrontDoorView({showRates, ratesPanel}: {showRates:bo
               <ArrowRight size={16} aria-hidden />
             </Link>}
           </div>
-          <Link to="/identify-scrap" className="home-opening-businesses" style={{fontWeight:650}}>Not sure what you have? Identify scrap with AI <Camera size={18} aria-hidden="true" /></Link>
+          <a href="#ai-tools" className="home-opening-businesses" style={{fontWeight:650}}>Use AI: photo, voice or material list <Camera size={18} aria-hidden="true" /></a>
           <a className="home-opening-businesses" href="#businesses">
             Explore all our services <ArrowDown size={15} aria-hidden />
           </a>
@@ -43,6 +44,6 @@ export default function HomeFrontDoorView({showRates, ratesPanel}: {showRates:bo
         })}
       </nav>
     </div>
-  </>;
+  </>}</Localized>;
 }
 

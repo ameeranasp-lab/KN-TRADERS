@@ -1,3 +1,4 @@
+import { Localized } from '../lib/siteLanguage';
 import React from 'react';
 import { ArrowRight, Layers3, MessageSquare, Scale, Phone } from 'lucide-react';
 import { materialGuides } from '../data/materialGuides';
@@ -10,7 +11,7 @@ const steps = [
 
 /** Shared by the crawlable HTML and interactive homepage. */
 export default function PublicSeoContent() {
-  return (
+  return <Localized>{(
     <section className="py-8 md:py-16 bg-background" aria-labelledby="scrap-trading-heading">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-6 md:mb-12">
@@ -87,5 +88,6 @@ export default function PublicSeoContent() {
         </nav>
       </div>
     </section>
-  );
+  )}</Localized>;
 }
+

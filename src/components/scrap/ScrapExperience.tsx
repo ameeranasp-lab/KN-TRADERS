@@ -1,3 +1,4 @@
+import { useSiteLanguage } from '../../lib/siteLanguage';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -25,9 +26,7 @@ export function useScrapExperience() {
   return { ...value, t: scrapCopy[value.language] };
 }
 export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
-  const [language, updateLanguage] = useState<ScrapLanguage>(() => {
-    try { const saved = localStorage.getItem('kn-scrap-language'); return saved === 'hi' || saved === 'ml' ? saved : 'en'; } catch { return 'en'; }
-  });
+  const { language, setLanguage } = useSiteLanguage();
   const { rates, isLoading: ratesLoading, lastUpdated: ratesUpdatedAt, error: ratesError, refresh: refreshRates } = useScrapRates();
   const route = useLocation();
   const showRates = useFeature('showRates');
@@ -37,7 +36,6 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveEstimateCart(quantities);
   }, [quantities]);
-  const setLanguage = (value: ScrapLanguage) => { updateLanguage(value); try { localStorage.setItem('kn-scrap-language', value); } catch {} };
   const value: Experience = { rates, ratesLoading: !!ratesLoading, ratesUpdatedAt: ratesUpdatedAt ?? null, ratesError: ratesError ?? null, refreshRates: refreshRates ?? (async () => {}), language, setLanguage, quantities, setQuantity: (id, amount) => setQuantities(q => ({ ...q, [id]: amount })), reset: () => setQuantities({}) };
   return <Context.Provider value={value}>
     {children}
@@ -46,6 +44,8 @@ export function ScrapExperienceProvider({ children }: { children: ReactNode }) {
 }
 export function LanguageToggle() {
   const { language, setLanguage, t } = useScrapExperience();
+  const { shared } = useSiteLanguage();
+  if (shared) return null;
   return <div className="flex flex-wrap items-center justify-center gap-1" role="group" aria-label={t.scope}>
     {(['en', 'hi', 'ml'] as const).map((value, i) => <Button key={value} lang={value} variant={language === value ? 'secondary' : 'ghost'} className="min-h-11 px-3" aria-pressed={language === value} onClick={() => setLanguage(value)}>{['English', 'हिंदी', 'മലയാളം'][i]}</Button>)}
   </div>;

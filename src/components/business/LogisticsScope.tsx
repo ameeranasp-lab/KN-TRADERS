@@ -1,8 +1,9 @@
+import { Localized } from '../../lib/siteLanguage';
 import React from 'react';
 
 /** Shared factual copy for customers and crawlable initial HTML. */
 export default function LogisticsScope() {
-  return <section id="logistics-scope" className="border-y border-border bg-secondary/40"><div className="container mx-auto px-5 md:px-8">
+  return <Localized>{<section id="logistics-scope" className="border-y border-border bg-secondary/40"><div className="container mx-auto px-5 md:px-8">
     <p className="business-eyebrow">ALL INDIA · FROM PATTAMBI, KERALA</p>
     <h2 className="text-3xl md:text-4xl font-bold mb-5">One clear brief. Every part of the journey.</h2>
     <p className="text-muted-foreground max-w-3xl mb-8">KN TRADERS coordinates transport requirements across India. Our Pattambi team reviews your consignment and discusses suitable transport arrangements; specific vehicles and collection dates require confirmation.</p>
@@ -17,5 +18,6 @@ export default function LogisticsScope() {
       ['Agree','Confirm vehicle arrangements, commercial terms and responsibilities with the team.'],
       ['Collection to delivery','Agree collection, dispatch communication and recipient arrangements. This is not live GPS tracking.'],
     ].map(([title,text],i)=><li key={title}><p className="text-primary text-sm mb-3">0{i+1}</p><h3 className="font-semibold mb-2">{title}</h3><p className="text-sm text-muted-foreground">{text}</p></li>)}</ol>
-  </div></section>;
+  </div></section>}</Localized>;
 }
+

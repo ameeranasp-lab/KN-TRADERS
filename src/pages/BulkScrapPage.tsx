@@ -1,10 +1,11 @@
+import { Localized } from '../lib/siteLanguage';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import BulkScrapContent from '@/components/BulkScrapContent';
 import BrandMark from '@/components/BrandMark';
 
 export default function BulkScrapPage() {
-  return <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
+  return <Localized>{<div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
     <header className="quiet-public-header py-4">
       <div className="container mx-auto px-4 flex items-center justify-between gap-4">
         <Link to="/" className="inline-flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="KN TRADERS home">
@@ -23,5 +24,6 @@ export default function BulkScrapPage() {
       </div>
       <BulkScrapContent />
     </main>
-  </div>;
+  </div>}</Localized>;
 }
+

@@ -1,3 +1,4 @@
+import { useSiteLanguage } from '../lib/siteLanguage';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, LockKeyhole } from 'lucide-react';
@@ -15,6 +16,7 @@ export default function RequestTrackingPage() {
   const access = trackingAccessFromHash(hash);
   const [reference, setReference] = useState(access.reference);
   const [secret, setSecret] = useState(access.secret);
+  const siteLanguage = useSiteLanguage();
   const [language, setLanguage] = useState<RequestLanguage>(() => requestLanguagePreference(new URLSearchParams(hash.replace(/^#/, '')).get('language') || new URLSearchParams(search).get('language')));
   const [mode, setMode] = useState<'private' | 'code'>(() => new URLSearchParams(search).get('method') === 'code' && !access.secret ? 'code' : 'private');
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,7 @@ export default function RequestTrackingPage() {
   const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<TrackedServiceRequest | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{if(siteLanguage.shared && !busy) setLanguage(siteLanguage.language);},[siteLanguage.language,siteLanguage.shared,busy]);
   const copy = requestCopy[language];
   useEffect(() => {
     generation.current += 1; pending.current = false; setBusy(false);
@@ -56,7 +59,7 @@ export default function RequestTrackingPage() {
   return <div className="min-h-screen bg-background" lang={language}>
     <header className="quiet-public-header border-b"><div className="container max-w-4xl mx-auto px-5 py-4 flex justify-between items-center gap-4"><Link to="/" aria-label={`KN TRADERS — ${copy.home}`}><BrandMark className="kn-brand-header" /></Link><Link to="/" className="inline-flex items-center gap-2 text-sm min-h-11"><ArrowLeft aria-hidden size={17} />{copy.home}</Link></div></header>
     <main className="container max-w-4xl mx-auto px-5 py-10 md:py-16 space-y-8">
-      <div className="flex flex-wrap justify-between items-start gap-5"><div><h1 className="text-3xl font-semibold flex items-center gap-3"><LockKeyhole aria-hidden className="text-primary shrink-0" />{copy.trackingTitle}</h1><p className="mt-3 text-muted-foreground">{mode === 'code' ? copy.trackingOtp.intro : copy.trackingIntro}</p></div><div className="space-y-1"><Label htmlFor="request-tracking-language">{copy.language}</Label><select id="request-tracking-language" className="block border rounded-md bg-background p-2 min-h-11" value={language} disabled={busy} onChange={event => setLanguage(event.target.value as RequestLanguage)}>{Object.entries(requestLanguageNames).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></div></div>
+      <div className="flex flex-wrap justify-between items-start gap-5"><div><h1 className="text-3xl font-semibold flex items-center gap-3"><LockKeyhole aria-hidden className="text-primary shrink-0" />{copy.trackingTitle}</h1><p className="mt-3 text-muted-foreground">{mode === 'code' ? copy.trackingOtp.intro : copy.trackingIntro}</p></div>{!siteLanguage.shared && <div className="space-y-1"><Label htmlFor="request-tracking-language">{copy.language}</Label><select id="request-tracking-language" className="block border rounded-md bg-background p-2 min-h-11" value={language} disabled={busy} onChange={event => setLanguage(event.target.value as RequestLanguage)}>{Object.entries(requestLanguageNames).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></div>}</div>
       <div role="group" aria-label={copy.trackingOtp.methodLegend} className="flex flex-wrap gap-3"><Button type="button" variant={mode === 'private' ? 'default' : 'outline'} aria-pressed={mode === 'private'} onClick={() => selectMode('private')}>{copy.trackingOtp.privateMethod}</Button><Button type="button" variant={mode === 'code' ? 'default' : 'outline'} aria-pressed={mode === 'code'} onClick={() => selectMode('code')}>{copy.trackingOtp.codeMethod}</Button></div>
       {mode === 'private' ? <form onSubmit={event => void check(event)} noValidate method="post" className="rounded-xl border p-5 md:p-7 space-y-5" aria-busy={busy}>
         <fieldset disabled={busy} className="grid sm:grid-cols-2 gap-5"><div className="space-y-2"><Label htmlFor="request-tracking-reference">{copy.reference}</Label><Input id="request-tracking-reference" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={23} required value={reference} onChange={event => { setReference(event.target.value.toUpperCase()); setResult(null); }} /></div><div className="space-y-2"><Label htmlFor="request-tracking-key">{copy.privateKey}</Label><Input id="request-tracking-key" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required value={secret} onChange={event => { setSecret(event.target.value); setResult(null); }} /></div><div className="sm:col-span-2 flex flex-wrap gap-3"><Button type="submit" disabled={busy} className="min-h-12">{busy ? copy.checking : copy.check}</Button><Button type="button" variant="outline" onClick={hide}>{copy.hide}</Button></div></fieldset>
@@ -70,3 +73,4 @@ export default function RequestTrackingPage() {
     </main>
   </div>;
 }
+

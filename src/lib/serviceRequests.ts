@@ -1,3 +1,4 @@
+import { setSiteLanguage } from './siteLanguage';
 import { supabase } from '@/integrations/supabase/client';
 
 export const requestServices = ['CONTACT', 'SCRAP_QUOTE', 'PICKUP', 'BULK', 'LOGISTICS', 'PROPERTY', 'INTERNATIONAL'] as const;
@@ -38,7 +39,7 @@ export function requestLanguagePreference(explicit?: unknown): RequestLanguage {
   catch { return 'en'; }
 }
 export function rememberRequestLanguagePreference(language: RequestLanguage) {
-  try { window.localStorage.setItem('kn-scrap-language', language); } catch { /* Language still works in memory. */ }
+  setSiteLanguage(language);
 }
 export function serviceRequestsEnabled() {
   return import.meta.env.VITE_SERVICE_REQUESTS_ENABLED === 'true' && Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
@@ -197,3 +198,4 @@ export function announceStoredRequest(service: RequestService, language: Request
   try { window.dispatchEvent(new CustomEvent('kn:service-request-stored', { detail: { service, language } })); }
   catch { /* Telemetry must never change an acknowledged submission result. */ }
 }
+

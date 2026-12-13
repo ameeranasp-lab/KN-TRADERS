@@ -1,3 +1,4 @@
+import { Localized } from '../../lib/siteLanguage';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 import type { RequestLanguage } from '../../lib/serviceRequests';
@@ -12,7 +13,7 @@ export default function VoiceNotesInput({language,value,onChange,disabled,onList
   const browser=window as unknown as {SpeechRecognition?:Constructor;webkitSpeechRecognition?:Constructor};const API=browser.SpeechRecognition||browser.webkitSpeechRecognition;
   if(!API){setMessage('Voice entry is not supported in this browser. Type your requirement below instead.');return;}
   try{
-   setPending(true);const session=new API();recognition.current=session;session.lang={en:'en-IN',hi:'hi-IN',ml:'ml-IN'}[language];session.continuous=false;session.interimResults=true;
+   setPending(true);onListening(true);const session=new API();recognition.current=session;session.lang={en:'en-IN',hi:'hi-IN',ml:'ml-IN'}[language];session.continuous=false;session.interimResults=true;
    session.onstart=()=>{setPending(false);setActive(true);onListening(true);setMessage('Listening. Speak your requirement, then choose Stop.');};
    session.onend=()=>{if(recognition.current!==session)return;recognition.current=null;setPending(false);setActive(false);onListening(false);clearTimeout(timer.current);setMessage(current=>current.startsWith('Listening')?'Voice entry stopped. Review the text before using it.':current);};
    session.onerror=()=>{if(recognition.current!==session)return;recognition.current=null;setPending(false);setActive(false);onListening(false);clearTimeout(timer.current);setMessage('Voice entry could not complete. Check microphone permission or type your notes.');};
@@ -20,5 +21,5 @@ export default function VoiceNotesInput({language,value,onChange,disabled,onList
    setMessage('Your browser may ask for microphone permission.');session.start();timer.current=setTimeout(()=>{try{session.stop();}catch{session.abort();}setPending(false);},60000);
   }catch{setPending(false);setActive(false);onListening(false);setMessage('Voice entry could not start. You can type your requirement instead.');}
  }
- return <div className="space-y-2"><Button type="button" variant="outline" disabled={(disabled||pending)&&!active} onClick={active?stop:start}>{active?'Stop voice entry':'Speak your requirement'}</Button><p className="text-xs text-muted-foreground">Language follows the form selection: English, Hindi or Malayalam. Browser support varies; its speech provider may process the audio. We do not store an audio recording.</p>{message&&<p role="status" className="text-sm">{message}</p>}</div>;
+ return <Localized><div className="space-y-2"><Button type="button" variant="outline" disabled={(disabled||pending)&&!active} onClick={active?stop:start}>{active?'Stop voice entry':'Speak your requirement'}</Button><p className="text-xs text-muted-foreground">Voice uses your browser’s speech service. You can always type instead.</p>{message&&<p role="status" className="text-sm">{message}</p>}</div></Localized>;
 }
