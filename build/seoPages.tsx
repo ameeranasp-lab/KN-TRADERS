@@ -1,3 +1,4 @@
+import PreparationChecklist from '../src/components/business/PreparationChecklist';
 import SiteLanguageBar from '../src/components/SiteLanguageBar';
 import React from 'react';
 import PhotoAssistantGuide from '../src/components/PhotoAssistantGuide';
@@ -11,7 +12,6 @@ import LogisticsEvidence from '../src/components/business/LogisticsEvidence';
 import { StaticRouter } from 'react-router-dom/server';
 import CompanyIntroduction from '../src/components/business/CompanyIntroduction';
 import { companyDivisions, companyPresentation, scrapHomepage } from '../src/data/companyPresentation';
-import { nextSteps } from '../src/lib/publicDiscovery';
 import ServiceOverview from '../src/components/business/ServiceOverview';
 import MaterialsContent from '../src/components/MaterialsContent';
 import BulkScrapContent from '../src/components/BulkScrapContent';
@@ -96,12 +96,9 @@ function PublicRouteInfo({ path }: { path: string }) {
       return null;
   }
 }
-/** The same division copy and approved journey catalog as the interactive homepage. */
+/** Shared business details, preparation guide and material links for the homepage. */
 function CompanyHomepageContent() {
   return <>
-    <p>{scrapHomepage.description}</p>
-    <p><a href={scrapHomepage.rates.href}>{scrapHomepage.rates.label}</a> · <a href={scrapHomepage.pickup.href}>{scrapHomepage.pickup.label}</a></p>
-    <ul aria-label="Quick actions">{scrapHomepage.shortcuts.map(action => <li key={action.href}><a href={action.href}>{action.label}</a> · {action.detail}</li>)}</ul>
     <p><a href="/materials">Browse scrap materials and grades</a></p>
     <p>{companyPresentation.location}</p>
     <section aria-labelledby="initial-businesses-title">
@@ -112,19 +109,7 @@ function CompanyHomepageContent() {
         <p><a href={division.path}>{division.action}</a></p>
       </article>)}
     </section>
-    <section id="next-step" aria-labelledby="initial-next-step-title">
-      <h2 id="initial-next-step-title">{companyPresentation.nextStepTitle}</h2>
-      <p>{companyPresentation.nextStepDescription}</p>
-      {Object.values(nextSteps).map(division => <section key={division.name}>
-        <h3>{division.name}</h3>
-        {division.intents.map(intent => <div key={intent.name}>
-          <h4>{intent.name}</h4>
-          <ul>{intent.checklist.map(item => <li key={item}>{item}</li>)}</ul>
-          <p><a href={intent.href}>{intent.action}</a></p>
-        </div>)}
-      </section>)}
-      <p>Availability, assessment and commercial terms are confirmed by the team.</p>
-    </section>
+    <PreparationChecklist />
     <CompanyIntroduction />
     <p><a href="/enquiry?service=CONTACT">Send an enquiry</a>, <a href="/track-request">track a request</a>, or <a href="/contact">contact the team</a>.</p>
     <p><a href="tel:+919497871067">Call +91 9497871067</a> · <a href="/privacy">Privacy information</a>.</p>

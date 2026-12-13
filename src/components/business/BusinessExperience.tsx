@@ -1,3 +1,4 @@
+import PreparationChecklist from './PreparationChecklist';
 import { Localized } from '../../lib/siteLanguage';
 import HomeAiTools from '../HomeAiTools';
 import { lazy, Suspense } from 'react';
@@ -42,6 +43,7 @@ function ServicesPage() {
   return <Localized>{<>
     <ScrapExperienceProvider><HomeFrontDoor /></ScrapExperienceProvider>
     <HomeAiTools />
+    <PreparationChecklist />
     <HomeDivisions />
     <CompanyIntroduction />
     <HomeContact />

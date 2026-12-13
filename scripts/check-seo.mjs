@@ -54,6 +54,12 @@ for (const path of [...baseline, '/services']) {
   assert.ok(baseline.includes(target.pathname)||target.pathname==='/services'||utilityPaths.includes(target.pathname),path+': broken internal destination '+target.pathname);
  }
  if(path!=='/services') { titles.add(doc.title); descriptions.add(description); }
+ if(path==='/') {
+  assert.equal(doc.querySelectorAll('[aria-label="Quick actions"]').length,1,'Repeated homepage quick actions');
+  const opening=doc.querySelector('.home-opening-description').textContent;
+  assert.equal(doc.querySelector('#root').textContent.split(opening).length-1,1,'Repeated homepage description');
+  assert.equal(doc.querySelectorAll('#prepare-enquiry').length,1,'Missing shared preparation checklist');
+ }
  if(path==='/rates') {
   const listings = [...doc.querySelectorAll('[aria-label="Scrap material and grade catalogue"] li')];
   assert.equal(listings.length, catalogue.rows.length, 'Complete catalogue must be crawlable without JavaScript');

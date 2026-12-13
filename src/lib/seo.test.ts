@@ -168,3 +168,13 @@ it('makes photo identification discoverable with a public guide and a homepage a
  expect(contentFor('/identify-scrap')).toContain('If the photo is unclear');
  expect(headFor('/identify-scrap')).toContain('AI Scrap Photo Identification');
 });
+it('keeps the crawlable homepage opening unique and includes the same preparation tool as the customer page',()=>{
+ const doc=new DOMParser().parseFromString(contentFor('/'),'text/html');
+ expect(doc.querySelectorAll('[aria-label="Quick actions"]')).toHaveLength(1);
+ const intro=doc.querySelector('.home-opening-description')!.textContent!;
+ expect(doc.body.textContent!.split(intro).length-1).toBe(1);
+ expect(doc.querySelectorAll('#prepare-enquiry')).toHaveLength(1);
+ expect(doc.querySelector('#prepare-enquiry')?.textContent).toContain('Estimate the quantity and choose the correct unit.');
+ expect(getPageSeo('/rates')?.title).toContain('per Kg in Kerala & India');
+ expect(canonicalFor('/rates?compare=anything')).toBe('https://kntraders.com/rates');
+});
