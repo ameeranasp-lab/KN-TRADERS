@@ -375,3 +375,34 @@
     transition: none !important;
   }
 }
+
+.kn-review {margin-top:1rem;border-radius:1.1rem;background:#101d2f;color:white;padding:clamp(1rem,3vw,2rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kn-review-head,.kn-change,.kn-export {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+.kn-review h3 {font-size:1.25rem;font-weight:650}
+.kn-review p,.kn-review small {color:#c5d6dd;font-size:.86rem;white-space:pre-line}
+.kn-review button {display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border:1px solid #67828b;border-radius:.65rem;padding:.55rem .9rem;min-height:46px;max-width:100%;font-size:.875rem}
+.kn-review button svg {flex-shrink:0}
+.kn-review button:focus-visible {outline:3px solid #a9e8cc}
+.kn-review button:hover,.kn-review-head button {background:#a9e8cc;color:#101d2f}
+.kn-review figure,.kn-export {border-top:1px solid #405567;margin-top:1rem;padding-top:1rem}
+.kn-export {justify-content:flex-start}
+.kn-meter {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.75rem;font-size:.8rem;margin-top:.6rem}
+.kn-meter span:nth-child(2),.kn-track {background:#344559;border-radius:1rem;height:.6rem}
+.kn-review i {display:block;height:100%;background:#a9e8cc;border-radius:inherit}
+.kn-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin-block:1rem}
+.kn-pair>div {padding:1rem;background:#1e3246;border-radius:.8rem}
+.kn-pair p {font-size:clamp(1.35rem,3vw,2rem);color:white}
+.kn-track {margin:.75rem 0}
+.kn-pair>div:first-child i {background:#bccddd}
+.kn-change strong {color:#a9e8cc}
+.kn-paper {display:none}
+@media(prefers-reduced-motion:no-preference){
+ [data-cinematic=on] .kn-review i {transition:width .32s ease}
+ [data-cinematic=on] .kn-review {animation:kn-rise .3s ease-out}
+}
+@keyframes kn-rise {from{transform:translateY(8px)}to{transform:translateY(0)}}
+@media print {
+ body:has(.kn-paper) *:has(.kn-paper) {display:block!important;position:static!important;transform:none!important;margin:0!important;padding:0!important;background:white!important;overflow:visible!important;height:auto!important}
+ body:has(.kn-paper) *:not(:has(.kn-paper)):not(.kn-paper){display:none!important}
+ .kn-paper {display:block!important;color:#101d2f;white-space:pre-line;font:12pt/1.5 sans-serif;border-top:5pt solid #185747;padding-top:1cm}
+}

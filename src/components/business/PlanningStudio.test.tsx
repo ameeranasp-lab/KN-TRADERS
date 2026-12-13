@@ -107,3 +107,18 @@ it("uses the shared Malayalam preference for all new controls and customer expla
     screen.getByRole("heading", { name: "ചരക്കിന്റെ വ്യാപ്തം അറിയൂ" }),
   ).toBeVisible();
 });
+
+it("compares like units and isolates the baseline by service",()=>{
+ start();
+ const weight=screen.getByLabelText("Lot 1 · Weight");
+ fireEvent.change(weight,{target:{value:"500"}});
+ fireEvent.click(screen.getByText("Keep as A"));
+ fireEvent.change(weight,{target:{value:"0.75"}});
+ fireEvent.change(screen.getByLabelText("Unit"),{target:{value:"tonne"}});
+ expect(screen.getByText(/Change from A · \+250 kg/)).toHaveTextContent("+50%");
+ fireEvent.click(screen.getByRole("button",{name:"Property"}));
+ expect(screen.queryByText("Saved plan A")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Scrap"}));
+ fireEvent.click(screen.getByText("Remove A"));
+ expect(screen.queryByText("Saved plan A")).toBeNull();
+});

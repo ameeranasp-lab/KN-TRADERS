@@ -150,6 +150,20 @@ try {
     assert.match(await studio.locator("output").innerText(), /1,?250/);
     await studio.getByRole("button", { name: c.copy, exact: true }).click();
     assert.match(await page.evaluate(() => window.__plan), /1250/);
+    if(language==="en"){
+      await studio.getByText("Keep as A").click();
+      await studio.getByLabel(c.weight,{exact:true}).fill("1000");
+      assert.match(await studio.locator(".kn-change").innerText(),/−250 kg/);
+      const pending=page.waitForEvent("download");
+      await studio.getByRole("button",{name:"Download",exact:true}).click();
+      const file=await pending;
+      assert.match(await (await import("node:fs/promises")).readFile(await file.path(),"utf8"),/−250 kg/);
+      await page.emulateMedia({media:"print"});
+      assert.ok(await studio.locator(".kn-paper").isVisible());
+      assert.ok(!(await studio.locator(".planning-editor").isVisible()));
+      await page.emulateMedia({media:"screen"});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
     assert.equal(
       await studio
         .getByRole("link", { name: c.next, exact: true })
