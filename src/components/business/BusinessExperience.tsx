@@ -1,4 +1,5 @@
 import PreparationChecklist from './PreparationChecklist';
+import PlanningStudio from './PlanningStudio';
 import { Localized } from '../../lib/siteLanguage';
 import HomeAiTools from '../HomeAiTools';
 import { lazy, Suspense } from 'react';
@@ -21,6 +22,8 @@ import HomeDivisions from './HomeDivisions';
 import HomeFrontDoor from './HomeFrontDoor';
 import './business.css';
 import './company-home.css';
+import './experience-polish.css';
+import './planning-studio.css';
 
 const LogisticsExperience = lazy(() => import('./LogisticsExperience'));
 const RealEstateExperience = lazy(() => import('./RealEstateExperience'));
@@ -43,15 +46,16 @@ function ServicesPage() {
   return <Localized>{<>
     <ScrapExperienceProvider><HomeFrontDoor /></ScrapExperienceProvider>
     <HomeAiTools />
-    <PreparationChecklist />
     <HomeDivisions />
+    <PlanningStudio />
+    <PreparationChecklist />
     <CompanyIntroduction />
     <HomeContact />
   </>}</Localized>;
 }
 
 function ServicePage({ property }: { property: boolean }) {
-  return <Localized>{<><BusinessHero property={property} /><ServiceOverview path={property ? '/real-estate' : '/logistics'} /><Suspense fallback={<p role="status" className="container mx-auto px-5 py-10">Loading the enquiry brief…</p>}>{property ? <RealEstateExperience /> : <LogisticsExperience />}</Suspense></>}</Localized>;
+  return <Localized>{<><BusinessHero property={property} /><ServiceOverview path={property ? '/real-estate' : '/logistics'} /><PlanningStudio only={property ? 'property' : 'logistics'} /><Suspense fallback={<p role="status" className="container mx-auto px-5 py-10">Loading the enquiry brief…</p>}>{property ? <RealEstateExperience /> : <LogisticsExperience />}</Suspense></>}</Localized>;
 }
 
 export default function BusinessExperience() {

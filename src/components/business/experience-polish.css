@@ -1,0 +1,117 @@
+/* Progressive enhancement: content is readable before, during and without motion. */
+.corporate-reading-progress {
+  display: none;
+}
+.corporate-experience[data-cinematic="off"] .corporate-reading-progress {
+  display: none;
+}
+.home-division-card {
+  isolation: isolate;
+}
+.home-division-card:focus-within {
+  outline: 2px solid #245b9b;
+  outline-offset: 4px;
+}
+.home-division-card__body,
+.home-division-card__link {
+  min-width: 0;
+}
+.home-division-card__body :is(h3, p, a) {
+  overflow-wrap: anywhere;
+}
+.home-division-card__link {
+  max-width: 100%;
+}
+.corporate-menu a {
+  position: relative;
+}
+.corporate-menu a[aria-current="page"]::after {
+  position: absolute;
+  inset-inline: 0.25rem;
+  bottom: -0.3rem;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-division-card {
+    transition:
+      transform 0.28s ease,
+      box-shadow 0.28s ease,
+      border-color 0.28s ease;
+  }
+  .home-division-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 36px #102a2710;
+    border-color: #abbeb3;
+  }
+  .home-division-card .art-assembly {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .home-division-card--scrap:is(:hover, :focus-within) .art-assembly--front {
+    transform: translateY(-10px);
+  }
+  .home-division-card--logistics:is(:hover, :focus-within) .art-assembly--main {
+    transform: translate(8px, -5px);
+  }
+  .home-division-card--property:is(:hover, :focus-within) .art-assembly--main {
+    transform: translateY(-8px);
+  }
+  .home-division-card__link svg,
+  .home-opening-primary svg:last-child {
+    transition: transform 0.2s ease;
+  }
+  .home-division-card__link:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .home-opening-primary:hover svg:last-child {
+    transform: translateX(3px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .corporate-reading-progress {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: 2px;
+      background: #17604f;
+      pointer-events: none;
+      transform-origin: left;
+      animation: corporate-reading linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes corporate-reading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-division-card,
+  .home-division-card .art-assembly,
+  .home-division-card__link svg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+.corporate-experience[data-cinematic="off"] .home-division-card,
+.corporate-experience[data-cinematic="off"] .home-division-card .art-assembly {
+  transform: none;
+  transition: none;
+}
+@media (max-width: 1023px) {
+  .corporate-menu a[aria-current="page"]::after {
+    inset-inline: 0 auto;
+    width: 2px;
+    height: 60%;
+    top: 20%;
+    bottom: auto;
+  }
+}

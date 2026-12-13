@@ -9,6 +9,9 @@ import ScrapRates from "@/components/ScrapRates";
 import BrandMark from "@/components/BrandMark";
 import { ArrowUpRight, Phone, Mail, MapPin, Clock, Facebook } from "lucide-react";
 import { ProcessStrip, PinEnquiry, LanguageToggle } from "@/components/scrap/ScrapExperience";
+import PlanningStudio from '@/components/business/PlanningStudio';
+import '@/components/business/experience-polish.css';
+import '@/components/business/planning-studio.css';
 
 const Index = () => <Localized>{(
   <div className="premium-scrap-page min-h-screen">
@@ -29,6 +32,7 @@ const Index = () => <Localized>{(
       <ProcessStrip />
       <PublicSeoContent />
       <ScrapRates />
+      <PlanningStudio only="scrap" />
       <SellerFaq />
     </main>
     <footer className="scrap-public-footer">

@@ -1,0 +1,377 @@
+.planning-studio {
+  --studio-ink: #102a27;
+  --studio-accent: #185747;
+  background: #f1f4ef;
+  color: #101d2f;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  scroll-margin-top: 7rem;
+}
+.planning-studio .container {
+  max-width: 1280px;
+}
+.planning-studio :is(h2, h3, p, label, button, a) {
+  overflow-wrap: anywhere;
+}
+.planning-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.planning-heading h2 {
+  max-width: 19ch;
+  font: inherit;
+  font-size: clamp(1.8rem, 3.9vw, 3.2rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.planning-heading > div > p:last-child {
+  max-width: 56ch;
+  margin-top: 0.85rem;
+  color: #46566a;
+  line-height: 1.65;
+}
+.planning-signature {
+  align-self: flex-start;
+  padding-top: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.planning-services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.planning-services button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 56px;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #ccd8d0;
+  border-radius: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+}
+.planning-services button > svg {
+  flex-shrink: 0;
+}
+.planning-services button > svg:last-child {
+  margin-left: auto;
+}
+.planning-services button[aria-pressed="true"] {
+  background: #185747;
+  color: #fff;
+  border-color: #185747;
+}
+.planning-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border: 1px solid #d2ddd5;
+  border-radius: 1.125rem;
+  overflow: hidden;
+  background: #fff;
+}
+.planning-editor {
+  min-width: 0;
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+.planning-editor h3 {
+  font-size: 1.4rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.planning-description {
+  color: #46566a;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  margin-top: 0.6rem;
+}
+.planning-inputs {
+  margin-block: 1.6rem;
+}
+.planning-lots {
+  display: grid;
+  gap: 1rem;
+}
+.planning-lot {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: 0.65rem;
+  align-items: end;
+}
+.planning-lot-number {
+  font-size: 0.7rem;
+  color: #46566a;
+  align-self: center;
+  padding-top: 1rem;
+}
+.planning-field {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.planning-field input,
+.planning-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #b6c7bd;
+  background: #fff;
+  color: #101d2f;
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 1rem;
+}
+.planning-field select {
+  padding-inline-end: 1rem;
+}
+.planning-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 48px;
+  border-radius: 0.5rem;
+  border: 1px solid #d2ddd5;
+}
+.planning-text-button {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 44px;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #185747;
+}
+.planning-text-button span {
+  color: #46566a;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.planning-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.planning-dimensions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+.planning-error {
+  color: #9e2424;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin-bottom: 0.8rem;
+}
+.planning-hint {
+  color: #46566a;
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+.planning-result-panel {
+  min-width: 0;
+  background: #e7efe8;
+  color: #173e33;
+  border-inline-start: 1px solid #d2ddd5;
+  display: flex;
+  flex-direction: column;
+}
+.planning-visual {
+  width: 100%;
+  height: clamp(160px, 20vw, 245px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.planning-object {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.planning-illustration-note {
+  text-align: center;
+  font-size: 0.65rem;
+  color: #455d51;
+  padding: 0.3rem 1rem 0.8rem;
+}
+.planning-result {
+  padding: 1rem clamp(1.1rem, 3vw, 2rem) 1.75rem;
+  margin-top: auto;
+}
+.planning-result-label {
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+.planning-total {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+  margin-top: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.planning-empty {
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+.planning-breakdown {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #bed0c2;
+}
+.planning-notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  margin-top: 0.4rem;
+}
+.planning-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.planning-bottom > div:first-child {
+  max-width: 45ch;
+  font-size: 0.75rem;
+  color: #46566a;
+  line-height: 1.6;
+}
+.planning-notice:empty {
+  display: none;
+}
+.planning-notice {
+  color: #185747;
+  margin-top: 0.5rem;
+}
+.planning-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.planning-copy,
+.planning-continue {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #b6c7bd;
+  border-radius: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+.planning-copy svg,
+.planning-continue svg {
+  flex-shrink: 0;
+}
+.planning-continue {
+  background: #185747;
+  color: #fff;
+  border-color: #185747;
+}
+.planning-studio :disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.planning-studio :is(button, a, input, select):focus-visible {
+  outline: 3px solid #245b9b;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .planning-services button,
+  .planning-copy,
+  .planning-continue,
+  .planning-icon-button {
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .planning-services button:not([aria-pressed="true"]):hover,
+  .planning-copy:not(:disabled):hover {
+    background: #e0ebe2;
+  }
+  .planning-continue:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px #173e3320;
+  }
+}
+@media (max-width: 900px) {
+  .planning-bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .planning-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  .planning-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planning-result-panel {
+    border-inline-start: 0;
+    border-top: 1px solid #d2ddd5;
+  }
+  .planning-result {
+    padding-top: 0.5rem;
+  }
+  .planning-services button {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.7rem;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+  .planning-services button > svg:last-child {
+    display: none;
+  }
+  .planning-lot {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: 0.5rem;
+  }
+  .planning-lot-number {
+    display: none;
+  }
+  .planning-visual {
+    height: 170px;
+  }
+  .planning-signature {
+    display: none;
+  }
+  .planning-pair {
+    gap: 0.6rem;
+  }
+  .planning-actions > * {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planning-studio *,
+  .planning-studio *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

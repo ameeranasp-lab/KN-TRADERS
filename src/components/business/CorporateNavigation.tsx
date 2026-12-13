@@ -25,7 +25,7 @@ export default function CorporateNavigation({ home = false }: { home?: boolean }
     document.addEventListener('pointerdown', outside);
     return () => { document.removeEventListener('keydown', escape); document.removeEventListener('pointerdown', outside); };
   }, [open]);
-  return <Localized>{<header ref={header} className="corporate-header"><div className="container mx-auto px-5 md:px-8">
+  return <Localized>{<header ref={header} className="corporate-header"><div className="corporate-reading-progress" aria-hidden="true"/><div className="container mx-auto px-5 md:px-8">
     <div className="corporate-topbar"><Link to="/" aria-label="KN TRADERS home" className="corporate-brand"><BrandMark compact /></Link>
       <div className="flex items-center gap-1 lg:order-last"><PublicSearch /><Button ref={toggle} type="button" variant="ghost" size="icon" className="corporate-menu-button lg:hidden" aria-expanded={open} aria-controls="corporate-menu" aria-label={open ? 'Close company menu' : 'Open company menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button></div>
       <nav aria-label="Company navigation" id="corporate-menu" className={`corporate-menu service-navigation ${open ? 'is-open' : ''}`}>
