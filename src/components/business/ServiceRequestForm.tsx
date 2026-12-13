@@ -1,3 +1,5 @@
+import EnquiryDraftAssistant from './EnquiryDraftAssistant';
+import { fillEmptyDetails } from '@/lib/enquiryDrafts';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Copy, Download, LockKeyhole, Printer, Send } from 'lucide-react';
@@ -237,6 +239,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
       <p className="text-xs text-muted-foreground">{copy.requiredHint}</p>
       <fieldset disabled={busy} className="space-y-6 min-w-0">
         {!fixedPickup && <div className="space-y-2"><Label htmlFor={`${id}-service`}>{copy.service}</Label><select id={`${id}-service`} value={service} disabled={!allowServiceChange} onChange={event => selectService(event.target.value as RequestService)} className="w-full border rounded-md bg-background p-3 min-h-11">{requestServices.filter(value => value !== 'SCRAP_QUOTE' || value === service).map(value => <option key={value} value={value}>{copy.services[value]}</option>)}</select></div>}
+        <EnquiryDraftAssistant key={service} service={service} language={language} onApply={draft => setDetails(current => fillEmptyDetails(current, initialValues(service, draft)))} />
         {pickup ? <PickupDetails id={id} language={language} details={details} preferences={pickupPreferences} errors={errors} onDetails={(key, value) => setDetails(current => ({ ...current, [key]: value }))} onPreference={(key, value) => setPickupPreferences(current => ({ ...current, [key]: value }))} /> : <fieldset className="grid sm:grid-cols-2 gap-5 min-w-0"><legend className="text-lg font-semibold mb-4">{copy.detailsTitle}</legend>
           {fields.map(field => <div key={field.key} className={`space-y-2 min-w-0 ${field.kind === 'textarea' || (fixedPickup && field.key === 'location') ? 'sm:col-span-2' : ''}`}><Label htmlFor={`${id}-${field.key}`}>{copy[field.label]}{field.required ? ' *' : !['company', 'date', 'budget', 'timezone'].includes(field.key) ? ` (${copy.optional})` : ''}</Label>
             {field.kind === 'purpose' || field.kind === 'requestedService' ? <select id={`${id}-${field.key}`} required value={details[field.key] || ''} onChange={event => setDetails(value => ({ ...value, [field.key]: event.target.value }))} className="w-full border rounded-md bg-background p-3 min-h-11" {...ariaError(field.key)}><option value="">{copy.choose}</option>{Object.entries(field.kind === 'purpose' ? copy.purposes : copy.internationalServices).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>

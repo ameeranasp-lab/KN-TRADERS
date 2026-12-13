@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const mock = vi.hoisted(() => ({
@@ -29,6 +29,11 @@ vi.mock('@/components/admin/NotificationSettings', () => ({ default: () => <p>Wo
 vi.mock('@/components/admin/ServiceRequestDashboard', () => ({ default: ({ workspace }: { workspace: { name: string } }) => <p>Requests for {workspace.name}</p> }));
 
 import AdminDashboard from './AdminDashboard';
+
+// Resolve route chunks before assertions about access and data; cold module loading is not an authorization timeout.
+beforeAll(async () => {
+  await Promise.all([import('./LegacyAdminDashboard'), import('./WorkspaceAdminDashboard')]);
+});
 
 const workspace = { id: 'workspace-a', slug: 'kn-traders', name: 'KN TRADERS', role: 'owner' };
 const emptyAccess = () => ({ workspaces: [], activeWorkspace: null, activeWorkspaceId: null, loading: false, error: null, refresh: mock.refresh, selectWorkspace: vi.fn() });
@@ -134,3 +139,4 @@ describe('administrator rollout compatibility', () => {
     expect(mock.from).not.toHaveBeenCalled();
   });
 });
+
