@@ -236,6 +236,14 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
       {receiptMessage && <p role="status" className="text-sm">{copy[receiptMessage]}</p>}
       {['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(receipt.service) && <div data-receipt-attachments><RequestAttachments reference={receipt.reference} secret={receipt.secret} language={language} /></div>}
       <p className="text-xs text-muted-foreground flex gap-2"><LockKeyhole aria-hidden className="h-4 w-4 shrink-0" />{copy.privateWarning}</p><Button type="button" variant="ghost" onClick={startAnother}>{copy.another}</Button>
+    </div> : fixedPickup && (!enabled || pickupBlocked) ? <div role="status" className="rounded-lg border p-5 space-y-3">
+      <p>{!enabled ? copy.unavailable : settingsLoading ? copy.pickupLoading : copy.pickupPaused}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild><a href={businessDetails.whatsapp}>WhatsApp</a></Button>
+        <Button asChild variant="outline"><a href={`tel:${businessDetails.telephone}`}>{copy.call}</a></Button>
+        <Button asChild variant="outline"><a href={`mailto:${businessDetails.email}`}>{copy.emailTeam}</a></Button>
+      </div>
+      {!settingsLoading && details.material && <p className="whitespace-pre-wrap break-words text-sm"><strong>{copy.material}:</strong> {details.material}</p>}
     </div> : <form onSubmit={event => void submit(event)} noValidate className="space-y-6" aria-busy={busy}>
       {!enabled && <div role="status" className="rounded-lg border p-4 text-sm space-y-3"><p>{copy.unavailable}</p><div className="flex flex-wrap gap-4"><a className="underline" href={`tel:${businessDetails.telephone}`}>{copy.call}</a><a className="underline" href={`mailto:${businessDetails.email}`}>{copy.emailTeam}</a></div></div>}
       {enabled && pickupBlocked && <p role="status" className="rounded-lg border p-4 text-sm">{settingsLoading ? copy.pickupLoading : copy.pickupPaused}</p>}
