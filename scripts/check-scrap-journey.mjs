@@ -110,17 +110,19 @@ try {
     await page.getByRole('region',{name:'Your scrap estimate'})
       .getByRole('link',{name:'Request pickup',exact:true}).click();
     await page.waitForURL('**/booking');
-    const location=page.getByLabel('Location / address *',{exact:true});
-    await location.waitFor();
-    assert.equal(await location.inputValue(),'');
-    assert.equal(await page.getByLabel('Material / inventory *',{exact:true}).inputValue(),'Copper · Bare bright: 50 kg\nLaptops: 2 piece');
     await page.getByRole('heading',{name:'Request a scrap pickup',exact:true}).waitFor();
+    const fallback=page.locator('[data-pickup-form]').getByRole('status');
+    await fallback.getByRole('link',{name:'WhatsApp',exact:true}).waitFor();
+    await fallback.getByText(/Copper · Bare bright: 50 kg/).waitFor();
+    assert.match(await fallback.innerText(),/Laptops: 2 piece/);
+    assert.equal(await fallback.locator('a[href^="tel:"]').count(),1);
+    assert.equal(await fallback.locator('a[href^="mailto:"]').count(),1);
     const handoff=await page.evaluate(()=>history.state?.usr);
     assert.deepEqual(handoff.quoteItems.map(({rateId,grade,quantity,unit})=>({rateId,grade,quantity,unit})),[
       {rateId:copperId,grade:'Bare bright',quantity:'50',unit:'kg'},
       {rateId:laptopId,grade:'',quantity:'2',unit:'piece'},
     ],'The complete cart keeps each grade identity in the new request handoff');
-    assert.equal(await page.getByRole('button',{name:'Send pickup request',exact:true}).isDisabled(),true,'Production build must keep unconfigured submission disabled');
+    assert.equal(await page.getByRole('button',{name:'Send pickup request',exact:true}).count(),0,'Unconfigured pickup should not show an unusable submission button');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'pickup form horizontal overflow');
 
     // Rates focuses on published amounts and pickup. The calculator draft remains on scrap trading.
