@@ -130,7 +130,12 @@ try {
     assert.equal(await page.locator('[data-material-id]').count(),0,'Rates page shows prices and booking actions');
     assert.equal(await page.locator('[data-cart-total]').count(),0,'Rates page has no estimate overlay');
     assert.ok(await page.getByRole('link',{name:'Pickup',exact:true}).count());
-    assert.equal(await page.locator('.rates-desk__rate').count(),fixtures.length,'All materials are visible without load more');
+    const materialRows=page.locator('.rates-desk__rate');
+    assert.equal(await page.locator('.rates-desk__rate:visible').count(),await materialRows.count(),'All published and quote-only rows are visible');
+    for(const row of fixtures){
+      const name=row.material+(row.grade?' · '+row.grade:'');
+      assert.equal(await materialRows.getByRole('link',{name:'Request pickup for '+name,exact:true}).count(),1,'Expected one pickup action for '+name);
+    }
     assert.equal(await page.getByRole('button',{name:'Show more materials',exact:true}).count(),0);
     assert.ok(await page.getByRole('link',{name:'Request pickup for Copper · Bare bright',exact:true}).count());
     await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});
