@@ -42,6 +42,16 @@ describe('authorized customer notification acknowledgement',()=>{
   expect(getUser).toHaveBeenCalledOnce();expect(rpc).not.toHaveBeenCalled();
   expect(createClient.mock.calls[0][1]).toBe('publishable');
  });
+ it('requires an administrator before sending a custom message to a customer',async()=>{
+  rpc.mockResolvedValue({data:false,error:null});
+  const customRequest=request({booking:{id},status:'accepted',customMessage:'Please call our office.'},'workspace-member');
+  expect((await handler(customRequest)).status).toBe(403);
+  expect(rpc).toHaveBeenCalledWith('has_role',{_user_id:'staff',_role:'admin'});
+  expect(provider).not.toHaveBeenCalled();
+  rpc.mockResolvedValue({data:true,error:null});
+  expect((await handler(request({booking:{id},status:'accepted',customMessage:'Please call our office.'},'workspace-member'))).status).toBe(200);
+  expect(provider).toHaveBeenCalledOnce();
+ });
  it('reserves privileged booking reads for an exact service-role request',async()=>{
   expect((await handler(request())).status).toBe(200);
   expect(getUser).not.toHaveBeenCalled();expect(rpc).not.toHaveBeenCalled();

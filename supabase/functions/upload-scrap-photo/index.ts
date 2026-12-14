@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
+import { extensionForMimeType, normalizeSessionId } from "./security.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,11 +43,8 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     // Get client IP for rate limiting
-    const forwardedFor = req.headers.get("x-forwarded-for");
-    const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "unknown";
-    const sessionId = req.headers.get("x-session-id") || crypto.randomUUID();
-
-    console.log(`Upload request from IP: ${clientIp}, session: ${sessionId}`);
+    const clientIp = req.headers.get("cf-connecting-ip")?.trim() || "unknown";
+    const sessionId = normalizeSessionId(req.headers.get("x-session-id"));
 
     // Rate limiting check
     const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
@@ -60,7 +58,7 @@ const handler = async (req: Request): Promise<Response> => {
       console.error("Rate limit check error:", countError);
       // Continue with upload if rate limit check fails (fail open for usability)
     } else if (uploadCount !== null && uploadCount >= MAX_UPLOADS_PER_HOUR) {
-      console.log(`Rate limit exceeded for IP ${clientIp}: ${uploadCount} uploads in last hour`);
+      console.log("Photo upload rate limit exceeded.");
       return new Response(
         JSON.stringify({ 
           error: "Rate limit exceeded. Please try again later.",
@@ -85,7 +83,7 @@ const handler = async (req: Request): Promise<Response> => {
       .gte("created_at", oneHourAgo);
 
     if (sessionCount !== null && sessionCount >= MAX_UPLOADS_PER_SESSION_PER_HOUR) {
-      console.log(`Session rate limit exceeded for ${sessionId}: ${sessionCount}`);
+      console.log("Photo upload session rate limit exceeded.");
       return new Response(
         JSON.stringify({ error: "Rate limit exceeded. Please try again later.", retryAfter: 3600 }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "3600" } }
@@ -139,7 +137,11 @@ const handler = async (req: Request): Promise<Response> => {
       }
 
       // Generate unique filename with session prefix for organization
-      const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const fileExt = extensionForMimeType(file.type);
+      if (!fileExt) {
+        errors.push(`${file.name}: Invalid file type.`);
+        continue;
+      }
       const fileName = `${sessionId}/${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
 
       // Upload to storage using service role (bypasses client RLS)
@@ -168,7 +170,7 @@ const handler = async (req: Request): Promise<Response> => {
       }
 
       uploadedUrls.push(urlData.signedUrl);
-      console.log(`Successfully uploaded: ${fileName}`);
+      console.log("Photo uploaded successfully.");
 
       // Record upload for rate limiting
       await supabase

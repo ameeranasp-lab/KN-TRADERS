@@ -25,9 +25,11 @@ Deno.serve(async(req:Request)=>{
   // Human callers read with their own JWT so booking RLS enforces workspace
   // access. Only an exact internal service-role token gets a privileged client.
   const userClient=createClient(url,serviceRequest?serviceKey:Deno.env.get("SUPABASE_ANON_KEY") || "",{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
+  let userId:string|null=null;
   if(!serviceRequest) {
    const {data:{user},error:authError}=await userClient.auth.getUser();
    if(authError || !user)return reply(401,{error:"Authentication required."});
+   userId=user.id;
   }
   const text=await req.text();
   if(new TextEncoder().encode(text).length>32768)return reply(413,{error:"Request too large."});
@@ -42,11 +44,15 @@ Deno.serve(async(req:Request)=>{
   if(!booking && !serviceRequest)return reply(403,{error:"Booking access required."});
   if(!booking || booking.status!==body.status)return reply(409,{error:"Save the booking decision before sending its notification."});
   if(!booking.email)return reply(200,{accepted:false,reason:"no_email"});
+  const custom=typeof body.customMessage==="string"?body.customMessage.trim().slice(0,1200):"";
+  if(custom && !serviceRequest) {
+   const {data:canSendCustom,error:roleError}=await userClient.rpc("has_role",{_user_id:userId,_role:"admin"});
+   if(roleError || canSendCustom!==true)return reply(403,{error:"Administrator access is required for a custom message."});
+  }
   const key=Deno.env.get("RESEND_API_KEY");
   const from=Deno.env.get("CUSTOMER_FROM_EMAIL") || Deno.env.get("BOOKING_FROM_EMAIL");
   if(!key || !from || /@resend\.dev\b/i.test(from))return reply(503,{error:"A verified notification sender must be configured."});
   const statusText=booking.status==="accepted"?"Accepted for coordination":"Unable to proceed";
-  const custom=typeof body.customMessage==="string"?body.customMessage.trim().slice(0,1200):"";
   const message=custom || (booking.status==="accepted"
    ? "Our team has accepted your enquiry for coordination. We will discuss and confirm collection arrangements separately."
    : "We cannot proceed with this request at the moment. Please contact our team to discuss alternatives.");

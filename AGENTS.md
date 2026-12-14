@@ -8,3 +8,4 @@
 - Public search derives exclusively from the metadata catalog and approved journey links; never expose private records or generate answers.
 - Logo variants preserve the original transparent artwork; never add backing surfaces, borders, padding boxes or shadows around the logo. Public motion must respect reduced motion and the cinematic feature setting.
 - Current public presentation uses self-hosted Inter, KN logo blues and purposeful motion with readable initial content. Keep service imagery free of artificial photographic scenes, and avoid repeating full enquiry forms across the homepage.
+- Photo-upload path and MIME validation helpers stay local to the upload function so deployment remains self-contained.

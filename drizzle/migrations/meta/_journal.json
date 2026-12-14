@@ -15,6 +15,13 @@
       "when": 1794200764133,
       "tag": "0001_authorized_business_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797258898697,
+      "tag": "0002_restrict_booking_initial_status_and_role_checks",
+      "breakpoints": true
     }
   ]
 }
