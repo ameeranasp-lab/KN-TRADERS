@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const server=process.env.SCRAP_TEST_EXTERNAL_SERVER==='1' ? null : spawn('node',['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185','--strictPort'],{stdio:'inherit'});
@@ -26,6 +26,10 @@ try {
     category,material,grade:material==='Copper'?'Bare bright':'',rate,unit,description:material,
     trend:'stable',sort_order,is_active:true,updated_at:new Date().toISOString(),valid_until:null,
   }));
+  const approvedCatalogue=JSON.parse(await readFile(new URL('../config/approved-material-rates.json',import.meta.url),'utf8'));
+  const listingCount=new Set([...fixtures,...approvedCatalogue.rows].map(({material,grade,unit})=>
+    JSON.stringify([material.trim().toLowerCase(),(grade||'').trim().toLowerCase(),unit.trim().toLowerCase()])
+  )).size;
   const copperId=fixtures.find(row=>row.material==='Copper').id;
   const laptopId=fixtures.find(row=>row.material==='Laptops').id;
   for (const width of [320,390,1440]) {
@@ -132,7 +136,7 @@ try {
     assert.equal(await page.locator('[data-material-id]').count(),0,'Rates page shows prices and booking actions');
     assert.equal(await page.locator('[data-cart-total]').count(),0,'Rates page has no estimate overlay');
     assert.ok(await page.getByRole('link',{name:'Pickup',exact:true}).count());
-    assert.equal(await page.locator('.rates-desk__rate').count(),fixtures.length,'All materials are visible without load more');
+    assert.equal(await page.locator('.rates-desk__rate').count(),listingCount,'All published and approved catalogue materials are visible without load more');
     assert.equal(await page.getByRole('button',{name:'Show more materials',exact:true}).count(),0);
     assert.ok(await page.getByRole('link',{name:'Request pickup for Copper · Bare bright',exact:true}).count());
     await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});
