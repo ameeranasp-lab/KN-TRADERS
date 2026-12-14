@@ -19,3 +19,18 @@ it('restores a shared comparison and copies only available catalogue identities'
 it('lets a customer clear a saved list even when every record is temporarily unavailable',()=>{
  const key=JSON.stringify(['unlisted material','','kg']);localStorage.setItem(shortlistKey,JSON.stringify({version:1,savedAt:Date.now(),keys:[key]}));render(<MemoryRouter><Harness/></MemoryRouter>);expect(screen.getByText(/Some saved materials/)).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Clear shortlist'}));expect(screen.getByText('Choose Save & compare on any material below.')).toBeInTheDocument();
 });
+
+it('keeps targets local, rechecks fresh prices and suppresses expired comparisons',()=>{
+ localStorage.setItem(shortlistKey,JSON.stringify({version:1,savedAt:Date.now(),keys:[materialKey(copper)]}));
+ const view=(rate:number,hours=1)=><MemoryRouter><Harness rates={[{...copper,rate,lastUpdated:new Date(Date.now()-hours*3600000).toISOString()}]}/></MemoryRouter>;
+ const page=render(view(80));
+ fireEvent.change(screen.getByLabelText(/My target/),{target:{value:'100'}});
+ expect(screen.getByText(/Still needed/)).toHaveTextContent('₹20.00/kg');
+ page.unmount();
+ const again=render(view(105));
+ expect(screen.getByText('Target reached')).toBeVisible();
+ again.rerender(view(105,48));
+ expect(screen.queryByText('Target reached')).toBeNull();
+ fireEvent.click(screen.getByText('Clear target'));
+ expect(screen.getByLabelText(/My target/)).toHaveValue('');
+});
