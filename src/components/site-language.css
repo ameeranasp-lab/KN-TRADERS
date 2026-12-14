@@ -6,3 +6,13 @@ html[lang="ml"] .kn-public-site h1, html[lang="ml"] .kn-public-site h2, html[lan
 @media(max-width: 639px) { .kn-language-bar .kn-language-label { display: none; } }
 #ai-tools { scroll-margin-top: 165px; }
 @media print { .kn-language-bar { display: none !important; } }
+
+.kn-language-bar button[aria-pressed="true"],
+.kn-public-site .kn-floating-contact.kn-price-launcher {
+  background: #185747 !important;
+  color: white !important;
+}
+.kn-public-site .kn-floating-contact.kn-floating-whatsapp {
+  background: #096638 !important;
+  color: white !important;
+}

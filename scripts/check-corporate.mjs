@@ -27,11 +27,16 @@ try {
    assert.match(await page.locator('meta[name="robots"]').getAttribute('content'),/^index/);
    assert.equal(await page.locator('head link[rel="canonical"]').getAttribute('href'),'https://kntraders.com'+(path==='/services'?'/':path));
    const helper=page.getByRole('link',{name:'Contact us on WhatsApp',exact:true});
+   if(path==='/rates'){
+     assert.equal(await helper.count(),0);
+     await page.getByRole('link',{name:'Pickup',exact:true}).first().waitFor();
+   }else{
    await helper.waitFor({state:'visible'});
    const helpUrl=new URL(await helper.getAttribute('href'));
    assert.equal(helpUrl.origin+helpUrl.pathname,'https://wa.me/919497871067');
    if(path==='/logistics')assert.match(helpUrl.searchParams.get('text'),/logistics enquiry/);
    if(path==='/real-estate')assert.match(helpUrl.searchParams.get('text'),/real-estate enquiry/);
+   }
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${path} overflows at ${width}`);
    await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));
    assert.deepEqual(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)),[],`${path} broken images`);
