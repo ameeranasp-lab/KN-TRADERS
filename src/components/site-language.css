@@ -1,4 +1,9 @@
 .kn-language-bar { position: sticky !important; top: 0; z-index: 45; }
+/* The language bar sits outside the public brand container. */
+.kn-language-bar button[aria-pressed="true"] {
+  --primary: 215 62% 43%;
+  --primary-foreground: 0 0% 100%;
+}
 .kn-language-bar > div { min-height: 44px; }
 .kn-public-site .corporate-header { top: 53px; }
 html[lang="ml"] .kn-public-site, html[lang="hi"] .kn-public-site { overflow-wrap: anywhere; }
