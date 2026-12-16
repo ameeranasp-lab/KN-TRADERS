@@ -57,7 +57,7 @@ for (const path of [...baseline, '/services']) {
  if(path==='/') {
   const verification = doc.head.querySelectorAll('meta[name="business-profile-verification"]');
   assert.equal(verification.length, 1, 'Expected one business verification tag in the homepage head');
-  assert.equal(verification[0].content, '-KAgeWsJ40AY6OdyV7Ve2lbyBodXldgDOPIRnu-teHs');
+  assert.equal(verification[0].content, 'yTcmR4VkTpoCAWv49H7AMCiRFLtIMl_jKaRfEoBcGeE');
   assert.equal(doc.querySelectorAll('[aria-label="Quick actions"]').length,1,'Repeated homepage quick actions');
   const opening=doc.querySelector('.home-opening-description').textContent;
   assert.equal(doc.querySelector('#root').textContent.split(opening).length-1,1,'Repeated homepage description');
