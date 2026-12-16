@@ -426,3 +426,15 @@
 @media (prefers-reduced-motion: reduce) {
   .rates-desk__pickup-action { transition: none; }
 }
+
+/* Keep incidental paint overflow on the rates surface, without a nested scroll container. */
+@media (max-width: 480px) {
+  .rates-desk {
+    overflow-wrap: anywhere;
+    overflow-x: clip;
+  }
+  .rates-desk__frame :is(p, h1, h2, h3, h4, button, a) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
