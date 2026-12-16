@@ -15,7 +15,7 @@ export default function MobileNavBar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  if (location.pathname.startsWith('/admin') || ['/rates', '/booking'].includes(location.pathname)) return null;
+  if (location.pathname.startsWith('/admin') || (location.pathname.startsWith('/rates/') || ['/rates', '/booking'].includes(location.pathname))) return null;
 
   return <Localized>{(
     <motion.nav 

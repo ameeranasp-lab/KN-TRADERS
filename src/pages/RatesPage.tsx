@@ -1,3 +1,11 @@
+import { matchesMetal, type MetalPage } from '../data/metalRates';
+import MetalLinks from '../components/MetalLinks';
+import { materialFamily } from '../lib/materialGrouping';
+import type { ScrapRate } from '../data/scrapRates';
+
+function scoped(rows: ScrapRate[], page?: MetalPage) {
+  return page ? rows.filter(row => matchesMetal(page, materialFamily(row), row.grade ?? '')) : rows;
+}
 import MaterialShortlist, { SaveMaterialButton, useMaterialShortlist } from '../components/scrap/MaterialShortlist';
 import { Localized } from '../lib/siteLanguage';
 import MaterialPhotoAssistant from '@/components/MaterialPhotoAssistant';
@@ -37,11 +45,12 @@ const publicationDate = new Intl.DateTimeFormat('en-IN', {
   timeStyle: 'short',
 });
 
-function PublishedRates() {
-  const { language, t, rates, ratesLoading, ratesError } = useScrapExperience();
+function PublishedRates({ page }: { page?: MetalPage }) {
+  const { language, t, rates: feed, ratesLoading, ratesError } = useScrapExperience();
+  const rates = scoped(feed, page);
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const showChart = useFeature('rateHistoryChart');
-  const listings = allMaterialListings(rates);
+  const listings = scoped(allMaterialListings(feed), page);
   const shortlist = useMaterialShortlist();
   const catalog = useRateCatalog(listings);
   const now = Date.now();
@@ -51,7 +60,7 @@ function PublishedRates() {
     <>
       <section className="rates-desk__catalog" aria-labelledby="listed-rates">
         <div className="rates-desk__catalog-heading">
-          <h2 id="listed-rates">All materials &amp; scrap rates</h2>
+          <h2 id="listed-rates">{page ? page.name + ' grades and rates' : 'All materials & scrap rates'}</h2>
           <LanguageToggle />
         </div>
         <MaterialPhotoAssistant />
@@ -70,13 +79,13 @@ function PublishedRates() {
         {catalog.matches.length === 0 && (
           <p className="rates-desk__notice" role="status">No materials match your filters.</p>
         )}
-        <p className="mb-4 text-sm text-muted-foreground">Every listed material and grade is shown below. Prices appear when published by KN TRADERS. Choose Pickup to send your material details for assessment.</p>
+        <p className="mb-4 text-sm text-muted-foreground">Prices appear when published by KN TRADERS. Choose Pickup to send your material details for assessment.</p>
         {showChart && <RateComparisonChart rates={catalog.matches} />}
         {catalog.matches.length > 0 && (
           <div className="rates-desk__list-shell">
-            <nav className="mb-6 flex flex-wrap gap-2" aria-label="Jump to material family">{families.map(family => <a className="rounded-full border px-3 py-2 text-sm" href={`#${family.id}`} key={family.id}>{family.name} ({family.rates.length})</a>)}</nav>
+            <nav className="mb-6 flex flex-wrap gap-2" aria-label="Jump to material family">{families.map(family => <a className="rounded-full border px-3 py-2 text-sm" href={`#${family.id}`} key={family.id}>{page?.name ?? family.name} ({family.rates.length})</a>)}</nav>
             {families.map(family => <section className="mb-8 scroll-mt-20" key={family.id} aria-labelledby={family.id}>
-            <h3 className="mb-3 rounded-lg bg-primary/10 px-4 py-3 text-xl font-semibold" id={family.id}>{family.name} <span className="text-sm font-normal">· {family.rates.length} listings</span></h3>
+            <h3 className="mb-3 rounded-lg bg-primary/10 px-4 py-3 text-xl font-semibold" id={family.id}>{page?.name ?? family.name} <span className="text-sm font-normal">· {family.rates.length} listings</span></h3>
             <ul className="rates-desk__list" aria-label={`${family.name} buying rates`}>
               {family.rates.map(rate => {
                 const current = canEstimateRate(rate, now);
@@ -129,8 +138,9 @@ function PublishedRates() {
   )}</Localized>;
 }
 
-export default function RatesPage() {
-  const { rates, ratesLoading, ratesError, refreshRates } = useScrapExperience();
+export default function RatesPage({ page }: { page?: MetalPage }) {
+  const { rates: feed, ratesLoading, ratesError, refreshRates } = useScrapExperience();
+  const rates = scoped(feed, page);
   const showRates = useFeature('showRates');
   const now = Date.now();
   const currentRates = rates.filter(rate => canEstimateRate(rate, now));
@@ -147,8 +157,8 @@ export default function RatesPage() {
         <section className="rates-desk__masthead" aria-labelledby="rates-title">
           <div className="rates-desk__frame rates-desk__hero">
             <div>
-              <h1 id="rates-title">Scrap rates</h1>
-              <p>Browse material families and their grades. Request a pickup anywhere in India—we coordinate with the nearest available team after reviewing your material and location.</p>
+              <h1 id="rates-title">{page?.label ?? 'Scrap rates'}</h1>
+              <p>{page?.description ?? "Browse material families and their grades. Request a pickup anywhere in India—we coordinate with the nearest available team after reviewing your material and location."}</p>
             </div>
             {showRates && (
               <div className="rates-desk__publication">
@@ -169,7 +179,8 @@ export default function RatesPage() {
           </div>
         </section>
         <div className="rates-desk__frame">
-          {showRates ? <PublishedRates /> : (
+          <MetalLinks page={page} />
+          {showRates ? <PublishedRates page={page} /> : (
             <section className="rates-desk__notice rates-desk__catalog" aria-labelledby="rates-paused">
               <h2 id="rates-paused">Rates are temporarily unavailable</h2>
               <p>You can still send a pickup request with your material, weight and location.</p>

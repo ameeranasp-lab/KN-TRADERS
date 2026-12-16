@@ -1,3 +1,4 @@
+import { metalRates } from '../data/metalRates';
 import { AnimatePresence } from "framer-motion";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
@@ -39,6 +40,7 @@ const AnimatedRoutes = () => {
           <Route path="/booking/confirmation" element={wrap(<BookingConfirmation />)} />
           <Route path="/identify-scrap" element={wrap(<IdentifyScrapPage />)} />
           <Route path="/materials" element={wrap(<MaterialsPage />)} />
+          {metalRates.map(page => <Route key={page.path} path={page.path} element={wrap(<RatesPage page={page} />)} />)}
           <Route path="/rates" element={wrap(<RatesPage />)} />
           <Route path="/bulk-industrial-scrap" element={wrap(<BulkScrapPage />)} />
           <Route path="/auth" element={wrap(<AuthPage />)} />
