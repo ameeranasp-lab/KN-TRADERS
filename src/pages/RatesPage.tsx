@@ -50,7 +50,8 @@ function PublishedRates({ page }: { page?: MetalPage }) {
   const rates = scoped(feed, page);
   const { history, isLoading: historyLoading, isTruncated } = useRateHistory();
   const showChart = useFeature('rateHistoryChart');
-  const listings = scoped(allMaterialListings(feed), page);
+  const allListings = allMaterialListings(feed);
+  const listings = scoped(allListings, page);
   const shortlist = useMaterialShortlist();
   const catalog = useRateCatalog(listings);
   const now = Date.now();
@@ -64,7 +65,7 @@ function PublishedRates({ page }: { page?: MetalPage }) {
           <LanguageToggle />
         </div>
         <MaterialPhotoAssistant />
-        <MaterialShortlist rates={listings} shortlist={shortlist} />
+        <MaterialShortlist rates={allListings} shortlist={shortlist} />
         <Link to="/materials" className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Explore material grades</Link>
         {listings.length > 0 && <RateControls catalog={{ ...catalog, visible: catalog.matches }} compact />}
         {ratesError && (
@@ -86,7 +87,7 @@ function PublishedRates({ page }: { page?: MetalPage }) {
             <nav className="mb-6 flex flex-wrap gap-2" aria-label="Jump to material family">{families.map(family => <a className="rounded-full border px-3 py-2 text-sm" href={`#${family.id}`} key={family.id}>{page?.name ?? family.name} ({family.rates.length})</a>)}</nav>
             {families.map(family => <section className="mb-8 scroll-mt-20" key={family.id} aria-labelledby={family.id}>
             <h3 className="mb-3 rounded-lg bg-primary/10 px-4 py-3 text-xl font-semibold" id={family.id}>{page?.name ?? family.name} <span className="text-sm font-normal">· {family.rates.length} listings</span></h3>
-            <ul className="rates-desk__list" aria-label={`${family.name} buying rates`}>
+            <ul className="rates-desk__list" aria-label={`${page?.name ?? family.name} buying rates`}>
               {family.rates.map(rate => {
                 const current = canEstimateRate(rate, now);
                 const benchmark = publishedBenchmark(rate, now);

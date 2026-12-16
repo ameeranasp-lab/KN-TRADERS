@@ -54,6 +54,7 @@ export function schemaFor(pathname: string) {
   const url = canonicalFor(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: canonicalFor('/') }];
+  if (metalRates.some(metal => metal.path === path)) crumbs.push({ '@type': 'ListItem', position: 2, name: 'Scrap rates', item: canonicalFor('/rates') });
   if (article) crumbs.push({ '@type': 'ListItem', position: 2, name: 'Guides', item: canonicalFor('/blog') });
   if (path !== '/') crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: page.label, item: url });
   return { '@context': 'https://schema.org', '@graph': [
