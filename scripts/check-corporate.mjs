@@ -42,6 +42,10 @@ try {
    }
    if(path==='/logistics')assert.match(helpUrl.searchParams.get('text'),/logistics enquiry/);
    if(path==='/real-estate')assert.match(helpUrl.searchParams.get('text'),/real-estate enquiry/);
+   if(path==='/rates') {
+    const outside=await page.evaluate(()=>Array.from(document.querySelectorAll('.rates-desk :is(button,a,input,select,textarea)')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.outerHTML.slice(0,120)));
+    assert.deepEqual(outside,[], 'Rates controls extend beyond the viewport');
+   }
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${path} overflows at ${width}`);
    await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));
    assert.deepEqual(await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)),[],`${path} broken images`);
