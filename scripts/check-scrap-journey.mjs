@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const server=process.env.SCRAP_TEST_EXTERNAL_SERVER==='1' ? null : spawn('node',['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4185','--strictPort'],{stdio:'inherit'});
@@ -26,6 +26,10 @@ try {
     category,material,grade:material==='Copper'?'Bare bright':'',rate,unit,description:material,
     trend:'stable',sort_order,is_active:true,updated_at:new Date().toISOString(),valid_until:null,
   }));
+  const approvedCatalogue=JSON.parse(await readFile(new URL('../config/approved-material-rates.json',import.meta.url),'utf8'));
+  const listingCount=new Set([...fixtures,...approvedCatalogue.rows].map(({material,grade,unit})=>
+    JSON.stringify([material.trim().toLowerCase(),(grade||'').trim().toLowerCase(),unit.trim().toLowerCase()])
+  )).size;
   const copperId=fixtures.find(row=>row.material==='Copper').id;
   const laptopId=fixtures.find(row=>row.material==='Laptops').id;
   for (const width of [320,390,1440]) {
@@ -110,17 +114,19 @@ try {
     await page.getByRole('region',{name:'Your scrap estimate'})
       .getByRole('link',{name:'Request pickup',exact:true}).click();
     await page.waitForURL('**/booking');
-    const location=page.getByLabel('Location / address *',{exact:true});
-    await location.waitFor();
-    assert.equal(await location.inputValue(),'');
-    assert.equal(await page.getByLabel('Material / inventory *',{exact:true}).inputValue(),'Copper · Bare bright: 50 kg\nLaptops: 2 piece');
     await page.getByRole('heading',{name:'Request a scrap pickup',exact:true}).waitFor();
+    const fallback=page.locator('[data-pickup-form]').getByRole('status');
+    await fallback.getByRole('link',{name:'WhatsApp',exact:true}).waitFor();
+    await fallback.getByText(/Copper · Bare bright: 50 kg/).waitFor();
+    assert.match(await fallback.innerText(),/Laptops: 2 piece/);
+    assert.equal(await fallback.locator('a[href^="tel:"]').count(),1);
+    assert.equal(await fallback.locator('a[href^="mailto:"]').count(),1);
     const handoff=await page.evaluate(()=>history.state?.usr);
     assert.deepEqual(handoff.quoteItems.map(({rateId,grade,quantity,unit})=>({rateId,grade,quantity,unit})),[
       {rateId:copperId,grade:'Bare bright',quantity:'50',unit:'kg'},
       {rateId:laptopId,grade:'',quantity:'2',unit:'piece'},
     ],'The complete cart keeps each grade identity in the new request handoff');
-    assert.equal(await page.getByRole('button',{name:'Send pickup request',exact:true}).isDisabled(),true,'Production build must keep unconfigured submission disabled');
+    assert.equal(await page.getByRole('button',{name:'Send pickup request',exact:true}).count(),0,'Unconfigured pickup should not show an unusable submission button');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'pickup form horizontal overflow');
 
     // Rates focuses on published amounts and pickup. The calculator draft remains on scrap trading.
@@ -130,7 +136,7 @@ try {
     assert.equal(await page.locator('[data-material-id]').count(),0,'Rates page shows prices and booking actions');
     assert.equal(await page.locator('[data-cart-total]').count(),0,'Rates page has no estimate overlay');
     assert.ok(await page.getByRole('link',{name:'Pickup',exact:true}).count());
-    assert.equal(await page.locator('.rates-desk__rate').count(),fixtures.length,'All materials are visible without load more');
+    assert.equal(await page.locator('.rates-desk__rate').count(),listingCount,'All published and approved catalogue materials are visible without load more');
     assert.equal(await page.getByRole('button',{name:'Show more materials',exact:true}).count(),0);
     assert.ok(await page.getByRole('link',{name:'Request pickup for Copper · Bare bright',exact:true}).count());
     await page.goto('http://127.0.0.1:4185/scrap-trading',{waitUntil:'networkidle'});

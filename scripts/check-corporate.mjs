@@ -26,10 +26,20 @@ try {
    const corporate=['/services','/logistics','/real-estate'].includes(path);
    assert.match(await page.locator('meta[name="robots"]').getAttribute('content'),/^index/);
    assert.equal(await page.locator('head link[rel="canonical"]').getAttribute('href'),'https://kntraders.com'+(path==='/services'?'/':path));
-   const helper=page.getByRole('link',{name:'Contact us on WhatsApp',exact:true});
-   await helper.waitFor({state:'visible'});
+   // Rates intentionally replaces the floating widget with an inline material-help link.
+   const floating=page.getByRole('link',{name:'Contact us on WhatsApp',exact:true});
+   const helper=path==='/rates'
+     ? page.getByRole('link',{name:'Need help identifying it? Message us on WhatsApp',exact:true})
+     : floating;
+   await helper.waitFor({state:'visible'}).catch(error=>{
+    throw new Error(`${path}: WhatsApp help is not visible at ${width}px`,{cause:error});
+   });
    const helpUrl=new URL(await helper.getAttribute('href'));
-   assert.equal(helpUrl.origin+helpUrl.pathname,'https://wa.me/919497871067');
+   assert.equal(helpUrl.origin+helpUrl.pathname,'https://wa.me/919497871067',`${path} WhatsApp destination at ${width}px`);
+   if(path==='/rates'){
+    assert.equal(await floating.count(),0,`${path} should not show a duplicate floating WhatsApp button`);
+    assert.match(helpUrl.searchParams.get('text'),/help identify my material/i);
+   }
    if(path==='/logistics')assert.match(helpUrl.searchParams.get('text'),/logistics enquiry/);
    if(path==='/real-estate')assert.match(helpUrl.searchParams.get('text'),/real-estate enquiry/);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${path} overflows at ${width}`);
