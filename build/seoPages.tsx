@@ -1,3 +1,5 @@
+import { metalRates, matchesMetal } from '../src/data/metalRates';
+import MetalLinks from '../src/components/MetalLinks';
 import PreparationChecklist from '../src/components/business/PreparationChecklist';
 import PlanningStudio from '../src/components/business/PlanningStudio';
 import SiteLanguageBar from '../src/components/SiteLanguageBar';
@@ -63,6 +65,16 @@ ${schema && !noindex ? `<script type="application/ld+json" data-seo="page">${saf
 }
 /** Unique, useful initial HTML for non-home public pages; React replaces this shell on load. */
 function PublicRouteInfo({ path }: { path: string }) {
+  const metal = metalRates.find(item => item.path === path);
+  if (metal) return <>
+    <MetalLinks page={metal} />
+    <h2>{metal.name} grades and rates</h2>
+    <p>Prices appear when published by KN TRADERS. Request a quotation to confirm the current rate.</p>
+    <ul>{allMaterialListings([]).filter(row => matchesMetal(metal, row.material, row.grade ?? '')).map(row =>
+      <li key={row.id}>{row.material} · {row.grade} · per {row.unit} <a href={'/booking?material=' + encodeURIComponent([row.material,row.grade].join(' · '))}>Request pickup</a></li>
+    )}</ul>
+    <a href="/booking">Pickup</a>
+  </>;
   switch (path) {
     case '/bulk-industrial-scrap':
       return <BulkScrapContent />;
@@ -71,7 +83,7 @@ function PublicRouteInfo({ path }: { path: string }) {
     case '/materials':
       return <MaterialsContent />;
     case '/rates':
-      return <section aria-label="Scrap rates"><h2>Published rates</h2><p>Browse material families and their grades. Request a pickup anywhere in India. We coordinate with the nearest available team after reviewing your material and location.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Pickup</a><p><a href="/materials">Explore material grades</a></p><div aria-label="Scrap material and grade catalogue">{groupMaterialRates(allMaterialListings([])).map(family => <section key={family.id}><h3>{family.name}</h3><ul>{family.rates.map(row => <li key={row.id}><strong>{row.material}{row.grade ? ` · ${row.grade}` : ''}</strong> · per {row.unit} · <a href={`/booking?material=${encodeURIComponent(row.material + (row.grade ? ' · ' + row.grade : ''))}`}>Request a quotation</a></li>)}</ul></section>)}</div><ScrapRateGuidance /></section>;
+      return <section aria-label="Scrap rates"><MetalLinks /><h2>Published rates</h2><p>Browse material families and their grades. Request a pickup anywhere in India. We coordinate with the nearest available team after reviewing your material and location.</p><p>Recorded prices load from the published rate feed. Final rates and collection arrangements require team confirmation.</p><a href="/booking">Pickup</a><p><a href="/materials">Explore material grades</a></p><div aria-label="Scrap material and grade catalogue">{groupMaterialRates(allMaterialListings([])).map(family => <section key={family.id}><h3>{family.name}</h3><ul>{family.rates.map(row => <li key={row.id}><strong>{row.material}{row.grade ? ` · ${row.grade}` : ''}</strong> · per {row.unit} · <a href={`/booking?material=${encodeURIComponent(row.material + (row.grade ? ' · ' + row.grade : ''))}`}>Request a quotation</a></li>)}</ul></section>)}</div><ScrapRateGuidance /></section>;
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>

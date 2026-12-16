@@ -15,7 +15,8 @@ import FestivalBanner from "./components/FestivalBanner";
 import { isFestivalGreetingPath } from "@/data/festivalScenes";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import MobileNavBar from "./components/MobileNavBar";
-import PriceChat from "./components/PriceChat";
+import { lazy, Suspense } from 'react';
+const PriceChat = lazy(() => import("./components/PriceChat"));
 
 import RouteSeo from "./components/RouteSeo";
 import { MotionConfig } from "framer-motion";
@@ -33,15 +34,15 @@ const GatedWidgets = () => {
   const { isLoading } = useSiteSettings();
   const enabled = useFeature("priceChat");
   // Wait for saved settings before rendering, so disabled widgets never flash on load.
-  if (isLoading || !enabled || ['/rates', '/booking'].includes(pathname)) return null;
-  return <PriceChat />;
+  if (isLoading || !enabled || (pathname.startsWith('/rates/') || ['/rates', '/booking'].includes(pathname))) return null;
+  return <Suspense fallback={null}><PriceChat /></Suspense>;
 };
 
 const GatedWhatsApp = () => {
   const location = useLocation();
   const { isLoading } = useSiteSettings();
   const enabled = useFeature("whatsappButton");
-  if (isLoading || !enabled || location.pathname.startsWith('/admin') || ['/rates', '/booking'].includes(location.pathname)) return null;
+  if (isLoading || !enabled || location.pathname.startsWith('/admin') || (location.pathname.startsWith('/rates/') || ['/rates', '/booking'].includes(location.pathname))) return null;
   return <FloatingWhatsApp />;
 };
 

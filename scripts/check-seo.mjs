@@ -60,6 +60,17 @@ for (const path of [...baseline, '/services']) {
   assert.equal(doc.querySelector('#root').textContent.split(opening).length-1,1,'Repeated homepage description');
   assert.equal(doc.querySelectorAll('#prepare-enquiry').length,1,'Missing shared preparation checklist');
  }
+ for (const metal of ['aluminium','copper','iron','steel','brass']) {
+  const destination='/rates/'+metal;
+  if(path==='/rates') assert.ok(doc.querySelector('a[href="'+destination+'"]'),destination);
+  if(path===destination){
+   assert.ok(doc.querySelector('a[href="/rates"]'),path);
+   assert.ok(doc.querySelector('li a[href^="/booking?material="]'),path);
+   assert.match(doc.title,/per Kg in Kerala/);
+   if(metal==='steel') assert.match(doc.body.textContent,/MS Scrap/);
+   if(metal==='iron') assert.doesNotMatch(doc.body.textContent,/MS Scrap/);
+  }
+ }
  if(path==='/rates') {
   const listings = [...doc.querySelectorAll('[aria-label="Scrap material and grade catalogue"] li')];
   assert.equal(listings.length, catalogue.rows.length, 'Complete catalogue must be crawlable without JavaScript');

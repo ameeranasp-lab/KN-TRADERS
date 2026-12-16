@@ -1,3 +1,4 @@
+import { metalRates } from '../data/metalRates';
 import { blogArticles } from '../data/blogArticles';
 import { serviceProfiles } from '../data/serviceProfiles';
 
@@ -7,6 +8,7 @@ export const DEFAULT_IMAGE = `${SITE_URL}/kn-traders-logo.png`;
 export const INDEX_ROBOTS = 'index, follow, max-image-preview:large';
 export interface PageSeo { title: string; description: string; label: string }
 export const publicPages: Record<string, PageSeo> = {
+  ...Object.fromEntries(metalRates.map(page => [page.path, page])),
   '/': { title: 'KN TRADERS | Scrap Buyers in Pattambi, Kerala & India', label: 'Metal scrap buying, goods transport and property enquiries.', description: 'KN TRADERS brings together metal scrap buying, goods transport and property enquiries from Pattambi, Kerala. Send a service request directly to our team.' },
   '/scrap-trading': { title: 'KN TRADERS | Scrap Dealer & Metal Buyers in India', label: 'Scrap Buyers Across India', description: 'KN TRADERS buys metal and industrial scrap, with enquiries welcome across India. Explore scrap rates and discuss copper, aluminium, brass, iron or steel lots.' },
   '/bulk-industrial-scrap': { title: 'Bulk Industrial Scrap Buyers in India | KN TRADERS', label: 'Bulk industrial scrap buyers in India', description: 'Discuss factory metal scrap, fabrication offcuts and machinery lots with KN TRADERS. Share your inventory and location to confirm buying and transport terms.' },
@@ -52,6 +54,7 @@ export function schemaFor(pathname: string) {
   const url = canonicalFor(path);
   const article = blogArticles.find(a => `/blog/${a.slug}` === path);
   const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: canonicalFor('/') }];
+  if (metalRates.some(metal => metal.path === path)) crumbs.push({ '@type': 'ListItem', position: 2, name: 'Scrap rates', item: canonicalFor('/rates') });
   if (article) crumbs.push({ '@type': 'ListItem', position: 2, name: 'Guides', item: canonicalFor('/blog') });
   if (path !== '/') crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: page.label, item: url });
   return { '@context': 'https://schema.org', '@graph': [
