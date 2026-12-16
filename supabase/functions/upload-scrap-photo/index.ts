@@ -1,11 +1,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.81.1";
-import { extensionForMimeType, normalizeSessionId } from "./security.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-session-id",
-};
+import {
+  extensionForMimeType,
+  isAllowedPhotoUploadOrigin,
+  normalizeSessionId,
+  photoUploadCorsHeaders,
+  verifyPhotoUploadChallenge,
+} from "./security.ts";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
@@ -30,13 +31,31 @@ async function verifyImageMagicBytes(file: File): Promise<boolean> {
 }
 
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight
+  const origin = req.headers.get("origin");
+  const corsHeaders = photoUploadCorsHeaders(origin);
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+
+  if (!isAllowedPhotoUploadOrigin(origin)) return reply({ error: "Origin not allowed." }, 403);
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
+
+  const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+  if (!turnstileSecret) return reply({ error: "Photo uploads are temporarily unavailable." }, 503);
+
+  const verified = await verifyPhotoUploadChallenge(
+    req.headers.get("x-turnstile-token"),
+    turnstileSecret,
+    origin,
+  );
+  if (!verified) return reply({ error: "Verification failed or expired. Please verify and try again." }, 400);
 
   try {
-    // Initialize Supabase with service role for database access
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""

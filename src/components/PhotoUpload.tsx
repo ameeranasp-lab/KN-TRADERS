@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Camera, X, Upload, Sparkles, Loader2, AlertCircle, CheckCircle2, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import ContactVerification from './ContactVerification';
 
 export interface AnalyzedItem {
   category: string;
@@ -52,7 +53,10 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [uploading, setUploading] = useState(false);
+  const [uploadToken, setUploadToken] = useState('');
+  const [verificationVersion, setVerificationVersion] = useState(0);
   const [photoData, setPhotoData] = useState<Record<string, PhotoData>>({});
+  const verificationEnabled = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
   const currentPhotos = useRef(photos);
   currentPhotos.current = photos;
   const sessionIdRef = useRef<string>(crypto.randomUUID());
@@ -121,6 +125,12 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
+    if (!verificationEnabled || !uploadToken) {
+      toast({ title: t('Verification required'), description: t('Complete the verification before uploading photos.'), variant: 'destructive' });
+      event.target.value = '';
+      return;
+    }
+
     if (photos.length + files.length > maxPhotos) {
       toast({
         title: t('Too Many Photos'),
@@ -164,6 +174,9 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         return;
       }
 
+      const verifiedToken = uploadToken;
+      setUploadToken('');
+      setVerificationVersion(version => version + 1);
       const formData = new FormData();
       validFiles.forEach(file => formData.append('files', file));
 
@@ -171,6 +184,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         body: formData,
         headers: {
           'x-session-id': sessionIdRef.current,
+          'x-turnstile-token': verifiedToken,
         },
       });
 
@@ -246,6 +260,14 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
 
   return (
     <Localized><div className="space-y-4">
+      {verificationEnabled ? (
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">Complete verification before uploading photos.</p>
+          <ContactVerification key={`photo-upload-${verificationVersion}`} action="scrap_photo_upload" onToken={setUploadToken} />
+        </div>
+      ) : (
+        <p role="alert" className="text-sm text-destructive">Photo verification is unavailable. Please contact our team.</p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-medium flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-primary" />
@@ -256,7 +278,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
             type="button"
             variant="outline"
             size="sm"
-            disabled={uploading}
+            disabled={uploading || !verificationEnabled || !uploadToken}
             onClick={() => document.getElementById(uploadId)?.click()}
           >
             <Camera className="w-4 h-4 mr-2" />
@@ -273,7 +295,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         multiple
         className="hidden"
         onChange={handleFileSelect}
-        disabled={uploading}
+        disabled={uploading || !verificationEnabled || !uploadToken}
       />
 
 
@@ -424,7 +446,7 @@ export default function PhotoUpload({ photos, onPhotosChange, onAnalysisComplete
         </div>
       )}
 
-      {photos.length === 0 && <Button type="button" className="w-full min-h-24 text-base gap-3" disabled={uploading} onClick={()=>document.getElementById(uploadId)?.click()}><Upload aria-hidden className="h-6 w-6"/>{uploading?'Uploading...':'Upload & identify'}</Button>}
+      {photos.length === 0 && <Button type="button" className="w-full min-h-24 text-base gap-3" disabled={uploading || !verificationEnabled || !uploadToken} onClick={()=>document.getElementById(uploadId)?.click()}><Upload aria-hidden className="h-6 w-6"/>{uploading?'Uploading...':'Upload & identify'}</Button>}
       <p className="text-xs text-muted-foreground">Choose a clear JPEG, PNG or WebP, up to 5 MB.</p>
     </div></Localized>
   );
