@@ -426,21 +426,3 @@
 @media (prefers-reduced-motion: reduce) {
   .rates-desk__pickup-action { transition: none; }
 }
-
-/* Allow narrow screens to wrap controls and grade names without clipping them. */
-@media (max-width: 480px) {
-  .rates-desk__frame { overflow-wrap: anywhere; }
-  .rates-desk__frame :is(.flex, .grid, nav, section, .rates-desk__quantity) > * {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .rates-desk__frame :is(button, a, label, select, input, .rates-desk__amount) {
-    max-width: 100%;
-    white-space: normal;
-  }
-  .rates-desk__frame :is(nav, .rates-desk__catalog-heading, .rates-desk__quantity) {
-    flex-wrap: wrap;
-  }
-  .rates-desk__catalog .flex:not(.flex-col) { flex-wrap: wrap; }
-  .rates-desk__hero { grid-template-columns: minmax(0, 1fr); }
-}
