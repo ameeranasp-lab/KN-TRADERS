@@ -239,7 +239,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
     </div> : fixedPickup && (!enabled || pickupBlocked) ? <><div role="status" className="rounded-lg border p-5 space-y-3">
       <p>{!enabled ? copy.unavailable : settingsLoading ? copy.pickupLoading : copy.pickupPaused}</p>
       <div className="flex flex-wrap gap-3">
-        <Button asChild><a href={businessDetails.whatsapp}>WhatsApp</a></Button>
+        <Button asChild><a href={businessDetails.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>
         <Button asChild variant="outline"><a href={`tel:${businessDetails.telephone}`}>{copy.call}</a></Button>
         <Button asChild variant="outline"><a href={`mailto:${businessDetails.email}`}>{copy.emailTeam}</a></Button>
       </div>
@@ -309,8 +309,8 @@ function ManualMessage({ language, draft, editable = false }: { language: Reques
         try { await navigator.clipboard.writeText(text); setFeedback(done); }
         catch { setFeedback(failed); }
       }}>{action}</Button>
-      <Button asChild variant="outline"><a href={businessDetails.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></Button>
-      <Button asChild variant="outline"><a href={'mailto:' + businessDetails.email}>{requestCopy[language].emailTeam}</a></Button>
+      {!editable && <Button asChild variant="outline"><a href={businessDetails.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></Button>}
+
     </div>
     <p aria-live="polite" className="text-sm">{feedback}</p>
   </section>;
