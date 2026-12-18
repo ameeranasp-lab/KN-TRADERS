@@ -79,6 +79,14 @@ for (const path of [...baseline, '/services']) {
   assert.equal(listings.length, catalogue.rows.length, 'Complete catalogue must be crawlable without JavaScript');
   for (const row of catalogue.rows) assert.ok(listings.some(li => li.textContent.includes(row.material + ' · ' + row.grade) && li.textContent.includes('per ' + row.unit)), 'Missing crawlable grade '+row.material+' '+row.grade);
  }
+ if(path==='/booking') {
+  const pickup = doc.querySelector('section[aria-label="Scrap selling enquiry"]');
+  assert.ok(pickup, 'Missing static pickup information');
+  assert.match(pickup.textContent,/Online pickup requests are currently unavailable/);
+  for(const href of ['https://wa.me/919497871067','tel:+919497871067','mailto:info@kntraders.com']) {
+   assert.ok(pickup.querySelector('a[href="'+href+'"]'), 'Missing static pickup contact: '+href);
+  }
+ }
  if(path==='/logistics') assert.match(doc.querySelector('#root').textContent,/Cargo description, weight and dimensions/);
  if(path==='/real-estate') assert.match(doc.querySelector('#root').textContent,/Budget or asking price/);
 }
