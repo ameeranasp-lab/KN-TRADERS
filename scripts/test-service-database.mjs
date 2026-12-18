@@ -81,6 +81,9 @@ try{
  const sameKeyOther=JSON.parse(await as('service_role',`select public.submit_service_request('https://other.example',${quote(first.id)},${json(first.payload)},${quote(hash('same-key-other-secret'))},${quote(hash('same-key-other-sender'))})`));
  check(sameKeyOther.reference!==first.reference,'The same client UUID can independently submit to another workspace');
  const pickup=results.find(result=>result.service==='PICKUP'),upload=randomUUID();
+ const inboxQuery=`select count(*) from public.service_requests where workspace_id=${quote(workspace)} and service='PICKUP' and reference=${quote(pickup.reference)}`;
+ check(await as('authenticated',inboxQuery,owner)==='1','KN pickup inbox shows exactly one saved request after a retry');
+ check(await as('authenticated',inboxQuery,outsider)==='0','Another workspace cannot see the saved pickup');
  const reserve=`select public.reserve_request_attachment('https://kntraders.com',${quote(pickup.reference)},${quote(hash(pickup.secret))},${quote(upload)},'photo','fixture.png',100,${quote(hash('image'))},'png')`;
  const a=JSON.parse(await as('service_role',reserve)),aRetry=JSON.parse(await as('service_role',reserve));check(a.attachmentId===aRetry.attachmentId,'Attachment retry retains same private object');
  check((await as('authenticated',`select count(*) from public.request_attachments where id=${quote(a.attachmentId)}`,outsider))==='0','Attachments cannot cross workspaces');
