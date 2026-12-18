@@ -87,8 +87,9 @@ function PublicRouteInfo({ path }: { path: string }) {
     case '/booking':
       return <section aria-label="Scrap selling enquiry">
         <h2 className="text-2xl font-bold">Request an assessment of your scrap lot</h2>
-        <p>Tell KN TRADERS the scrap material, approximate weight, state, city and collection address. Photos and details of loading access can help the team assess metal and industrial scrap consignments. Requests can be submitted from across India; availability and transport charges are confirmed separately.</p>
-        <p>A request is not a confirmed pickup or guaranteed rate. You can also <a href="/contact">contact KN TRADERS</a> before arranging a bulk scrap sale.</p>
+        <p>Tell KN TRADERS the scrap material, approximate weight, state, city and collection address. Photos and details of loading access can help the team assess metal and industrial scrap consignments. Availability and transport charges are confirmed separately.</p>
+        <p>Online pickup requests are currently unavailable. Share your lot details via <a href="https://wa.me/919497871067">WhatsApp</a>, call <a href="tel:+919497871067">+91 94978 71067</a>, or email <a href="mailto:info@kntraders.com">info@kntraders.com</a>.</p>
+        <p>An enquiry is not a confirmed pickup or guaranteed rate.</p>
       </section>;
     case '/about':
       return <section aria-label="Company information">
