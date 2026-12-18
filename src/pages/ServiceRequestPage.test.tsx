@@ -29,6 +29,10 @@ it('offers direct contact and shows the material draft without putting it into c
   const status = screen.getByRole('status');
   expect(status).toHaveTextContent(requestCopy.ml.unavailable);
   expect(status).toHaveTextContent(material);
+  const message = screen.getByLabelText('സന്ദേശം തയ്യാറാക്കുക') as HTMLTextAreaElement;
+  expect(message.value).toContain(material);
+  fireEvent.change(message, { target: { value: 'Copper 20 kg' } });
+  expect(message.value).toBe('Copper 20 kg');
   for (const link of status.querySelectorAll('a')) expect(link.getAttribute('href')).not.toContain('Copper');
   expect(status.querySelector('a[href^="tel:"]')).toBeInTheDocument();
   expect(status.querySelector('a[href^="mailto:"]')).toBeInTheDocument();
