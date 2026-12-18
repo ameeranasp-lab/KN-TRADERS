@@ -41,13 +41,13 @@ function quoteAmount(quote: RequestQuote) {
   catch { return `${quote.currency} ${quote.amount}`; }
 }
 
-export default function ServiceRequestDashboard({ workspace }: { workspace: Workspace | null }) {
+export default function ServiceRequestDashboard({ workspace, pickupsOnly = false }: { workspace: Workspace | null; pickupsOnly?: boolean }) {
   if (!workspace) return <Card><CardHeader><CardTitle>Service requests</CardTitle></CardHeader><CardContent><p className="text-sm text-muted-foreground">Select a workspace you belong to before reviewing requests.</p></CardContent></Card>;
   // A workspace change destroys all request, editor and alert state immediately.
-  return <WorkspaceQueue key={workspace.id} workspace={workspace} />;
+  return <WorkspaceQueue key={workspace.id + String(pickupsOnly)} workspace={workspace} pickupsOnly={pickupsOnly} />;
 }
 
-function WorkspaceQueue({ workspace }: { workspace: Workspace }) {
+function WorkspaceQueue({ workspace, pickupsOnly }: { workspace: Workspace; pickupsOnly: boolean }) {
   const queueGeneration = useRef(0);
   const auxiliaryGeneration = useRef(0);
   const mounted = useRef(true);
@@ -55,7 +55,7 @@ function WorkspaceQueue({ workspace }: { workspace: Workspace }) {
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
   const [alerts, setAlerts] = useState<RequestAlert[]>([]);
   const [alertFilter, setAlertFilter] = useState('all');
-  const [service, setService] = useState('all');
+  const [service, setService] = useState(pickupsOnly ? 'PICKUP' : 'all');
   const [status, setStatus] = useState('all');
   const [assignment, setAssignment] = useState('all');
   const [searchDraft, setSearchDraft] = useState('');
@@ -75,9 +75,9 @@ function WorkspaceQueue({ workspace }: { workspace: Workspace }) {
     return () => { mounted.current = false; queueGeneration.current += 1; auxiliaryGeneration.current += 1; };
   }, []);
 
-  const loadRows = useCallback(async () => {
+  const loadRows = useCallback(async (background = false) => {
     const current = ++queueGeneration.current;
-    setBusy(true); setError('');
+    if (!background) { setBusy(true); setError(''); }
     try {
       let query = workspaceClient.from('service_requests').select(requestFields, { count: 'exact' }).eq('workspace_id', workspace.id).order('created_at', { ascending: false }).order('id', { ascending: false }).range(page * pageSize, (page + 1) * pageSize - 1);
       if (service !== 'all') query = query.eq('service', service);
@@ -89,10 +89,11 @@ function WorkspaceQueue({ workspace }: { workspace: Workspace }) {
       const result = await query;
       if (!mounted.current || current !== queueGeneration.current) return;
       if (result.error) throw result.error;
-      setRows(result.data ?? []); setCount(result.count ?? 0);
+      setError(''); setRows(result.data ?? []); setCount(result.count ?? 0);
     } catch {
       if (mounted.current && current === queueGeneration.current) {
-        setRows([]); setCount(0); setError('Requests could not be loaded. Refresh and check your workspace access.');
+        if (!background) { setRows([]); setCount(0); }
+        setError('Requests could not be loaded. Refresh and check your workspace access.');
       }
     } finally { if (mounted.current && current === queueGeneration.current) setBusy(false); }
   }, [assignment, page, search, service, status, workspace.id]);
@@ -120,6 +121,21 @@ function WorkspaceQueue({ workspace }: { workspace: Workspace }) {
 
   useEffect(() => { void loadRows(); }, [loadRows]);
   useEffect(() => { void loadAuxiliary(); }, [loadAuxiliary]);
+  useEffect(() => {
+    if (!pickupsOnly || busy || page !== 0) return;
+    let running = false;
+    const check = async () => {
+      if (running || document.hidden || !mounted.current) return;
+      running = true;
+      try { await loadRows(true); } finally { running = false; }
+    };
+    const timer = window.setInterval(check, 30000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [pickupsOnly, busy, page, loadRows]);
   const refresh = () => { void loadRows(); void loadAuxiliary(); };
 
   async function acknowledge(job: RequestAlert) {
@@ -134,8 +150,8 @@ function WorkspaceQueue({ workspace }: { workspace: Workspace }) {
     finally { if (mounted.current) setAcknowledging(''); }
   }
 
-  return <Card><CardHeader className="p-4 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><CardTitle>All service requests</CardTitle><p className="mt-2 text-sm text-muted-foreground">{workspace.name} · {label(workspace.role)} workspace access</p></div><Button variant="outline" onClick={refresh} disabled={busy || !!acknowledging} className="min-h-11"><RefreshCw className="mr-2 h-4 w-4" aria-hidden />Refresh queue</Button></div></CardHeader><CardContent className="space-y-6 p-4 pt-0 sm:p-6 sm:pt-0">
-    <div className="grid gap-4 sm:grid-cols-3"><div><Label htmlFor="request-service-filter">Service</Label><select id="request-service-filter" className={selectClass} value={service} onChange={event => { setService(event.target.value); setPage(0); }}><option value="all">All services</option>{services.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></div><div><Label htmlFor="request-status-filter">Status</Label><select id="request-status-filter" className={selectClass} value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><option value="all">All statuses</option>{statuses.map(value => <option key={value} value={value}>{label(value)}</option>)}</select></div><div><Label htmlFor="request-assignment-filter">Assigned to</Label><select id="request-assignment-filter" className={selectClass} value={assignment} onChange={event => { setAssignment(event.target.value); setPage(0); }}><option value="all">Anyone</option><option value="unassigned">Unassigned</option>{members.map(member => <option key={member.user_id} value={member.user_id}>{memberLabel(member)}</option>)}</select></div></div>
+  return <Card><CardHeader className="p-4 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><CardTitle>{pickupsOnly ? 'Website pickup requests' : 'All service requests'}</CardTitle><p className="mt-2 text-sm text-muted-foreground">{workspace.name} · {label(workspace.role)} workspace access</p></div><Button variant="outline" onClick={refresh} disabled={busy || !!acknowledging} className="min-h-11"><RefreshCw className="mr-2 h-4 w-4" aria-hidden />Refresh queue</Button></div></CardHeader><CardContent className="space-y-6 p-4 pt-0 sm:p-6 sm:pt-0">
+    <div className="grid gap-4 sm:grid-cols-3"><div><Label htmlFor="request-service-filter">Service</Label><select id="request-service-filter" disabled={pickupsOnly} className={selectClass} value={service} onChange={event => { setService(event.target.value); setPage(0); }}><option value="all">All services</option>{services.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></div><div><Label htmlFor="request-status-filter">Status</Label><select id="request-status-filter" className={selectClass} value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><option value="all">All statuses</option>{statuses.map(value => <option key={value} value={value}>{label(value)}</option>)}</select></div><div><Label htmlFor="request-assignment-filter">Assigned to</Label><select id="request-assignment-filter" className={selectClass} value={assignment} onChange={event => { setAssignment(event.target.value); setPage(0); }}><option value="all">Anyone</option><option value="unassigned">Unassigned</option>{members.map(member => <option key={member.user_id} value={member.user_id}>{memberLabel(member)}</option>)}</select></div></div>
     <form className="flex flex-col items-end gap-3 sm:flex-row" onSubmit={event => { event.preventDefault(); setSearch(searchDraft); setPage(0); }}><div className="w-full"><Label htmlFor="request-search">Reference, customer, phone or email</Label><Input id="request-search" className="min-h-11" value={searchDraft} maxLength={100} onChange={event => setSearchDraft(event.target.value)} /></div><Button variant="outline" type="submit" className="min-h-11 w-full sm:w-auto">Search requests</Button></form>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{membersError && <p role="alert" className="text-sm text-destructive">{membersError}</p>}
     <p role="status" className="text-sm text-muted-foreground">{busy ? 'Loading requests…' : error ? 'Requests unavailable' : `${count} requests match these filters. Showing ${rows.length} on this page.`}</p>

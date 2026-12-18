@@ -141,3 +141,12 @@ describe('administrator rollout compatibility', () => {
   });
 });
 
+
+it('opens website pickups only for the KN TRADERS workspace in the legacy panel', async () => {
+  mock.workspaceAccess.mockReturnValue({ ...emptyAccess(), workspaces: [
+    { ...workspace, id: 'other', slug: 'other', name: 'Other' }, workspace
+  ] });
+  showAdmin();
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Pickups' }), { button: 0, ctrlKey: false });
+  expect(await screen.findByText('Requests for KN TRADERS')).toBeVisible();
+});
