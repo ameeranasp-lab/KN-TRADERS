@@ -152,3 +152,16 @@ describe('follow-up dates', () => {
     expect(followUpIso('not-a-date')).toBeUndefined();
   });
 });
+
+it('reads only pickup requests for the selected workspace and refreshes on return', async () => {
+  mocks.results.service_requests = { data: [], error: null, count: 0 };
+  render(<ServiceRequestDashboard workspace={workspace} pickupsOnly />);
+  await screen.findByText('No requests match these filters.');
+  expect(screen.getByLabelText('Service')).toBeDisabled();
+  const query = mocks.queries.find(q => q.table === 'service_requests');
+  expect(query?.operations).toContainEqual(['eq', ['workspace_id', workspace.id]]);
+  expect(query?.operations).toContainEqual(['eq', ['service', 'PICKUP']]);
+  mocks.results.service_requests = { data: [{ ...request, service: 'PICKUP', reference: 'KN-PICKUP-TEST' }], error: null, count: 1 };
+  fireEvent(document, new Event('visibilitychange'));
+  expect(await screen.findByText(/KN-PICKUP-TEST/)).toBeVisible();
+});

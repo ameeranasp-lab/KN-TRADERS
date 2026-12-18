@@ -89,6 +89,7 @@ export default function WorkspaceAdminDashboard() {
             />
             <Tabs defaultValue="requests" className="space-y-5">
               <TabsList className="flex h-auto flex-wrap justify-start">
+                <TabsTrigger value="pickups">Pickups</TabsTrigger>
                 <TabsTrigger value="requests">All service requests</TabsTrigger>
                 {legacyControls && (
                   <>
@@ -97,6 +98,9 @@ export default function WorkspaceAdminDashboard() {
                   </>
                 )}
               </TabsList>
+              <TabsContent value="pickups">
+                <ServiceRequestDashboard workspace={spaces.activeWorkspace} pickupsOnly />
+              </TabsContent>
               <TabsContent value="requests">
                 <ServiceRequestDashboard
                   key={spaces.activeWorkspace.id}

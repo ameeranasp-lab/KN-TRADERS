@@ -1,3 +1,5 @@
+import { useWorkspaces } from '@/hooks/useWorkspaces';
+import ServiceRequestDashboard from '@/components/admin/ServiceRequestDashboard';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -160,16 +162,18 @@ export default function LegacyAdminDashboard() {
 
         <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Manage KN TRADERS pickups, business enquiries and website settings.</p><Button type="button" variant="outline" onClick={() => void fetchBookings()}>Refresh pickups</Button></div>
         <Tabs defaultValue="bookings" className="space-y-4">
-          <TabsList className="grid h-auto w-full grid-cols-5 gap-1 p-1">
+          <TabsList className="grid h-auto w-full grid-cols-3 sm:grid-cols-6 gap-1 p-1">
+            <TabsTrigger value="pickups" className="min-h-11 px-1">Pickups</TabsTrigger>
             <TabsTrigger aria-label="Bookings" value="bookings" className="min-h-11 px-1"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Bookings</span></TabsTrigger>
             <TabsTrigger value="enquiries" className="min-h-11 px-1" aria-label="Business enquiries"><ClipboardList className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Enquiries</span></TabsTrigger>
             <TabsTrigger aria-label="Rates" value="rates" className="min-h-11 px-1"><IndianRupee className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Rates</span></TabsTrigger>
             <TabsTrigger aria-label="Controls" value="controls" className="min-h-11 px-1"><SlidersHorizontal className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Controls</span></TabsTrigger>
             <TabsTrigger aria-label="Festivals" value="festivals" className="min-h-11 px-1"><Sparkles className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Festivals</span></TabsTrigger>
           </TabsList>
+          <TabsContent value="pickups"><WebsitePickups /></TabsContent>
           <TabsContent value="enquiries"><BusinessEnquiries /></TabsContent>
           <TabsContent value="bookings">
-            <Card><CardHeader className="p-4 sm:p-6"><CardTitle>Pickup requests</CardTitle></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><BookingsTable bookings={bookings} onUpdate={fetchBookings} /></CardContent></Card>
+            <Card><CardHeader className="p-4 sm:p-6"><CardTitle>Previous bookings</CardTitle><p className="text-sm">For new website requests, open the Pickups tab.</p></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><BookingsTable bookings={bookings} onUpdate={fetchBookings} /></CardContent></Card>
           </TabsContent>
           <TabsContent value="rates" className="space-y-4"><LegacyLiveRatesEditor /><RateManager /></TabsContent>
           <TabsContent value="controls"><FeatureManager /></TabsContent>
@@ -178,4 +182,15 @@ export default function LegacyAdminDashboard() {
       </main>
     </div>
   );
+}
+
+function WebsitePickups() {
+  const spaces = useWorkspaces();
+  if (spaces.loading) return <p role="status">Checking pickup access…</p>;
+  const workspace = spaces.workspaces.find(item => item.slug === 'kn-traders');
+  if (spaces.error || !workspace) return <div role="alert" className="space-y-3">
+    <p>{spaces.error || 'Your account needs KN TRADERS workspace membership to view website pickups.'}</p>
+    <Button onClick={() => void spaces.refresh()}>Retry access</Button>
+  </div>;
+  return <ServiceRequestDashboard workspace={workspace} pickupsOnly />;
 }
