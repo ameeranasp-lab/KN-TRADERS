@@ -236,7 +236,7 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
       {receiptMessage && <p role="status" className="text-sm">{copy[receiptMessage]}</p>}
       {['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(receipt.service) && <div data-receipt-attachments><RequestAttachments reference={receipt.reference} secret={receipt.secret} language={language} /></div>}
       <p className="text-xs text-muted-foreground flex gap-2"><LockKeyhole aria-hidden className="h-4 w-4 shrink-0" />{copy.privateWarning}</p><Button type="button" variant="ghost" onClick={startAnother}>{copy.another}</Button>
-    </div> : fixedPickup && (!enabled || pickupBlocked) ? <div role="status" className="rounded-lg border p-5 space-y-3">
+    </div> : fixedPickup && (!enabled || pickupBlocked) ? <><div role="status" className="rounded-lg border p-5 space-y-3">
       <p>{!enabled ? copy.unavailable : settingsLoading ? copy.pickupLoading : copy.pickupPaused}</p>
       <div className="flex flex-wrap gap-3">
         <Button asChild><a href={businessDetails.whatsapp}>WhatsApp</a></Button>
@@ -244,7 +244,13 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
         <Button asChild variant="outline"><a href={`mailto:${businessDetails.email}`}>{copy.emailTeam}</a></Button>
       </div>
       {!settingsLoading && details.material && <p className="whitespace-pre-wrap break-words text-sm"><strong>{copy.material}:</strong> {details.material}</p>}
-    </div> : <form onSubmit={event => void submit(event)} noValidate className="space-y-6" aria-busy={busy}>
+    </div>
+      {!enabled && !pickupBlocked && <ManualMessage editable language={language} draft={[
+        'KN TRADERS — ' + copy.services.PICKUP,
+        ...[copy.material, copy.quantity, copy.location, pickupText.pincode, pickupText.date, pickupText.timeSlot, pickupText.notes].map(label =>
+          label + ': ' + (pickupRows.find(row => row.label === label)?.value || ''))
+      ].join('\n')} />}
+    </> : <form onSubmit={event => void submit(event)} noValidate className="space-y-6" aria-busy={busy}>
       {!enabled && <div role="status" className="rounded-lg border p-4 text-sm space-y-3"><p>{copy.unavailable}</p><div className="flex flex-wrap gap-4"><a className="underline" href={`tel:${businessDetails.telephone}`}>{copy.call}</a><a className="underline" href={`mailto:${businessDetails.email}`}>{copy.emailTeam}</a></div></div>}
       {enabled && pickupBlocked && <p role="status" className="rounded-lg border p-4 text-sm">{settingsLoading ? copy.pickupLoading : copy.pickupPaused}</p>}
       <p className="text-xs text-muted-foreground">{copy.requiredHint}</p>
@@ -265,6 +271,13 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
         <p className="text-xs text-muted-foreground">{['PICKUP', 'SCRAP_QUOTE', 'BULK'].includes(service) ? copy.attachmentsAfter : copy.files} {service !== 'CONTACT' && copy.estimate}</p>
         <div className="space-y-2"><label className="flex items-start gap-3 text-sm leading-relaxed"><input id={`${id}-consent`} type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={consent} required onChange={event => setConsent(event.target.checked)} {...ariaError('consent')} /><span>{copy.consent} <Link className="underline underline-offset-4" to="/privacy">{copy.privacy}</Link></span></label>{errorFor('consent')}</div>
         {enabled && !pickupBlocked && <fieldset className="space-y-3"><legend className="text-sm font-medium mb-2">{copy.verification}</legend><ServiceRequestVerification key={`${verificationKey}-${language}`} language={language} onToken={setToken} /><Button type="button" size="sm" variant="outline" onClick={() => { setToken(''); setVerificationKey(value => value + 1); }}>{copy.reloadVerification}</Button></fieldset>}
+        {!enabled && !pickupBlocked && <ManualMessage language={language} key={service} draft={[
+          'KN TRADERS — ' + copy.services[service],
+          ...(pickup ? pickupRows : [
+            ...fields.map(field => ({ label: copy[field.label], value: details[field.key] })),
+            { label: copy.name, value: contact.name }, { label: copy.phone, value: contact.phone }, { label: copy.email, value: contact.email }
+          ]).filter(row => row.value?.trim()).map(row => row.label + ': ' + row.value)
+        ].join('\n')} />}
         <Button type="submit" disabled={!enabled || pickupBlocked || !token || busy} className="request-form-submit h-auto min-h-12 whitespace-normal"><Send aria-hidden className="h-4 w-4" />{busy ? copy.submitting : pickup ? pickupText.submit : copy.submit}</Button>
       </fieldset>
       {message && <div ref={alert} role="alert" tabIndex={-1} className="rounded-lg border border-destructive/30 p-4 space-y-2 text-sm focus:outline-none"><p>{copy[message]}</p>{message === 'unconfirmed' && <p>{copy.retry}</p>}</div>}
@@ -272,3 +285,33 @@ export default function ServiceRequestForm({ service: initialService = 'CONTACT'
   </section>;
 }
 
+
+const manualCopy = {
+  en: ['Prepare a message', 'Review and copy your details, then paste and send them in WhatsApp or email. This does not save an online request or confirm pickup.', 'Copy message', 'Copied. Paste and send in your chosen app.', 'Select the text and copy it manually.'],
+  hi: ['संदेश तैयार करें', 'विवरण जाँचकर कॉपी करें और WhatsApp या ईमेल में पेस्ट करके भेजें। इससे ऑनलाइन अनुरोध दर्ज या पिकअप की पुष्टि नहीं होती।', 'संदेश कॉपी करें', 'कॉपी हो गया। अब पेस्ट करके भेजें।', 'टेक्स्ट चुनकर खुद कॉपी करें।'],
+  ml: ['സന്ദേശം തയ്യാറാക്കുക', 'വിവരങ്ങൾ പരിശോധിച്ച് കോപ്പി ചെയ്യുക. WhatsApp അല്ലെങ്കിൽ ഇമെയിലിൽ പേസ്റ്റ് ചെയ്ത് അയയ്ക്കുക. ഇതിലൂടെ ഓൺലൈൻ അപേക്ഷ രജിസ്റ്റർ ചെയ്യുകയോ പിക്കപ്പ് സ്ഥിരീകരിക്കുകയോ ഇല്ല.', 'സന്ദേശം കോപ്പി ചെയ്യുക', 'കോപ്പി ചെയ്തു. ഇനി പേസ്റ്റ് ചെയ്ത് അയയ്ക്കുക.', 'ടെക്സ്റ്റ് തിരഞ്ഞെടുത്ത് കോപ്പി ചെയ്യുക.'],
+};
+
+function ManualMessage({ language, draft, editable = false }: { language: RequestLanguage; draft: string; editable?: boolean }) {
+  const [title, help, action, done, failed] = manualCopy[language];
+  const [edit, setEdit] = useState<{ source: string; text: string } | null>(null);
+  const [feedback, setFeedback] = useState('');
+  const text = edit?.source === draft ? edit.text : draft;
+  useEffect(() => setFeedback(''), [draft]);
+  const id = useId();
+  return <section className="space-y-3 rounded-lg border p-4">
+    <Label htmlFor={id}>{title}</Label>
+    <p className="text-sm">{help}</p>
+    <textarea id={id} readOnly={!editable} rows={9} className="w-full rounded-md border bg-background p-3 text-base" value={text}
+      onChange={event => { setEdit({ source: draft, text: event.target.value }); setFeedback(''); }} />
+    <div className="flex flex-wrap gap-3">
+      <Button type="button" disabled={!text.trim()} onClick={async () => {
+        try { await navigator.clipboard.writeText(text); setFeedback(done); }
+        catch { setFeedback(failed); }
+      }}>{action}</Button>
+      <Button asChild variant="outline"><a href={businessDetails.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></Button>
+      <Button asChild variant="outline"><a href={'mailto:' + businessDetails.email}>{requestCopy[language].emailTeam}</a></Button>
+    </div>
+    <p aria-live="polite" className="text-sm">{feedback}</p>
+  </section>;
+}

@@ -267,3 +267,16 @@ it('follows the shared language without losing an unfinished enquiry or duplicat
  expect(screen.queryByLabelText(requestCopy.ml.language)).toBeNull();
  act(()=>setSiteLanguage('en'));
 });
+
+it('prepares a private manual draft without sending a request when intake is off', async () => {
+  vi.stubEnv('VITE_SERVICE_REQUESTS_ENABLED', 'false');
+  mount();
+  fillContact(requestCopy.en);
+  const draft = screen.getByLabelText('Prepare a message') as HTMLTextAreaElement;
+  expect(draft.value).toContain('Example Customer');
+  const link = screen.getByRole('link', { name: /WhatsApp/ });
+  expect(link.getAttribute('href')).not.toContain('Example');
+  fireEvent.click(screen.getByRole('button', { name: 'Copy message' }));
+  expect(mock.invoke).not.toHaveBeenCalled();
+  expect(screen.queryByText('Request received')).not.toBeInTheDocument();
+});
